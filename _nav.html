@@ -1,0 +1,8 @@
+<nav aria-label="Admin" class="subnav">
+  <ul>
+    <li><a href="{{ url_for('admin_console.index') }}" {% if active == 'home' %}aria-current="page"{% endif %}>Overview</a></li>
+    <li><a href="{{ url_for('admin_console.organizations') }}" {% if active == 'orgs' %}aria-current="page"{% endif %}>Organizations</a></li>
+    <li><a href="{{ url_for('admin_console.terms') }}" {% if active == 'terms' %}aria-current="page"{% endif %}>Categories</a></li>
+    <li><a href="{{ url_for('admin_console.users') }}" {% if active == 'users' %}aria-current="page"{% endif %}>Accounts</a></li>
+  </ul>
+</nav>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+{% set active = 'terms' %}{% include "admin/_nav.html" %}
+<h1>Categories</h1>
+<p>These lists fill the pick-boxes volunteers and organizations see. Turning an item off hides it from new choices; it is never deleted.</p>
+<nav aria-label="Which list" class="tabs">
+  <ul>
+    {% for k, label in kinds.items() %}
+    <li><a href="{{ url_for('admin_console.terms', kind=k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<section class="card" aria-labelledby="add-h">
+  <h2 id="add-h">Add to {{ kinds[kind]|lower }}</h2>
+  <form method="post" action="{{ url_for('admin_console.terms_add') }}">
+    {{ m.csrf() }}
+    <input type="hidden" name="kind" value="{{ kind }}">
+    {{ m.field('name', 'Name', '', maxlength=80) }}
+    {% if kind == 'skill' %}
+    <div class="field">
+      <label for="category">Group</label>
+      <p class="help" id="category-help">Pick an existing group or type a new one.</p>
+      <input id="category" name="category" list="groups" required maxlength="40" aria-describedby="category-help">
+      <datalist id="groups">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    </div>
+    {% endif %}
+    <button type="submit" class="button">Add</button>
+  </form>
+</section>
+
+{% for cat, items in groups.items() %}
+<section aria-labelledby="g-{{ loop.index }}">
+  <h2 id="g-{{ loop.index }}">{{ cat or kinds[kind] }}</h2>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th scope="col">Name</th><th scope="col">In use</th><th scope="col">Shown</th><th scope="col"><span class="visually-hidden">Save</span></th></tr></thead>
+    <tbody>
+      {% for t in items %}
+      <tr>
+        <td>
+          <form method="post" action="{{ url_for('admin_console.terms_update', term_id=t.id) }}" id="t{{ t.id }}">{{ m.csrf() }}</form>
+          <label class="visually-hidden" for="n{{ t.id }}">Name</label>
+          <input id="n{{ t.id }}" name="name" form="t{{ t.id }}" value="{{ t.name }}" maxlength="80" required>
+        </td>
+        <td>{{ t.uses }} {{ 'profile' if t.uses == 1 else 'profiles' }}</td>
+        <td>
+          <input type="checkbox" id="a{{ t.id }}" name="is_active" value="1" form="t{{ t.id }}" {% if t.is_active %}checked{% endif %}>
+          <label for="a{{ t.id }}">Shown<span class="visually-hidden"> for {{ t.name }}</span></label>
+        </td>
+        <td><button type="submit" form="t{{ t.id }}" class="button button-small button-secondary">Save<span class="visually-hidden"> {{ t.name }}</span></button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

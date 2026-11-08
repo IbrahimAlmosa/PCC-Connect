@@ -1,0 +1,67 @@
+{# Form building blocks. Every control has a visible label; errors are tied to their field. #}
+
+{% macro error_summary(errors) %}
+{% if errors %}
+<div class="error-summary" id="error-summary" role="alert" tabindex="-1">
+  <h2>Please fix {{ 'this problem' if errors|length == 1 else 'these problems' }}</h2>
+  <ul>
+    {% for name, message in errors.items() %}
+    <li>{% if name == 'form' %}{{ message }}{% else %}<a href="#{{ name }}">{{ message }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro field(name, label, value='', type='text', error=None, help=None, autocomplete=None,
+               required=True, maxlength=None, inputmode=None, placeholder=None) %}
+<div class="field{% if error %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}{% if not required %} <span class="optional">(optional)</span>{% endif %}</label>
+  {% if help %}<p class="help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+  {% if error %}<p class="error" id="{{ name }}-error"><span class="visually-hidden">Error: </span>{{ error }}</p>{% endif %}
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+    {% if required %}required{% endif %}
+    {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+    {% if inputmode %}inputmode="{{ inputmode }}"{% endif %}
+    {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+    {% if error %}aria-invalid="true"{% endif %}
+    {% if help or error %}aria-describedby="{{ name }}-{{ 'error' if error else 'help' }}{% if help and error %} {{ name }}-help{% endif %}"{% endif %}>
+</div>
+{% endmacro %}
+
+{% macro textarea(name, label, value='', error=None, help=None, required=False, maxlength=1000, rows=4) %}
+<div class="field{% if error %} has-error{% endif %}">
+  <label for="{{ name }}">{{ label }}{% if not required %} <span class="optional">(optional)</span>{% endif %}</label>
+  {% if help %}<p class="help" id="{{ name }}-help">{{ help }}</p>{% endif %}
+  {% if error %}<p class="error" id="{{ name }}-error"><span class="visually-hidden">Error: </span>{{ error }}</p>{% endif %}
+  <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" maxlength="{{ maxlength }}"
+    {% if required %}required{% endif %}
+    {% if error %}aria-invalid="true"{% endif %}
+    {% if help or error %}aria-describedby="{{ name }}-{{ 'error' if error else 'help' }}"{% endif %}>{{ value }}</textarea>
+</div>
+{% endmacro %}
+
+{# A group of checkboxes or radio buttons. items = list of (value, label, description) #}
+{% macro choice_group(name, legend, items, chosen, kind='checkbox', error=None, help=None, field_name=None) %}
+<fieldset class="choices{% if error %} has-error{% endif %}" id="{{ name }}">
+  <legend>{{ legend }}</legend>
+  {% if help %}<p class="help">{{ help }}</p>{% endif %}
+  {% if error %}<p class="error"><span class="visually-hidden">Error: </span>{{ error }}</p>{% endif %}
+  <div class="choice-list">
+    {% for value, label, desc in items %}
+    <div class="choice">
+      <input type="{{ kind }}" id="{{ name }}-{{ loop.index }}" name="{{ field_name or name }}" value="{{ value }}"
+        {% if value in chosen %}checked{% endif %}>
+      <label for="{{ name }}-{{ loop.index }}">{{ label }}{% if desc %}<span class="choice-desc">{{ desc }}</span>{% endif %}</label>
+    </div>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro status_badge(status) %}
+<span class="badge badge-{{ status }}">{{ {'pending': 'Waiting for review', 'approved': 'Approved', 'rejected': 'Needs changes'}[status] }}</span>
+{% endmacro %}

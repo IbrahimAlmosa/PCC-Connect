@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Register your organization{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Register your organization</h1>
+  <p class="lead">Pitt County Cares reviews each organization before its opportunities go live. You can finish your
+    profile while you wait.</p>
+  {{ m.error_summary(errors) }}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {{ m.field('org_name', 'Organization name', values.org_name, error=errors.org_name, autocomplete='organization', maxlength=120) }}
+    {{ m.field('first_name', 'Contact person: first name', values.first_name, error=errors.first_name, autocomplete='given-name', maxlength=60) }}
+    {{ m.field('last_name', 'Contact person: last name', values.last_name, error=errors.last_name, autocomplete='family-name', maxlength=60) }}
+    {{ m.field('email', 'Contact email (used to sign in)', values.email, type='email', error=errors.email, autocomplete='email', inputmode='email') }}
+    {{ m.field('password', 'Create a password', '', type='password', error=errors.password,
+               help='At least 10 characters. A few random words in a row works well.', autocomplete='new-password') }}
+    <div class="field{% if errors.agree %} has-error{% endif %}">
+      {% if errors.agree %}<p class="error" id="agree-error"><span class="visually-hidden">Error: </span>{{ errors.agree }}</p>{% endif %}
+      <div class="choice">
+        <input type="checkbox" id="agree" name="agree" value="1" {% if request.form.get('agree') %}checked{% endif %}
+               {% if errors.agree %}aria-describedby="agree-error" aria-invalid="true"{% endif %}>
+        <label for="agree">I agree to the
+          <a href="{{ url_for('main.terms') }}" target="_blank" rel="noopener">terms of use (opens in a new tab)</a>
+          and the <a href="{{ url_for('main.privacy') }}" target="_blank" rel="noopener">privacy notice (opens in a new tab)</a>.
+          I understand that {{ org_name }} does not screen or vet volunteers, and that my organization is responsible
+          for its own screening and supervision.</label>
+      </div>
+    </div>
+    <button type="submit" class="button">Register organization</button>
+  </form>
+  <p>Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>.</p>
+</section>
+{% endblock %}

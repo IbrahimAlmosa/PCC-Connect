@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Your details{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Your details</h1>
+  {{ m.error_summary(errors) }}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {{ m.field('first_name', 'First name', values.first_name, error=errors.first_name, autocomplete='given-name', maxlength=60) }}
+    {{ m.field('last_name', 'Last name', values.last_name, error=errors.last_name, autocomplete='family-name', maxlength=60) }}
+    {% if current_user.role == 'volunteer' %}
+    {{ m.field('phone', 'Phone number', values.phone, type='tel', error=errors.phone, required=False,
+               help='Organizations see this only after you and they both agree to connect.', autocomplete='tel', inputmode='tel') }}
+    {% endif %}
+    <button type="submit" class="button">Save</button>
+    <a class="button button-secondary" href="{{ url_for('auth.settings') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}My organization{% endblock %}
+{% block content %}
+<h1>{{ org.name }}</h1>
+
+<section class="card" aria-labelledby="status-h">
+  <h2 id="status-h">Approval status {{ m.status_badge(org.status) }}</h2>
+  {% if org.status == 'pending' %}
+    <p>{{ org_name }} reviews every organization before its opportunities go live. We will email {{ current_user.email }} as soon as a decision is made.</p>
+    {% if missing %}
+    <p><strong>To help the review, please add:</strong></p>
+    <ul>{% for item in missing %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+  {% elif org.status == 'approved' %}
+    <p>Your organization was approved{% if org.reviewed_at %} on {{ org.reviewed_at|date }}{% endif %}.</p>
+    {% if org.review_note %}<p class="small">Note from {{ org_name }}: {{ org.review_note }}</p>{% endif %}
+  {% else %}
+    <p>{{ org_name }} asked for a change before approving your organization:</p>
+    <blockquote>{{ org.review_note }}</blockquote>
+    <p>Update your profile, then ask for another review.</p>
+    <form method="post" action="{{ url_for('profiles.organization_resubmit') }}">
+      {{ m.csrf() }}
+      <button type="submit" class="button">Ask for another review</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="profile-h">
+  <h2 id="profile-h">Organization profile</h2>
+  <div class="profile-head">
+    {% if org.logo_filename %}
+    <img class="logo" src="{{ url_for('profiles.logo', name=org.logo_filename) }}" alt="{{ org.name }} logo" width="120">
+    {% endif %}
+    <dl class="facts">
+      <div><dt>Mission</dt><dd>{{ org.mission or 'Not added yet' }}</dd></div>
+      <div><dt>Cause areas</dt><dd>{{ causes|map(attribute='name')|join(', ') or 'Not added yet' }}</dd></div>
+      <div><dt>Location</dt><dd>{{ org.city or 'Not added yet' }}{% if org.zip_code %} {{ org.zip_code }}{% endif %}</dd></div>
+      <div><dt>Contact person</dt><dd>{{ org.contact_name }}, {{ org.contact_email }}{% if org.contact_phone %}, {{ org.contact_phone }}{% endif %}</dd></div>
+      {% if org.website %}<div><dt>Website</dt><dd>{{ org.website }}</dd></div>{% endif %}
+    </dl>
+  </div>
+  <p><a class="button button-secondary" href="{{ url_for('profiles.organization_edit') }}">Edit profile</a></p>
+</section>
+
+<section class="card" aria-labelledby="posts-h">
+  <h2 id="posts-h">Volunteer opportunities</h2>
+  <p>{% if org.status == 'approved' %}You will be able to post opportunities here.{% else %}You will be able to post opportunities here once your organization is approved.{% endif %}</p>
+</section>
+{% endblock %}

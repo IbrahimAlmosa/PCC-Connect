@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}{% if self.title()|trim %} | {% endif %}{{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="{{ home_url }}">
+        <span class="brand-org">{{ org_name }}</span>
+        <span class="brand-app">{{ app_name }}</span>
+      </a>
+      <nav aria-label="Main" class="main-nav">
+        <ul>
+          {% if current_user %}
+            <li><a href="{{ home_url }}">{{ 'Admin console' if current_user.role == 'admin' else 'My dashboard' }}</a></li>
+            <li><a href="{{ url_for('auth.settings') }}">Account</a></li>
+            <li>
+              <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="link-button">Sign out</button>
+              </form>
+            </li>
+          {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Sign in</a></li>
+            <li><a class="nav-cta" href="{{ url_for('auth.signup_volunteer') }}">Volunteer sign-up</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="wrap messages" role="status">
+    {% for category, message in messages %}
+    <p class="message message-{{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% if current_user and not current_user.email_verified_at %}
+  <div class="wrap">
+    <div class="notice" role="region" aria-label="Email confirmation">
+      <p><strong>Please confirm your email address.</strong> We sent a link to {{ current_user.email }}.</p>
+      <form method="post" action="{{ url_for('auth.resend_verification') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="button button-small button-secondary">Send the link again</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <main id="main" class="wrap" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>{{ org_name }} does not screen or vet volunteers or organizations on anyone's behalf.
+        Organizations are responsible for their own screening and supervision.</p>
+      <ul class="footer-links">
+        <li><a href="{{ url_for('main.terms') }}">Terms of use</a></li>
+        <li><a href="{{ url_for('main.privacy') }}">Privacy</a></li>
+        {% if dev_outbox %}<li><a href="{{ url_for('main.dev_outbox') }}">Dev: email outbox</a></li>{% endif %}
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

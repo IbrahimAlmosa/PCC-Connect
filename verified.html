@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Email confirmation{% endblock %}
+{% block content %}
+<section class="narrow">
+  {% if ok %}
+    <h1>Your email is confirmed</h1>
+    <p>Thank you. Pitt County Cares can now reach you about your account.</p>
+    <p><a class="button" href="{{ home_url }}">{{ 'Go to my dashboard' if current_user else 'Continue' }}</a></p>
+  {% else %}
+    <h1>That link did not work</h1>
+    <p>The confirmation link is too old or was not copied completely. Sign in and choose "Send the link again" to get a new one.</p>
+    <p><a class="button" href="{{ url_for('auth.login') }}">Sign in</a></p>
+  {% endif %}
+</section>
+{% endblock %}

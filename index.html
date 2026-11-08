@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+{% set active = 'home' %}{% include "admin/_nav.html" %}
+<h1>Admin overview</h1>
+<section class="stat-row" aria-label="Totals">
+  <div class="stat"><span class="stat-n">{{ counts.volunteers }}</span><span>Volunteers</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.pending }}</span><span>Organizations waiting for review</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.approved }}</span><span>Approved organizations</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.admins }}</span><span>Administrators</span></div>
+</section>
+
+<section class="card" aria-labelledby="queue-h">
+  <h2 id="queue-h">Waiting for review</h2>
+  {% if pending %}
+  <ul class="action-list">
+    {% for o in pending %}
+    <li><a href="{{ url_for('admin_console.organization_detail', uid=o.user_id) }}">{{ o.name }}</a>
+      <span class="small">{{ o.city or 'no city yet' }}, registered {{ o.created_at|date }}</span></li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('admin_console.organizations', status='pending') }}">See all waiting organizations</a></p>
+  {% else %}
+  <p>No organizations are waiting.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="recent-h">
+  <h2 id="recent-h">Recent activity</h2>
+  {% if recent %}
+  <table class="data">
+    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+    <tbody>
+      {% for r in recent %}
+      <tr><td>{{ r.at|date }}</td><td>{{ r.actor or 'System' }}</td><td>{{ r.action|replace('_', ' ') }} {{ r.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>Nothing yet.</p>{% endif %}
+</section>
+{% endblock %}

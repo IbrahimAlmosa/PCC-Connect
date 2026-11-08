@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ current_user.first_name }}</h1>
+
+<section class="card" aria-labelledby="profile-h">
+  <h2 id="profile-h">Your volunteer profile</h2>
+  {% if ready %}
+    <p><span class="badge badge-approved">Ready</span> Your profile has what we need to find opportunities for you. You can change any part at any time.</p>
+  {% else %}
+    <p>Finish the parts marked "To do" so we can find opportunities that fit you. It takes about ten minutes in total.</p>
+  {% endif %}
+  <ol class="step-list">
+    {% for key, title, hint in steps %}
+    <li>
+      <div>
+        <strong>{{ loop.index }}. {{ title }}</strong>
+        <span class="step-hint">{{ hint }}</span>
+      </div>
+      <div class="step-actions">
+        {% if done[key] %}<span class="badge badge-approved">Done</span>
+        {% elif key == 'can' %}<span class="badge badge-neutral">Optional</span>
+        {% else %}<span class="badge badge-pending">To do</span>{% endif %}
+        <a class="button button-small button-secondary" href="{{ url_for('profiles.volunteer_step', step=key) }}">
+          {{ 'Edit' if done[key] else 'Start' }}<span class="visually-hidden"> {{ title|lower }}</span></a>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="card" aria-labelledby="opps-h">
+  <h2 id="opps-h">Your opportunities</h2>
+  <p>Opportunities that match your profile will appear here once partner organizations have posted them.</p>
+</section>
+
+{% if done.like or done.willing or done.when or done.can %}
+<section class="card" aria-labelledby="summary-h">
+  <h2 id="summary-h">What organizations will see before you connect</h2>
+  <p class="small">Your first name, the information below, and your general area. Never your email, phone, or last name.</p>
+  <dl class="facts">
+    {% if summary.causes %}<div><dt>Causes</dt><dd>{{ summary.causes|map(attribute='name')|join(', ') }}</dd></div>{% endif %}
+    {% if summary.roles %}<div><dt>Willing to do</dt><dd>{{ summary.roles|map(attribute='name')|join(', ') }}</dd></div>{% endif %}
+    {% for cat, items in summary.skills.items() %}
+    <div><dt>{{ cat }}</dt><dd>{{ items|map(attribute='name')|join(', ') }}</dd></div>
+    {% endfor %}
+    {% if p.credentials_note %}<div><dt>Other skills or credentials</dt><dd>{{ p.credentials_note }}</dd></div>{% endif %}
+    {% if summary.days %}
+    <div><dt>Days</dt><dd>{{ summary.days|join(', ') }}</dd></div>
+    <div><dt>Times</dt><dd>{{ summary.times|join(', ') if summary.times else 'Any time of day' }}</dd></div>
+    <div><dt>Commitment</dt><dd>{{ summary.commitments|join(', ') }}</dd></div>
+    <div><dt>Season</dt><dd>{{ summary.season }}</dd></div>
+    <div><dt>Format</dt><dd>{{ summary.format }}{% if p.format != 'remote' %}, up to {{ p.travel_miles }} miles{% endif %}</dd></div>
+    <div><dt>General area</dt><dd>{{ p.city }}{% if p.zip_code %} {{ p.zip_code }}{% endif %}</dd></div>
+    {% endif %}
+    {% if p.availability_note %}<div><dt>Availability note</dt><dd>{{ p.availability_note }}</dd></div>{% endif %}
+  </dl>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ step_title }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <nav aria-label="Profile steps" class="progress">
+    <ol>
+      {% for key, label, hint in steps %}
+      <li {% if key == step %}aria-current="step"{% endif %} class="{{ 'current' if key == step }}">
+        <a href="{{ url_for('profiles.volunteer_step', step=key) }}">{{ loop.index }}<span class="visually-hidden"> {{ label }}</span></a>
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+  <p class="small">Step {{ step_no }} of {{ steps|length }}</p>
+  <h1>{{ step_title }}</h1>
+  <p class="lead">{{ step_hint }}</p>
+  {{ m.error_summary(errors) }}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+
+    {% if step == 'like' %}
+      {% set items = [] %}
+      {% for t in terms %}{% set _ = items.append((t.id, t.name, '')) %}{% endfor %}
+      {{ m.choice_group('pick', 'Causes I care about', items, chosen, error=errors.pick, help='Choose all that apply.') }}
+
+    {% elif step == 'willing' %}
+      {% set items = [] %}
+      {% for t in terms %}{% set _ = items.append((t.id, t.name, t.description)) %}{% endfor %}
+      {{ m.choice_group('pick', 'Kinds of help I would be willing to do', items, chosen, error=errors.pick, help='Choose all that apply.') }}
+
+    {% elif step == 'can' %}
+      {% for cat, rows in groups.items() %}
+        {% set items = [] %}
+        {% for t in rows %}{% set _ = items.append((t.id, t.name, '')) %}{% endfor %}
+        {{ m.choice_group('skills-' ~ loop.index, cat, items, chosen, field_name='pick') }}
+      {% endfor %}
+      {{ m.textarea('credentials_note', 'Anything else we should know about your skills or credentials?', note, maxlength=300,
+                    help='For example: a license, a certification, or a specialty.') }}
+
+    {% else %}
+      {% set day_items = [] %}{% for c, l in days %}{% set _ = day_items.append((c, l, '')) %}{% endfor %}
+      {% set time_items = [] %}{% for c, l in times %}{% set _ = time_items.append((c, l, '')) %}{% endfor %}
+      {% set com_items = [] %}{% for c, l in commitments %}{% set _ = com_items.append((c, l, '')) %}{% endfor %}
+      {% set season_items = [] %}{% for c, l in seasons %}{% set _ = season_items.append((c, l, '')) %}{% endfor %}
+      {% set format_items = [] %}{% for c, l in formats %}{% set _ = format_items.append((c, l, '')) %}{% endfor %}
+      {% set travel_items = [] %}{% for mi in travel %}{% set _ = travel_items.append((mi, 'Up to ' ~ mi ~ ' miles', '')) %}{% endfor %}
+
+      {{ m.choice_group('days', 'Days I could help', day_items, v.days, error=errors.days, help='Choose all that apply.') }}
+      {{ m.choice_group('times', 'Times of day', time_items, v.times, help='Optional. Leave blank if any time works.') }}
+      {{ m.choice_group('commitments', 'Kinds of commitment I would consider', com_items, v.commitments, error=errors.commitments) }}
+      {{ m.choice_group('seasonality', 'When during the year', season_items, [v.seasonality], kind='radio', error=errors.seasonality) }}
+      {{ m.choice_group('format', 'Where I prefer to help', format_items, [v.format], kind='radio', error=errors.format) }}
+      {{ m.choice_group('travel_miles', 'How far I can travel', travel_items, [v.travel_miles|int], kind='radio', error=errors.travel_miles,
+                        help='Skip this if you only want remote opportunities.') }}
+      {{ m.field('city', 'City or town where I live', v.city, error=errors.city, autocomplete='address-level2', maxlength=80) }}
+      {{ m.field('zip_code', 'ZIP code', v.zip_code, error=errors.zip_code, required=False, autocomplete='postal-code', inputmode='numeric', maxlength=5,
+                 help='Used to estimate distance. Organizations see only your city.') }}
+      {{ m.textarea('availability_note', 'Anything else about your availability?', v.availability_note, maxlength=300) }}
+    {% endif %}
+
+    <div class="button-row">
+      <button type="submit" class="button">{{ 'Save and continue' if step != 'when' else 'Save profile' }}</button>
+      <a class="button button-secondary" href="{{ url_for('profiles.volunteer_home') }}">Back to dashboard</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
