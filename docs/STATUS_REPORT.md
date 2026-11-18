@@ -28,12 +28,12 @@ This result only covers tests that exist and ran. It does not mean every TC-ID i
 
 Repository checked: `IbrahimAlmosa/MatchingApp`.
 
-- `main` has 63 root-level flat entries, including the older Python, HTML, CSS, JavaScript and test files.
-- The new `release-1` branch exists, but its tree still matches `main`: it still has those flat files and does **not** contain the project's `app/`, `tests/`, `docs/`, or `scripts/` folder structure.
-- Therefore, the current project from this computer is **not uploaded** to `release-1`. The interrupted upload attempt created no branch commit.
-- The checked GitHub trees contain no `.env`, `.venv`, or SQLite database path. The local `.gitignore` excludes `.env`, `.venv/`, `*.sqlite3`, and `instance/*` while retaining `instance/.gitkeep`.
+- The complete local project source is on the new `release-1` branch, in its folders. The uploaded source contains 127 files; the branch tree was checked and every path from the local upload manifest is present.
+- The old 63 flat files from `main` were preserved under `legacy-flat-upload/` on `release-1`. They were not destroyed. `main` remains unchanged.
+- The checked branch tree contains no `.env`, `.venv`, SQLite database, or other generated instance file. The local `.gitignore` excludes `.env`, `.venv/`, `*.sqlite3`, and `instance/*` while retaining `instance/.gitkeep`.
+- Commit message: `Add all 11 build steps, tests and docs`.
 
-The old flat files have not been removed from `main` or `release-1`.
+Open the branch at `https://github.com/IbrahimAlmosa/MatchingApp/tree/release-1`. To make this version the default, create a pull request from `release-1` into `main`, review the diff, then merge it. `main` has not been changed.
 
 ## 4. Main flow
 
@@ -71,3 +71,4 @@ The specification's Stage 2 estimate is about **$135–$145 per year**, but it i
 ## 7. Not verified
 
 No production deployment, real external email delivery, full-size demo/load test, clean production backup restore, monthly availability measurement, manual browser journey, device matrix, keyboard/screen-reader/contrast audit, screenshot review, training session or PCC policy approval was performed. Numerous specification test IDs remain unverified even though the current 160-test suite passes.
+
