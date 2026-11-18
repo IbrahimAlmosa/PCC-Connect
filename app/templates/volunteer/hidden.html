@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Hidden opportunities{% endblock %}
+{% block content %}
+<h1>Hidden opportunities</h1><p>These don’t meet a must-have requirement, so they never appear as matches.</p>
+{% if not entries %}<p>Nothing is hidden right now.</p>{% endif %}
+{% for item in entries %}<article class="card"><h2>{{ item.title }}</h2><p>{{ item.org }}</p><p>{{ item.reason }}</p>
+  {% if item.edit %}<p><a href="{{ url_for('profiles.volunteer_step', step=item.edit, edit=1) }}">Change my answers</a></p>{% endif %}
+</article>{% endfor %}
+<p><a class="button button-secondary" href="{{ url_for('volunteer.discover') }}">Back to opportunities</a></p>
+{% endblock %}

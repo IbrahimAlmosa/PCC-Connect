@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Terms of use{% endblock %}{% block content %}
+<article class="prose">
+  <h1>Terms of use</h1><p><strong>Draft for PCC review.</strong> Version date: November 8, 2026.</p>
+  <p class="lead">Your contact details stay private until you and an organization both agree to connect. PCC does not screen, vet or supervise volunteers or organizations. Organizations are responsible for their own screening. Volunteers must be 18 or older.</p>
+  <h2>What this site is</h2><p>{{ app_name }} is a free service of Pitt County Cares (PCC). It helps volunteers find volunteer opportunities and helps nonprofit organizations find volunteers. It does not hire, place or employ anyone.</p>
+  <h2>Who can use it</h2><p>Volunteers must be 18 or older. Organizations must be nonprofit organizations or groups that PCC accepts, and each person who signs up for an organization must be allowed to act for it.</p>
+  <h2>PCC does not screen anyone</h2><p>PCC approves an organization only so it can post here. Approval is a basic approval, not an endorsement. PCC does not check, vet, train or supervise volunteers or organizations, and does not run background checks. Each organization is responsible for screening, training and supervising its own volunteers, including any background check, which it runs itself after a connection.</p>
+  <h2>Your own judgment</h2><p>Decide for yourself whether an opportunity or a person is right for you. Tell PCC if something seems unsafe.</p>
+  <h2>Contact details</h2><p>Last names, emails, phone numbers and street addresses are not shown until a volunteer and an organization both express interest and a connection is made. Do not put contact details in your profile, mission or opportunity text. Do not use another person’s contact details for anything except the opportunity you connected about.</p>
+  <h2>Be truthful and respectful</h2><p>Give true information. Use this site only to offer or find volunteer opportunities. Do not sell, advertise, ask for donations or recruit for paid work. Do not post anything unlawful, misleading, discriminatory or harmful. PCC may remove content or deactivate an account that breaks these terms, and will say why.</p>
+  <h2>Your account</h2><p>Keep your password private. You can change your details, turn off reminder emails, or delete your volunteer account at any time in Account settings. An organization asks PCC to delete its account.</p>
+  <h2>No guarantees</h2><p>The site is offered as it is. PCC cannot promise it is always available, that you will find or fill an opportunity, or that matches suit you. A lawyer should review this item.</p>
+  <h2>Changes and questions</h2><p>PCC may change these terms. The current version date is shown above. Call <a href="tel:{{ pcc_phone|replace(' ','')|replace('(','')|replace(')','')|replace('-','') }}">{{ pcc_phone }}</a> or email <a href="mailto:{{ pcc_email }}">{{ pcc_email }}</a>.</p>
+  <p><a href="{{ url_for('main.privacy') }}">Read the privacy notice</a></p>
+</article>{% endblock %}

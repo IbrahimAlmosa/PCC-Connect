@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Your opportunities{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Your opportunities</h1>
+  <a class="button" href="{{ url_for('opportunities.new') }}">Post an opportunity</a>
+</section>
+<nav class="tabs" aria-label="Filter opportunities"><ul>
+  {% for value, label in [('all','All'),('active','Active'),('paused','Paused'),('filled','Filled'),('expired','Expired')] %}
+  <li><a href="{{ url_for('opportunities.index', status=value) }}"{% if status_filter == value %} aria-current="page"{% endif %}>{{ label }}</a></li>
+  {% endfor %}
+</ul></nav>
+{% if not opportunities %}
+  <section class="card"><p>You haven’t posted an opportunity yet.</p><a class="button" href="{{ url_for('opportunities.new') }}">Post an opportunity</a></section>
+{% endif %}
+{% for o in opportunities %}
+<article class="card opportunity-card">
+  <h2>{{ o.title }} <span class="badge badge-{{ 'pending' if o.display_status == 'active' else 'neutral' }}">{{ o.display_status|title }}</span></h2>
+  <p>{{ o.start_at }} · {{ o.city }}</p>
+  <p>Listed until {{ o.expires_on or 'No end date' }}</p>
+  <progress value="{{ o.filled_count }}" max="{{ o.spots }}" aria-label="{{ o.filled_count }} of {{ o.spots }} spots filled"></progress>
+  <p>{{ o.filled_count }} of {{ o.spots }} filled · {{ o.interested }} interested</p>
+  {% if o.filled_count >= o.spots %}<p>All spots are taken. You may want to mark it filled.</p>{% endif %}
+  <div class="row-actions">
+    {% if o.display_status == 'active' %}
+      <a class="button button-secondary" href="/organization/review?opportunity={{ o.id }}">Review volunteers ({{ o.interested }})</a>
+      <a class="button button-secondary" href="{{ url_for('opportunities.edit', opp_id=o.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('opportunities.change_status', opp_id=o.id, action='pause') }}">{{ m.csrf() }}<button class="button button-secondary">Pause</button></form>
+      <form method="post" action="{{ url_for('opportunities.change_status', opp_id=o.id, action='filled') }}">{{ m.csrf() }}<button class="button button-secondary">Mark filled</button></form>
+    {% elif o.display_status == 'paused' %}
+      <a class="button button-secondary" href="{{ url_for('opportunities.edit', opp_id=o.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('opportunities.change_status', opp_id=o.id, action='resume') }}">{{ m.csrf() }}<button class="button button-secondary">Resume</button></form>
+      <form method="post" action="{{ url_for('opportunities.change_status', opp_id=o.id, action='filled') }}">{{ m.csrf() }}<button class="button button-secondary">Mark filled</button></form>
+    {% elif o.display_status == 'filled' and o.filled_count < o.spots and (not o.expires_on or o.expires_on >= now_date|default('')) %}
+      <form method="post" action="{{ url_for('opportunities.change_status', opp_id=o.id, action='reopen') }}">{{ m.csrf() }}<button class="button button-secondary">Reopen</button></form>
+    {% endif %}
+  </div>
+  <details><summary>More actions</summary>
+    {% if o.display_status in ('active','paused') %}<p><a href="{{ url_for('opportunities.edit', opp_id=o.id) }}#expires_on">Change end date</a></p>{% endif %}
+    <p><a href="{{ url_for('opportunities.copy', opp_id=o.id) }}">Copy as new</a></p>
+    <p><a href="{{ url_for('opportunities.delete', opp_id=o.id) }}">Delete</a></p>
+  </details>
+</article>
+{% endfor %}
+{% endblock %}

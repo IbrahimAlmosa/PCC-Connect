@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Find volunteer work in Pitt County{% endblock %}{% block content %}
+<section class="hero">
+  <p class="eyebrow">PITT COUNTY CARES · {{ app_name|upper }}</p>
+  <h1>Find volunteer work in Pitt County that fits your skills and your schedule</h1>
+  <p class="lead">Tell us what you care about, what you’re good at and when you’re free. We’ll match you with local organizations that need exactly that.</p>
+  <p><a class="button" href="{{ url_for('auth.signup_volunteer') }}">Start sign-up</a> <span>About 10 minutes · Free · 18 and older</span></p>
+</section>
+<section class="card-row" aria-label="How to get started">
+  <div class="card"><h2>Five simple steps</h2><ol><li>About you: name, email and date of birth.</li><li>What you like to do: causes you care about.</li><li>What you’re willing to do: roles you would accept.</li><li>What you can do: skills, credentials and languages.</li><li>When you’re free: days, times and travel distance.</li></ol></div>
+  <div class="card"><h2>Your contact details stay private</h2><p>Matches, not a long list. You’ll see opportunities that fit you best first, and why.</p><p>Change anything later.</p><p><a href="{{ url_for('main.privacy') }}">Read our privacy notice</a></p></div>
+</section>
+<section class="card"><h2>Representing a nonprofit?</h2><p>Organizations register separately and are approved by PCC before posting opportunities.</p><p><a class="button button-secondary" href="{{ url_for('auth.signup_organization') }}">Register an organization</a></p></section>
+<p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>.</p>
+<p>Prefer to talk to someone first? Call PCC at <a href="tel:{{ pcc_phone|replace(' ','')|replace('(','')|replace(')','')|replace('-','') }}">{{ pcc_phone }}</a>.</p>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Pick-lists{% endblock %}
+{% block content %}
+{% set active = 'terms' %}{% include "admin/_nav.html" %}
+<h1>Pick-lists</h1>
+<p>Manage the choices used on volunteer and opportunity forms. Turned-off items stay on existing profiles.</p>
+<nav aria-label="Pick-list" class="tabs">
+  <ul>
+    {% for k, label in kinds.items() %}
+    <li><a href="{{ url_for('admin_console.terms', kind=k) }}" {% if k == kind %}aria-current="page"{% endif %}>{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<section class="card" aria-labelledby="add-h">
+  <h2 id="add-h">Add an item</h2>
+  <form method="post" action="{{ url_for('admin_console.terms_add') }}">
+    {{ m.csrf() }}
+    <input type="hidden" name="kind" value="{{ kind }}">
+    {{ m.field('name', 'Name', '', maxlength=60) }}
+    {{ m.textarea('description', 'Description', '', required=False, maxlength=200, rows=2) }}
+    {% if kind == 'skill' %}
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="">Choose a category</option>
+        {% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <button type="submit" class="button">Add</button>
+  </form>
+</section>
+
+{% for cat, items in groups.items() %}
+<section aria-labelledby="g-{{ loop.index }}">
+  <h2 id="g-{{ loop.index }}">{{ cat or kinds[kind] }}</h2>
+  <div class="table-wrap pick-list-wrap">
+  <table class="data pick-list-table">
+    <caption class="visually-hidden">{{ cat or kinds[kind] }}</caption>
+    <thead><tr>
+      <th scope="col">Name</th><th scope="col">Description</th>
+      {% if kind == 'skill' %}<th scope="col">Category</th>{% endif %}
+      <th scope="col">In use</th><th scope="col">Status</th><th scope="col">Actions</th>
+    </tr></thead>
+    <tbody>
+      {% for t in items %}
+      <tr>
+        <td data-label="Name">
+          <form method="post" action="{{ url_for('admin_console.terms_update', term_id=t.id) }}" id="edit{{ t.id }}">
+            {{ m.csrf() }}<input type="hidden" name="is_active" value="{{ 1 if t.is_active else 0 }}">
+          </form>
+          <label class="visually-hidden" for="n{{ t.id }}">Name</label>
+          <input id="n{{ t.id }}" name="name" form="edit{{ t.id }}" value="{{ t.name }}" maxlength="60" required>
+        </td>
+        <td data-label="Description">
+          <label class="visually-hidden" for="d{{ t.id }}">Description</label>
+          <textarea id="d{{ t.id }}" name="description" form="edit{{ t.id }}" maxlength="200" rows="2">{{ t.description }}</textarea>
+        </td>
+        {% if kind == 'skill' %}<td data-label="Category">{{ t.category }}</td>{% endif %}
+        <td data-label="In use">{{ t.uses }} {{ 'profile' if t.uses == 1 else 'profiles' }}</td>
+        <td data-label="Status">{{ 'On' if t.is_active else 'Off' }}</td>
+        <td data-label="Actions" class="pick-list-actions">
+          <button type="submit" form="edit{{ t.id }}" class="button button-small button-secondary">Save<span class="visually-hidden"> {{ t.name }}</span></button>
+          <form method="post" action="{{ url_for('admin_console.terms_update', term_id=t.id) }}" class="inline-form">
+            {{ m.csrf() }}<input type="hidden" name="name" value="{{ t.name }}">
+            <input type="hidden" name="description" value="{{ t.description }}">
+            {% if not t.is_active %}<input type="hidden" name="is_active" value="1">{% endif %}
+            <button type="submit" class="button button-small button-secondary">Turn {{ 'off' if t.is_active else 'on' }}<span class="visually-hidden"> {{ t.name }}</span></button>
+          </form>
+          <form method="post" action="{{ url_for('admin_console.terms_move', term_id=t.id, direction='up') }}" class="inline-form">
+            {{ m.csrf() }}<button type="submit" class="button button-small button-secondary">Move up<span class="visually-hidden"> {{ t.name }}</span></button>
+          </form>
+          <form method="post" action="{{ url_for('admin_console.terms_move', term_id=t.id, direction='down') }}" class="inline-form">
+            {{ m.csrf() }}<button type="submit" class="button button-small button-secondary">Move down<span class="visually-hidden"> {{ t.name }}</span></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

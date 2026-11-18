@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Opportunities for you{% endblock %}
+{% block content %}
+<section class="hero"><h1>Opportunities for you</h1><p>Ranked by how well they fit your profile.</p></section>
+{% if needs_profile %}<div class="notice-inline"><p>Finish your profile to see more opportunities. <a href="{{ url_for('volunteer.profile') }}">Finish your profile</a></p></div>{% endif %}
+{% if current %}
+<nav class="pager" aria-label="Opportunity position">
+  <span>Opportunity {{ position }} of {{ total }}</span>
+  {% if position > 1 %}<a href="{{ url_for('volunteer.discover', n=position-1) }}">Previous opportunity</a>{% endif %}
+  {% if position < total %}<a href="{{ url_for('volunteer.discover', n=position+1) }}">Next opportunity</a>{% endif %}
+</nav>
+<article class="card discover-card">
+  <div class="org-heading">
+    {% if current.logo %}<img class="logo" src="{{ url_for('profiles.logo', name=current.logo) }}" alt="{{ current.org }} logo" width="80">
+    {% else %}<span class="org-initial" aria-hidden="true">{{ current.org[:1]|upper }}</span>{% endif %}
+    <div><p class="eyebrow">{{ current.org }}</p><p>Approved by PCC — a basic approval, not an endorsement</p></div>
+  </div>
+  <h2>{{ current.title }}</h2>
+  <ul class="tag-list"><li>{{ current.role }}</li><li>{{ current.commitment }}</li><li>{{ current.work_mode }}</li>
+    {% if current.background_check %}<li>Background check</li>{% endif %}</ul>
+  {% if current.description|length > 300 %}
+    <p class="pre-line">{{ current.description[:300] }}</p>
+    <details><summary>More about this opportunity</summary><p class="pre-line">{{ current.description }}</p></details>
+  {% else %}<p class="pre-line">{{ current.description }}</p>{% endif %}
+  {% if current.repeat %}<p><strong>When:</strong> {{ current.start }}. Repeats every week until {{ current.expires_on }}.</p>
+  {% else %}<p><strong>When:</strong> {{ current.start }} to {{ current.end }}</p>{% endif %}
+  {% if current.work_mode == 'Remote' %}<p><strong>Where:</strong> Remote</p>
+  {% else %}<p><strong>Where:</strong> {% if current.work_mode == 'Hybrid' %}Hybrid: {% endif %}{{ current.city }}, {{ current.miles }} miles from you</p>{% endif %}
+  <p><strong>Needed:</strong> {{ current.spots_left }} of {{ current.spots }} spots open</p>
+  <h3>Skills and credentials</h3>
+  {% if current.required or current.preferred %}<ul>{% for item in current.required %}<li>{{ item }} (required)</li>{% endfor %}{% for item in current.preferred %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% else %}<p>None listed</p>{% endif %}
+  {% if current.t is none %}<p class="score-unavailable">Score unavailable</p>
+  {% else %}
+    <div class="score-panel"><p class="score-number">{{ current.score }}</p><p>{{ current.label }} fit</p>
+      <h3>Why we suggested this</h3><ul>{% for reason in current.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    </div>
+    {% if weights_valid %}<details><summary>See how the match score is calculated</summary>
+      <ul class="score-breakdown">
+        {% for key, label in weight_names.items() %}<li><span>{{ label }}</span><progress value="{{ current.fits[key] }}" max="100">{{ current.fits[key] }}</progress><span>{{ current.fits[key] }} · weight {{ weights[key] }}</span></li>{% endfor %}
+      </ul>
+      <p>Score = the weighted average of the six criteria PCC sets. No contact details are shared until you and the organization both agree.</p>
+    </details>{% endif %}
+  {% endif %}
+  <div class="button-row">
+    <form method="post" action="{{ url_for('volunteer.decline', opp_id=current.id) }}">{{ m.csrf() }}<input type="hidden" name="n" value="{{ position }}"><button type="submit" class="button button-secondary">Not for me</button></form>
+    {% if current.saved %}<form method="post" action="{{ url_for('volunteer.unsave', opp_id=current.id) }}">{{ m.csrf() }}<input type="hidden" name="n" value="{{ position }}"><button type="submit" class="button button-secondary">Remove from saved</button></form>
+    {% else %}<form method="post" action="{{ url_for('volunteer.save', opp_id=current.id) }}">{{ m.csrf() }}<input type="hidden" name="n" value="{{ position }}"><button type="submit" class="button button-secondary">Save for later</button></form>{% endif %}
+    <form method="post" action="{{ url_for('volunteer.express_interest', opp_id=current.id) }}">{{ m.csrf() }}<input type="hidden" name="n" value="{{ position }}"><button type="submit" class="button">I’m interested</button></form>
+  </div>
+</article>
+{% else %}
+<section class="card"><h2>No opportunities fit right now.</h2><p>We will tell you when one does.</p></section>
+{% endif %}
+{% if hidden %}<footer class="hidden-footer"><p>{{ hidden|length }} opportunities are hidden because they don’t meet a must-have requirement. <a href="{{ url_for('volunteer.hidden') }}">See why</a></p></footer>{% endif %}
+{% endblock %}

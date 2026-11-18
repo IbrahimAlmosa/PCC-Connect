@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Sign in</h1>
+  {{ m.error_summary({'form': error} if error else {}) }}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ m.field('email', 'Email address', email, type='email', autocomplete='username', inputmode='email') }}
+    {{ m.field('password', 'Password', '', type='password', autocomplete='current-password') }}
+    <button type="submit" class="button">Sign in</button>
+  </form>
+  <p><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
+  <hr>
+  <p>New here?</p>
+  <ul class="plain">
+    <li><a href="{{ url_for('auth.signup_volunteer') }}">Create a volunteer account</a></li>
+    <li><a href="{{ url_for('auth.signup_organization') }}">Register your organization</a></li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if items %}
+<form method="post" action="{{ url_for('notify.read_all') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="button button-secondary" type="submit">Mark all as read</button>
+</form>
+<ul class="card-list">
+  {% for item in items %}
+  <li class="card"><a href="{{ url_for('notify.open_notice', notice_id=item.id) }}"><strong>{{ item.subject }}</strong></a>
+    {% if not item.read_at %}<span class="badge">New</span>{% endif %}
+    <p>{{ item.body }}</p><small>{{ item.created_at|date }}</small></li>
+  {% endfor %}
+</ul>
+{% else %}<p>You have no notifications.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero"><h1>Good {{ dashboard.greeting }}, {{ current_user.first_name }}</h1><p>What would you like to do today?</p></section>
+{% if not ready %}
+<section class="card" aria-labelledby="finish-h">
+  <h2 id="finish-h">Finish your profile</h2>
+  <p>Finish your profile to see more opportunities.</p>
+  <ol class="step-list">
+    <li><strong>About you</strong> <span class="badge {{ 'badge-approved' if p.birth_date and p.city and p.zip_code else 'badge-pending' }}">{{ 'Done' if p.birth_date and p.city and p.zip_code else 'To do' }}</span>
+      <a class="button button-small button-secondary" href="{{ url_for('profiles.volunteer_about') }}">Edit<span class="visually-hidden"> About you</span></a></li>
+    {% for key, title, hint in steps %}
+    <li><strong>{{ title }}</strong> <span class="badge {{ 'badge-approved' if done[key] else 'badge-pending' }}">{{ 'Done' if done[key] else 'To do' }}</span>
+      <a class="button button-small button-secondary" href="{{ url_for('profiles.volunteer_step', step=key, edit=1) }}">Edit<span class="visually-hidden"> {{ title|lower }}</span></a></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+<div class="card-row">
+  <section class="card"><h2>Find opportunities</h2><p>{{ dashboard.matches }} for you</p><p>Your best matches first, one at a time, with the reasons we picked each one.</p>
+    <a class="button" href="{{ url_for('volunteer.discover') }}">Find opportunities</a></section>
+  <section class="card"><h2>Look at what I saved</h2><p>{{ dashboard.saved }} saved</p><p>Opportunities you set aside for later.</p>
+    <a class="button button-secondary" href="{{ url_for('volunteer.saved') }}">Saved for later</a></section>
+  <section class="card"><h2>See my connections</h2><p>{{ dashboard.waiting }} waiting for an answer, {{ dashboard.connected }} connected</p>
+    <a class="button button-secondary" href="/volunteer/connections">Your connections</a></section>
+  <section class="card"><h2>Update what I can do and when</h2><p>Your causes, skills and free times.</p>
+    <a class="button button-secondary" href="{{ url_for('volunteer.profile') }}">Your profile</a></section>
+</div>
+{% endblock %}

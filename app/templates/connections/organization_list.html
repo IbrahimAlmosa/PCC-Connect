@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Organization connections{% endblock %}
+{% block content %}
+<section class="hero"><h1>Your connections</h1><p>Volunteer details are available while each connection is confirmed.</p></section>
+{% if not items %}<section class="card"><p>No connections yet.</p></section>{% endif %}
+{% for item in items %}<article class="card connection-card">
+  <h2><a href="{{ url_for('connections.organization_detail', interest_id=item.id) }}">{{ item.volunteer }} · {{ item.title }}</a></h2>
+  <p><span class="badge badge-neutral">{{ item.state }}</span></p>
+  {% if item.contact %}<p>{{ item.contact.email }}{% if item.contact.phone %} · {{ item.contact.phone }}{% endif %}</p>{% else %}<p>Contact details are not available.</p>{% endif %}
+</article>{% endfor %}
+{% endblock %}

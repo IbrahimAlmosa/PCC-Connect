@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Withdraw from opportunity{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Withdraw from {{ title }}?</h1>
+  <p>This is final. You will not be able to express interest in this opportunity again, and {{ item.org }} will be told. Your details will no longer be shared.</p>
+  <form method="post" action="{{ url_for('connections.volunteer_withdraw', interest_id=item.id) }}">
+    {{ m.csrf() }}
+    <button class="button button-danger" type="submit">{{ 'Withdraw my interest' if item.state == 'Waiting for organization' else 'Withdraw from this opportunity' }}</button>
+    <a class="button button-secondary" href="{{ url_for('connections.volunteer_detail', interest_id=item.id) }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

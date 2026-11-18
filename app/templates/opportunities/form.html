@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ 'Post an opportunity' if mode == 'new' else ('Copy of ' ~ opportunity.title if mode == 'copy' else 'Edit ' ~ opportunity.title) }}{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ 'Post an opportunity' if mode == 'new' else ('Copy of ' ~ opportunity.title if mode == 'copy' else 'Edit ' ~ opportunity.title) }}</h1>
+  <p class="lead">About 3 minutes. Every field helps us match the right people.</p>
+  {% if mode == 'copy' %}<p class="notice-inline">The date and times are blank. Everything else was copied.</p>{% endif %}
+  {% if mode == 'edit' %}<p class="notice-inline">If you change the date, time, place or work mode, volunteers who are interested or connected will be told.</p>{% endif %}
+  {{ m.error_summary(errors) }}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {% if mode != 'edit' %}<input type="hidden" name="submit_key" value="{{ values.submit_key }}">{% endif %}
+    <section class="card" aria-labelledby="what-h"><h2 id="what-h">What is it?</h2>
+      {{ m.field('title', 'Title', values.title, error=errors.title, maxlength=120) }}
+      <div class="field{% if errors.role_term_id %} has-error{% endif %}">
+        <label for="role_term_id">Kind of help</label>
+        {% if errors.role_term_id %}<p class="error">{{ errors.role_term_id }}</p>{% endif %}
+        <select id="role_term_id" name="role_term_id" required><option value="">Choose one</option>
+          {% for role in roles %}<option value="{{ role.id }}"{% if values.role_term_id|string == role.id|string %} selected{% endif %}>{{ role.name }}</option>{% endfor %}
+        </select>
+      </div>
+      {{ m.textarea('description', 'What will volunteers do?', values.description, error=errors.description,
+                    help='Two or three sentences. Please don’t include email addresses, phone numbers or web links.', required=True, maxlength=1000) }}
+      <fieldset class="choices{% if errors.skills %} has-error{% endif %}">
+        <legend>Skills and credentials</legend><p class="help">For each item, choose Not needed, Nice to have or Required. Mark up to 20.</p>
+        {% if errors.skills %}<p class="error">{{ errors.skills }}</p>{% endif %}
+        {% for category, terms in categories.items() %}<h3>{{ category }}</h3>
+          {% for term in terms %}<div class="field skill-choice">
+            <label for="skill_{{ term.id }}">{{ term.name }}</label>
+            <select id="skill_{{ term.id }}" name="skill_{{ term.id }}">
+              {% set choice = values.get('selections', {}).get(term.id|string, selected.get(term.id|string, 'none')) %}
+              <option value="none"{% if choice == 'none' %} selected{% endif %}>Not needed</option>
+              <option value="preferred"{% if choice == 'preferred' %} selected{% endif %}>Nice to have</option>
+              <option value="required"{% if choice == 'required' %} selected{% endif %}>Required</option>
+            </select>
+          </div>{% endfor %}
+        {% endfor %}
+      </fieldset>
+    </section>
+    <section class="card" aria-labelledby="when-h"><h2 id="when-h">When?</h2>
+      <div class="field{% if errors.commitment %} has-error{% endif %}"><label for="commitment">Commitment</label>
+        {% if errors.commitment %}<p class="error">{{ errors.commitment }}</p>{% endif %}
+        <select id="commitment" name="commitment"><option value="one_time"{% if values.commitment == 'one_time' %} selected{% endif %}>One-time event</option><option value="short_term"{% if values.commitment == 'short_term' %} selected{% endif %}>Short-term project</option><option value="ongoing"{% if values.commitment == 'ongoing' %} selected{% endif %}>Ongoing role</option></select>
+      </div>
+      {{ m.field('start_at', 'Date and start time', values.start_at, type='datetime-local', error=errors.start_at) }}
+      {{ m.field('end_at', 'End date and time', values.end_at, type='datetime-local', error=errors.end_at) }}
+      <div class="field{% if errors.recurrence %} has-error{% endif %}"><label for="recurrence">Repeat</label>
+        {% if errors.recurrence %}<p class="error">{{ errors.recurrence }}</p>{% endif %}
+        <select id="recurrence" name="recurrence"><option value="none"{% if values.recurrence == 'none' %} selected{% endif %}>Does not repeat</option><option value="weekly"{% if values.recurrence == 'weekly' %} selected{% endif %}>Every week until the end date</option></select>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="where-h"><h2 id="where-h">Where?</h2>
+      <div class="field{% if errors.work_mode %} has-error{% endif %}"><label for="work_mode">Work mode</label>
+        {% if errors.work_mode %}<p class="error">{{ errors.work_mode }}</p>{% endif %}
+        <select id="work_mode" name="work_mode"><option value="on_site"{% if values.work_mode == 'on_site' %} selected{% endif %}>On-site</option><option value="hybrid"{% if values.work_mode == 'hybrid' %} selected{% endif %}>Hybrid</option><option value="remote"{% if values.work_mode == 'remote' %} selected{% endif %}>Remote</option></select>
+      </div>
+      {{ m.field('city', 'City', values.city, error=errors.city, autocomplete='address-level2', maxlength=80) }}
+      {{ m.field('zip_code', 'ZIP code', values.zip_code, error=errors.zip_code, required=values.work_mode != 'remote', autocomplete='postal-code', inputmode='numeric', maxlength=5) }}
+      {{ m.field('street_address', 'Street address', values.street_address, error=errors.street_address, required=False, autocomplete='street-address', maxlength=250) }}
+      <div class="choice"><input type="checkbox" id="share_address" name="share_address" value="1"{% if values.share_address %} checked{% endif %}><label for="share_address">Share address after connecting</label></div>
+    </section>
+    <section class="card" aria-labelledby="who-h"><h2 id="who-h">Who?</h2>
+      {{ m.field('spots', 'Volunteers needed', values.spots, type='number', error=errors.spots, maxlength=3) }}
+      {{ m.field('min_age', 'Minimum age', values.min_age, type='number', error=errors.min_age, help='Starts at 18.') }}
+      <div class="choice"><input type="checkbox" id="background_check" name="background_check" value="1"{% if values.background_check %} checked{% endif %}><label for="background_check">Background check required</label></div>
+    </section>
+    <section class="card" aria-labelledby="expiry-h"><h2 id="expiry-h">How long is it listed?</h2>
+      {{ m.field('expires_on', 'Remove this opportunity on', values.expires_on, type='date', error=errors.expires_on,
+                 help='Expired opportunities drop out of matching automatically.') }}
+      <p>The cause areas come from your organization details: {{ causes|default('') }} <a href="{{ url_for('profiles.organization_edit') }}">Update organization details</a>.</p>
+      <div class="button-row"><button type="submit" class="button">{{ 'Save changes' if mode == 'edit' else 'Post opportunity' }}</button><a class="button button-secondary" href="{{ url_for('opportunities.index') }}">Cancel</a></div>
+    </section>
+  </form>
+</section>
+{% endblock %}

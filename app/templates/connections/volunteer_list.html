@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Your connections{% endblock %}
+{% block content %}
+<section class="hero"><h1>Your connections</h1><p>A connection is made when you express interest and the organization accepts.</p></section>
+{% if not items %}<section class="card"><p>No connections yet. Opportunities you are interested in will appear here.</p></section>{% endif %}
+{% for item in items %}<article class="card connection-card">
+  <h2><a href="{{ url_for('connections.volunteer_detail', interest_id=item.id) }}">{{ item.org }} · {{ item.title }}</a></h2>
+  <p>{{ item.start }} to {{ item.end }}</p>
+  <p><span class="badge badge-neutral">{{ item.state }}</span></p>
+  {% if item.state == 'Waiting for organization' %}
+  <p>Contact details appear here once the organization accepts.</p>
+  <a class="button button-secondary" href="{{ url_for('connections.volunteer_withdraw', interest_id=item.id) }}">Withdraw my interest</a>
+  {% elif item.state == 'Not selected this time' %}<p>Not selected this time.</p>
+  {% elif item.state == 'Ended' %}<p>You withdrew from this opportunity.</p>
+  {% elif item.state == 'Opportunity removed' %}<p>This opportunity was removed.</p>{% endif %}
+</article>{% endfor %}
+{% endblock %}

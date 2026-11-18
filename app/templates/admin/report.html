@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}{% block content %}
+<h1>Reports</h1><form method="get"><label>Report <select name="type">{% for option in ['organizations','volunteers','opportunities','connections','filled-roles'] %}<option value="{{ option }}" {% if option==kind %}selected{% endif %}>{{ option|replace('-',' ')|title }}</option>{% endfor %}</select></label>
+<label>Start <input type="date" name="start" value="{{ start }}"></label><label>End <input type="date" name="end" value="{{ end }}"></label><button class="button">Run report</button></form>
+{% if error %}<p class="message message-error">{{ error }}</p>{% elif empty %}<p>No records in this period.</p>{% else %}<dl>{% for key,value in metrics.items() %}<dt>{{ key|replace('_',' ')|title }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+{% endblock %}

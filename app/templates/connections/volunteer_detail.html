@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Connection details{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('connections.volunteer_connections') }}">All connections</a></p>
+<h1>{{ item.title }}</h1>
+<p>{{ item.org }}</p>
+<p>{{ item.start }} to {{ item.end }}</p>
+<p>{{ item.city }}</p>
+<p><span class="badge badge-neutral">{{ item.state }}</span></p>
+{% if item.state == 'Connected' %}
+<section class="notice notice-success"><p>Connected {{ item.connected_date }}. Contact details are now shared with both of you.</p></section>
+<section class="card"><h2>Contact person</h2>
+  <p>{{ item.contact.name }}</p>
+  <h3>Email</h3><p><a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a></p>
+  {% if item.contact.phone %}<h3>Phone</h3><p><a href="tel:{{ item.contact.phone }}">{{ item.contact.phone }}</a></p>{% endif %}
+  <h3>Website</h3>{% if item.contact.website %}<p><a href="{{ item.contact.website }}">{{ item.contact.website }}</a></p>{% else %}<p>None listed</p>{% endif %}
+  <h3>Address</h3>{% if item.contact.address %}<p>{{ item.contact.address }}</p>{% else %}<p>Not needed for this opportunity</p>{% endif %}
+</section>
+<section class="card"><h2>What happens next</h2><p>{{ item.what_next }}</p></section>
+<a class="button button-danger" href="{{ url_for('connections.volunteer_withdraw', interest_id=item.id) }}">Withdraw from this opportunity</a>
+{% else %}
+<section class="card"><p>{{ item.what_next }}</p></section>
+{% if item.state == 'Waiting for organization' %}<a class="button button-secondary" href="{{ url_for('connections.volunteer_withdraw', interest_id=item.id) }}">Withdraw my interest</a>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Your profile{% endblock %}
+{% block content %}
+<section class="hero"><h1>Your profile</h1><p>{{ current_user.first_name }} · {{ p.city }} · within {{ p.travel_miles }} miles</p>
+  <p>Profile {{ percent }}% complete</p><progress value="{{ percent }}" max="100" aria-label="Profile {{ percent }} percent complete">{{ percent }}%</progress></section>
+<p>Organizations see only your first name, skills, interests, availability and your city until you both agree to connect.</p>
+<section class="card"><h2>About you</h2>
+  <dl class="facts"><div><dt>Date of birth</dt><dd>{{ p.birth_date or 'Not added yet' }} (only you can see this)</dd></div><div><dt>City</dt><dd>{{ p.city or 'Not added yet' }}</dd></div>
+  <div><dt>ZIP code</dt><dd>{{ p.zip_code or 'Not added yet' }}</dd></div><div><dt>Email</dt><dd>{{ current_user.email }}</dd></div>
+  <div><dt>Phone</dt><dd>{{ p.phone or 'Not added yet' }}</dd></div></dl>
+  <a class="button button-secondary" href="{{ url_for('profiles.volunteer_about') }}">Edit About you</a>
+  <a href="{{ url_for('auth.settings') }}">Your account</a>
+</section>
+<section class="card"><h2>What you like to do</h2>
+  <p>{{ sections.causes|map(attribute='name')|join(', ') or 'No causes chosen yet' }}</p>
+  <a class="button button-secondary" href="{{ url_for('profiles.volunteer_step', step='like', edit=1) }}">Edit</a>
+</section>
+<section class="card"><h2>What you’re willing to do</h2>
+  <p>{{ sections.roles|map(attribute='name')|join(', ') or 'No role types chosen yet' }}</p>
+  <p>Willing to complete a background check: {{ 'Yes' if p.background_check_consent else 'No' }}</p>
+  <a class="button button-secondary" href="{{ url_for('profiles.volunteer_step', step='willing', edit=1) }}">Edit</a>
+</section>
+<section class="card"><h2>What you can do</h2>
+  {% for category, names in skills_by_category.items() %}<p><strong>{{ category }}:</strong> {{ names|join(', ') }}</p>{% endfor %}
+  {% if p.credentials_note %}<p>{{ p.credentials_note }}</p>{% endif %}
+  {% if not sections.skills and not p.credentials_note %}<p>No skills or credentials added yet</p>{% endif %}
+  <a class="button button-secondary" href="{{ url_for('profiles.volunteer_step', step='can', edit=1) }}">Edit</a>
+</section>
+<section class="card"><h2>When you’re available</h2>
+  <p>Days: {{ days|join(', ') or 'Not added yet' }}</p><p>Times: {{ times|join(', ') or 'Any time of day' }}</p>
+  <p>Commitment: {{ commitments|join(', ') or 'Not added yet' }}</p><p>Format: {{ format }} · {{ season }}</p>
+  <p>Within {{ p.travel_miles }} miles. {{ p.availability_note }}</p>
+  <a class="button button-secondary" href="{{ url_for('profiles.volunteer_step', step='when', edit=1) }}">Edit</a>
+</section>
+{% endblock %}

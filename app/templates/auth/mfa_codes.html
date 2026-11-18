@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Your backup codes{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ 'Two-step sign-in is on' if first_time else 'Your new backup codes' }}</h1>
+  <p><strong>Save these backup codes now.</strong> Each works once if you cannot use your phone. We show them only this one time. Store them
+    somewhere safe, such as a password manager or a printed page in a locked drawer.</p>
+  <ul class="codes">
+    {% for c in codes %}<li>{{ c }}</li>{% endfor %}
+  </ul>
+  <p><a class="button" href="{{ home_url }}">I saved them. Continue.</a></p>
+</section>
+{% endblock %}

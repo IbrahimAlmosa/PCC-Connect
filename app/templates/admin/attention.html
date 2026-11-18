@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Needs with no interest{% endblock %}{% block content %}
+<h1>Needs with no interest</h1><p>Active opportunities open at least {{ days }} days without a current volunteer interest.</p>
+{% if rows %}<table class="data"><thead><tr><th>Organization</th><th>Opportunity</th><th>Posted</th><th>Role type</th><th>Contact</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.org_name }}</td><td>{{ row.title }}</td><td>{{ row.created_at|date }}</td><td>{{ row.role_name }}</td><td>{{ row.contact_name }} · {{ row.contact_email }} · {{ row.contact_phone }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>Every active opportunity has had interest.</p>{% endif %}{% endblock %}
