@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+{% set active = 'home' %}{% include "admin/_nav.html" %}
+<h1>Admin overview</h1>
+<section class="stat-row" aria-label="Totals">
+  <div class="stat"><span class="stat-n">{{ counts.volunteers }}</span><span>Volunteers</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.pending }}</span><span>Organizations waiting for review</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.approved }}</span><span>Approved organizations</span></div>
+  <div class="stat"><span class="stat-n">{{ counts.admins }}</span><span>Administrators</span></div>
+</section>
+
+<section class="card" aria-labelledby="status-h"><h2 id="status-h">System status</h2>
+  <p><a href="{{ url_for('accounts_admin.failed_emails') }}">Failed emails: {{ counts.failed_emails }}</a></p>
+  <p>Email mode: {{ config.get('MAIL_MODE','outbox') }}{% if config.get('MAIL_MODE') in ('outbox','file','fake','memory') %} — emails are saved to the demo outbox and not delivered{% endif %}</p>
+  <p>ZIP codes loaded: {{ zip_count }}</p>
+  <p>Disk use: {{ status.disk_bytes }} bytes (database, logos and backups)</p>
+  {% if status.single_admin %}<p class="message message-warning">Only one administrator is active. Add another so you are never locked out.</p>{% endif %}
+  {% if status.zip_empty %}<p class="message message-error">No ZIP codes are loaded. Run <code>flask load-zips --file data/zips.csv</code>.</p>{% endif %}
+  {% if counts.failed_emails %}<p class="message message-warning">Email delivery has {{ counts.failed_emails }} failures to review.</p>{% endif %}
+  <ul>{% for item in status.jobs %}<li class="{% if item.late %}message-error{% endif %}">{{ item.job }}: {% if item.row %}{{ item.row.status }} at {{ item.row.finished_at or item.row.started_at }}{% else %}No run recorded{% endif %}{% if item.late %} · Late{% endif %}</li>{% endfor %}</ul>
+</section>
+
+<section class="card" aria-labelledby="queue-h">
+  <h2 id="queue-h">Waiting for review</h2>
+  {% if pending %}
+  <ul class="action-list">
+    {% for o in pending %}
+    <li><a href="{{ url_for('admin_console.organization_detail', uid=o.user_id) }}">{{ o.name }}</a>
+      <span class="small">{{ o.city or 'no city yet' }}, registered {{ o.created_at|date }}</span></li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ url_for('admin_console.organizations', status='pending') }}">See all waiting organizations</a></p>
+  {% else %}
+  <p>No organizations are waiting.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="recent-h">
+  <h2 id="recent-h">Recent activity</h2>
+  {% if recent %}
+  <table class="data">
+    <thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">What</th></tr></thead>
+    <tbody>
+      {% for r in recent %}
+      <tr><td>{{ r.at|date }}</td><td>{{ r.actor or 'System' }}</td><td>{{ r.action|replace('_', ' ') }} {{ r.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p>Nothing yet.</p>{% endif %}
+</section>
+{% endblock %}

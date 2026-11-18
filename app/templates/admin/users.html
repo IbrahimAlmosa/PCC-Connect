@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+{% set active = 'users' %}{% include "admin/_nav.html" %}
+<h1>Accounts</h1>
+<p><a class="button button-secondary" href="{{ url_for('admin_console.new_admin') }}">Add an administrator</a></p>
+<form method="get" class="filter-row" role="search">
+  <div class="field">
+    <label for="q">Search by name or email</label>
+    <input id="q" name="q" type="search" value="{{ search }}">
+  </div>
+  <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for value in ['active','deactivated','deletion requested','no sign-in for 24 months'] %}<option value="{{ value }}" {% if status==value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select></div>
+  <div class="field">
+    <label for="role">Account type</label>
+    <select id="role" name="role">
+      <option value="">All</option>
+      {% for value, label in [('volunteer', 'Volunteers'), ('organization', 'Organizations'), ('admin', 'Administrators')] %}
+      <option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="button">Search</button>
+</form>
+<p class="small">{{ total }} {{ 'account' if total == 1 else 'accounts' }}</p>
+<div class="table-wrap">
+<table class="data">
+  <caption class="visually-hidden">Accounts</caption>
+  <thead><tr><th scope="col">Name and email</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Joined</th><th scope="col">Last sign-in</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+    {% for u in rows %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('accounts_admin.detail',uid=u.id) }}">{{ u.first_name }} {{ u.last_name }}</a><br><span class="small">{{ u.email }}</span></th>
+      <td>{{ u.role|capitalize }}</td>
+      <td>{{ 'Active' if u.is_active else 'Deactivated' }}{% if not u.email_verified_at %}, email not confirmed{% endif %}{% if u.totp_confirmed_at %}, two-step on{% endif %}</td>
+      <td>{{ u.created_at|date }}</td>
+      <td>{{ u.last_login_at|date if u.last_login_at else 'Never' }}</td>
+      <td>
+        {% if u.id != current_user.id %}
+        <div class="row-actions">
+          {% if u.totp_confirmed_at %}
+          <form method="post" action="{{ url_for('admin_console.user_reset_mfa', uid=u.id) }}">{{ m.csrf() }}
+            <button type="submit" class="button button-small button-secondary">Reset two-step<span class="visually-hidden"> for {{ u.email }}</span></button></form>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin_console.user_active', uid=u.id) }}">{{ m.csrf() }}
+            <input type="hidden" name="active" value="{{ 0 if u.is_active else 1 }}">
+            <button type="submit" class="button button-small button-secondary">{{ 'Deactivate' if u.is_active else 'Reactivate' }}<span class="visually-hidden"> {{ u.email }}</span></button></form>
+        </div>
+        {% else %}<span class="small">This is you</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No accounts match.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if pages > 1 %}
+<nav aria-label="Pages" class="pager">
+  {% if page > 1 %}<a href="{{ url_for('admin_console.users', q=search, role=role, status=status, page=page-1) }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('admin_console.users', q=search, role=role, status=status, page=page+1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

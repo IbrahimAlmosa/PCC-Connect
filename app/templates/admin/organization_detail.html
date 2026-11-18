@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ org.name }}{% endblock %}
+{% block content %}
+{% set active = 'orgs' %}{% include "admin/_nav.html" %}
+<p><a href="{{ url_for('admin_console.organizations') }}">&larr; All organizations</a></p>
+<h1>{{ org.name }} {{ m.status_badge(org.status) }}</h1>
+
+<section class="card" aria-labelledby="p-h">
+  <h2 id="p-h">Profile</h2>
+  {% if org.logo_filename %}<img class="logo" src="{{ url_for('profiles.logo', name=org.logo_filename) }}" alt="{{ org.name }} logo" width="120">{% endif %}
+  <dl class="facts">
+    <div><dt>Mission</dt><dd>{{ org.mission or 'Not added' }}</dd></div>
+    <div><dt>Cause areas</dt><dd>{{ causes|map(attribute='name')|join(', ') or 'Not added' }}</dd></div>
+    <div><dt>Location</dt><dd>{{ org.city or 'Not added' }} {{ org.zip_code }}</dd></div>
+    <div><dt>Contact</dt><dd>{{ org.contact_name }}, {{ org.contact_email }}{% if org.contact_phone %}, {{ org.contact_phone }}{% endif %}</dd></div>
+    <div><dt>Website</dt><dd>{{ org.website or 'Not added' }}</dd></div>
+    <div><dt>Sign-in email</dt><dd>{{ org.email }} {% if org.email_verified_at %}(confirmed){% else %}(not confirmed yet){% endif %}</dd></div>
+    <div><dt>Registered</dt><dd>{{ org.created_at|date }}</dd></div>
+    {% if org.reviewed_at %}<div><dt>Last review</dt><dd>{{ org.reviewed_at|date }}{% if org.reviewer %} by {{ org.reviewer }}{% endif %}</dd></div>{% endif %}
+    {% if org.review_note %}<div><dt>Review note</dt><dd>{{ org.review_note }}</dd></div>{% endif %}
+  </dl>
+</section>
+
+<section class="card" aria-labelledby="r-h">
+  <h2 id="r-h">Review</h2>
+  <form method="post" action="{{ url_for('admin_console.organization_review', uid=org.user_id) }}">
+    {{ m.csrf() }}
+    {{ m.textarea('note', 'Note to the organization', '', maxlength=500,
+                  help='Required when sending the organization back for changes. It is included in the email.') }}
+    <div class="button-row">
+      {% if org.status != 'approved' %}<button type="submit" name="decision" value="approved" class="button">Approve</button>{% endif %}
+      {% if org.status != 'rejected' %}<button type="submit" name="decision" value="rejected" class="button button-danger">Send back for changes</button>{% endif %}
+      {% if org.status != 'pending' %}<button type="submit" name="decision" value="pending" class="button button-secondary">Move back to waiting</button>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Set up two-step sign-in{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Set up two-step sign-in</h1>
+  {% if current_user.role == 'admin' %}
+  <p class="notice-inline">{{ org_name }} administrators must finish this step before using the admin console.</p>
+  {% endif %}
+  {{ m.error_summary({'code': error} if error else {}) }}
+  <ol class="steps-list">
+    <li>Install an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, or Authy.</li>
+    <li>In the app, choose to add an account and enter this key by hand. Choose "time-based".
+      <p class="secret" aria-label="Setup key">{{ secret }}</p>
+      <details>
+        <summary>Setup link for apps that accept one</summary>
+        <p class="small break">{{ uri }}</p>
+      </details>
+    </li>
+    <li>Enter the 6-digit code the app shows.</li>
+  </ol>
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {{ m.field('code', '6-digit code', '', error=error, autocomplete='one-time-code', inputmode='numeric', maxlength=7) }}
+    <button type="submit" class="button">Turn on two-step sign-in</button>
+  </form>
+</section>
+{% endblock %}

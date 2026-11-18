@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ 'Home' if org.status == 'approved' else 'Waiting for PCC approval' }}{% endblock %}
+{% block content %}
+{% if org.status != 'approved' %}
+  <h1>{% if org.status == 'rejected' %}PCC could not approve your organization{% else %}Waiting for PCC approval{% endif %}</h1>
+  <section class="card" aria-labelledby="approval-h">
+    <h2 id="approval-h">{% if org.status == 'rejected' %}<span class="badge badge-rejected">Rejected</span>{% else %}<span class="badge badge-pending">Waiting for approval</span>{% endif %}</h2>
+    {% if org.status == 'rejected' %}
+      <p>{{ org.review_note }}</p>
+      <p><a class="button" href="{{ url_for('profiles.organization_edit') }}">Update your details and send again</a></p>
+    {% else %}
+      <p>PCC is reviewing {{ org.name }}. You will get an email when it is decided. You can post once PCC approves your organization.</p>
+      {% if org.info_requested_at %}
+        <div class="notice-inline"><strong>PCC asked for more information</strong><p>{{ org.review_note }}</p>
+          {% if org.info_received_at %}<p><span class="badge badge-approved">Information sent</span></p>{% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+    <h3>Your registration</h3>
+    {% if org.logo_filename %}<img class="logo" src="{{ url_for('profiles.logo', name=org.logo_filename) }}" alt="{{ org.name }} logo" width="120">{% endif %}
+    <dl class="facts">
+      <div><dt>Organization</dt><dd>{{ org.name }}</dd></div>
+      <div><dt>Mission</dt><dd>{{ org.mission or 'Not added yet' }}</dd></div>
+      <div><dt>Cause areas</dt><dd>{{ causes|map(attribute='name')|join(', ') or 'Not added yet' }}</dd></div>
+      <div><dt>Location</dt><dd>{{ org.city or 'Not added yet' }}{% if org.zip_code %} {{ org.zip_code }}{% endif %}</dd></div>
+      <div><dt>Contact person</dt><dd>{{ org.contact_name or 'Not added yet' }}</dd></div>
+      <div><dt>Contact email</dt><dd>{{ org.contact_email or current_user.email }}</dd></div>
+      <div><dt>Phone</dt><dd>{{ org.contact_phone or 'Not added yet' }}</dd></div>
+      {% if org.website %}<div><dt>Website</dt><dd>{{ org.website }}</dd></div>{% endif %}
+    </dl>
+    <p><a class="button button-secondary" href="{{ url_for('profiles.organization_edit') }}">Edit my details</a></p>
+    {% if org.deletion_requested_at %}
+      <p><span class="badge badge-pending">Deletion requested</span></p>
+      <form method="post" action="{{ url_for('profiles.organization_delete_cancel') }}">
+        {{ m.csrf() }}<button class="button button-secondary" type="submit">Cancel deletion request</button>
+      </form>
+    {% endif %}
+  </section>
+{% else %}
+  <section class="hero">
+    <h1>Welcome, {{ org.name }}</h1>
+    <p>What would you like to do today?</p>
+  </section>
+  <div class="card-row">
+    <section class="card"><h2>See who wants to help</h2><p>{{ waiting }} waiting</p>
+      <p>Volunteers who asked to help, and strong matches</p><a class="button" href="/organization/review">Review volunteers</a></section>
+    <section class="card"><h2>Post an opportunity</h2><p>About 3 minutes</p><a class="button" href="{{ url_for('opportunities.new') }}">Post an opportunity</a></section>
+    <section class="card"><h2>Update my opportunities</h2><p>{{ active_count }} active</p>
+      <p>Pause, mark as filled, or change when an opportunity ends</p><a class="button button-secondary" href="{{ url_for('opportunities.index') }}">Your opportunities</a></section>
+    <section class="card"><h2>See my connections</h2><p>{{ connected }} connected</p><a class="button button-secondary" href="/organization/connections">Your connections</a></section>
+    <section class="card"><h2>Update our organization’s details</h2><p>Mission, contact person, logo and website</p>
+      <a class="button button-secondary" href="{{ url_for('profiles.organization_edit') }}">Organization details</a></section>
+  </div>
+  {% if opportunities %}
+  <section class="card"><h2>Your latest opportunities</h2>
+    {% for o in opportunities %}<p><a href="{{ url_for('opportunities.index') }}">{{ o.title }}</a> · {{ o.status|title }}</p>{% endfor %}
+  </section>
+  {% endif %}
+  <section class="card"><h2>Approved by PCC</h2><p>Approved by PCC — a basic approval, not an endorsement.</p></section>
+{% endif %}
+{% endblock %}

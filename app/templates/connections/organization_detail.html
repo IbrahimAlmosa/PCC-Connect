@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Volunteer connection{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('connections.organization_connections') }}">All connections</a></p>
+<h1>{{ item.title }}</h1>
+<p><span class="badge badge-neutral">{{ item.state }}</span></p>
+{% if item.contact %}<section class="card"><h2>{{ item.contact.name }}</h2>
+  <p><a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a></p>
+  {% if item.contact.phone %}<p><a href="tel:{{ item.contact.phone }}">{{ item.contact.phone }}</a></p>{% endif %}
+</section>{% else %}<section class="card"><p>Contact details are not available.</p></section>{% endif %}
+{% endblock %}

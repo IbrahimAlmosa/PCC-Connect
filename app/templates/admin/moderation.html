@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Moderation{% endblock %}{% block content %}
+<h1>Moderation</h1>
+<form method="get"><label for="q">Search organizations, volunteers, or opportunities</label><input id="q" name="q" value="{{ search }}"><button class="button">Search</button></form>
+{% for item in results %}<section class="card"><h2>{{ item.label }}</h2><p>{{ item.kind }} · {{ item.status }}</p>
+  {% for action in ['remove','restore','correct'] %}<form method="post" action="{{ url_for('moderation.act',kind=item.kind,ident=item.id,action=action) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Reason <input name="reason" maxlength="500" required></label>
+    {% if action == 'correct' %}<label>Field <input name="field" required></label><label>Corrected text <textarea name="value"></textarea></label>{% endif %}
+    <button class="button button-secondary">{{ action|title }}</button></form>{% endfor %}</section>{% else %}{% if search %}<p>No items found.</p>{% endif %}{% endfor %}
+{% endblock %}

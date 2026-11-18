@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Request deletion{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <h1>Request deletion</h1>
+  <p>PCC will complete the request and email you.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    {{ m.csrf() }}
+    {{ m.field('password', 'Password', '', type='password', error=None, autocomplete='current-password') }}
+    <div class="choice"><input type="checkbox" id="confirm" name="confirm" value="1"><label for="confirm">I want PCC to delete this organization account.</label></div>
+    <div class="button-row"><button class="button button-danger" type="submit">Request deletion</button>
+      <a class="button button-secondary" href="{{ url_for('profiles.organization_home') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

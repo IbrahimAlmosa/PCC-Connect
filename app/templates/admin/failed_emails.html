@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Failed emails{% endblock %}{% block content %}
+<h1>Failed emails</h1>{% if rows %}<table class="data"><thead><tr><th>Notice</th><th>Recipient role</th><th>Attempts</th><th>Time</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.type }}</td><td>{{ row.recipient_role }}</td><td>{{ row.attempts }}</td><td>{{ row.created_at }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No failed emails.</p>{% endif %}{% endblock %}

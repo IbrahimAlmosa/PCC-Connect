@@ -1,0 +1,17 @@
+<nav aria-label="Admin" class="subnav">
+  <ul>
+    <li><a href="{{ url_for('admin_console.index') }}" {% if active == 'home' %}aria-current="page"{% endif %}>Overview</a></li>
+    <li><a href="{{ url_for('admin_console.organizations') }}" {% if active == 'orgs' %}aria-current="page"{% endif %}>Organizations</a></li>
+    <li><a href="{{ url_for('admin_console.terms') }}" {% if active == 'terms' %}aria-current="page"{% endif %}>Pick-lists</a></li>
+    <li><a href="{{ url_for('admin_console.users') }}" {% if active == 'users' %}aria-current="page"{% endif %}>Accounts</a></li>
+    <li><a href="{{ url_for('moderation.index') }}">Moderation</a></li>
+    <li><a href="{{ url_for('reports.index') }}">Reports</a></li>
+    <li><a href="{{ url_for('admin_console.attention') }}">Needs with no interest</a></li>
+    <li><a href="{{ url_for('admin_console.matching_weights') }}">Matching weights</a></li>
+    <li><a href="{{ url_for('exports.export',kind='volunteers') }}">Exports</a></li>
+    <li><a href="{{ url_for('accounts_admin.activity') }}">Activity log</a></li>
+    <li><a href="{{ url_for('accounts_admin.failed_emails') }}">Failed emails</a></li>
+    <li><a href="{{ url_for('accounts_admin.site_details') }}">Site details</a></li>
+    <li><a href="{{ url_for('accounts_admin.backups') }}">Backups</a></li>
+  </ul>
+</nav>

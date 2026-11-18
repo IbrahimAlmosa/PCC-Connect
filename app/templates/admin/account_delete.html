@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Delete account{% endblock %}{% block content %}
+<h1>Delete account permanently</h1><p>This erases personal details while keeping anonymous records and counts.</p>
+{% for error in errors %}<p class="message message-error">{{ error }}</p>{% endfor %}
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Note: how did the person ask? <textarea name="note" maxlength="500" required></textarea></label><label><input type="checkbox" name="confirm" value="1"> I understand this cannot be undone</label><button class="button button-danger">Delete account</button></form>{% endblock %}

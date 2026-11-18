@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Delete {{ opportunity.title }}{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <h1>Delete {{ opportunity.title }}?</h1>
+  <p>This hides the opportunity everywhere. Volunteers who are interested or connected will be told. This cannot be undone.</p>
+  <form method="post">
+    {{ m.csrf() }}<input type="hidden" name="confirm" value="1">
+    <div class="button-row"><button type="submit" class="button button-danger">Delete this opportunity</button>
+      <a class="button button-secondary" href="{{ url_for('opportunities.index') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

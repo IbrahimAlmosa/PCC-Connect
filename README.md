@@ -1,38 +1,92 @@
-# Pitt County Cares: Volunteer Connect
+# VOLUNTR by Pitt County Cares
 
-Sprint 4, slice 1: **accounts and profiles.** Flask + SQLite, no paid services.
+VOLUNTR is a Flask + SQLite volunteer opportunity matching app. It includes volunteer and organization profiles, matching, mutual-interest connections, contact privacy controls, notifications, administrator tools, backups, and maintenance commands. See [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) for the full behavior and known limits.
 
-## What works now
-- Volunteer sign-up with an 18+ check (date of birth is checked once, never stored)
-- Organization sign-up, held as *pending* until a PCC administrator approves it (emails sent on approve / send back)
-- Sign-in, email confirmation, password reset, change password, volunteer self-delete
-- Two-step sign-in (authenticator app + backup codes): **required for administrators, optional for organizations, not offered to volunteers**
-- Volunteer profile in four steps: like / willing / can / when (requirements 3B)
-- Organization profile with logo upload
-- Admin console: organization review queue, editable category lists (cause areas, role types, skills), accounts (deactivate, reset two-step, invite another admin)
-- Phone-first, 18px+ text, labelled forms, keyboard and screen-reader friendly
+## Run locally
 
-## Not built yet (next slices)
-Opportunity posting, matching and cards, mutual-interest connection, other notifications, reports. Hours tracking is left out on purpose (requirements 3G).
+Python 3.13 or newer is recommended. From the project folder, create and activate a virtual environment.
 
-## Run it
-    python -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-    cp .env.example .env            # MAIL_MODE=file shows emails at /dev/outbox
-    flask --app wsgi --env-file .env seed-demo     # made-up data; password Demo-Pass-2026
-    flask --app wsgi --env-file .env run
+**Windows PowerShell**
 
-Demo logins: `admin@example.org` (sets up two-step at first sign-in), `maria.lopez@example.org`, `pantry@example.org`, `arts@example.org` (pending).
-Real first admin: `flask --app wsgi create-admin`. Locked-out admin: `flask --app wsgi reset-mfa --email ...`.
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-## Tests
-    python -m unittest discover -s tests -t .      # 96 tests
+**macOS or Linux**
 
-## Hosting and handoff
-Settings are environment variables (see `.env.example`), so hosting is a config choice. Production needs: `APP_ENV=production`, a real `SECRET_KEY`, `DATABASE_PATH` and `UPLOAD_DIR` on storage that survives redeploys (free hosts that wipe disk lose data), real email (`MAIL_MODE=smtp`; some free hosts block SMTP ports), and `gunicorn --preload wsgi:app`. Back up the `.sqlite3` file and the uploads folder. Keep the GitHub repo and hosting accounts under PCC ownership.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
 
-## Known gaps
-- Two-step setup shows the key as text; a QR code needs one extra package.
-- Terms and privacy pages are drafts with [brackets] for PCC and counsel.
-- Changing a sign-in email is done by contacting PCC.
-- Built and tested only on Flask 3.1 / Python 3.13 in a sandbox without package-index access; run `pip install -r requirements.txt` and the tests once on your machine.
+For a local demo, keep `APP_ENV=development`, `MAIL_MODE=outbox`, and the local `PUBLIC_BASE_URL` in `.env`. Then run:
+
+```sh
+flask --app wsgi --env-file .env init-db
+flask --app wsgi --env-file .env load-zips --file tests/fixtures/zips_fixture.csv
+flask --app wsgi --env-file .env seed-demo --size small
+flask --app wsgi --env-file .env run
+```
+
+Open `http://127.0.0.1:5000`. The demo accounts use the password printed by `seed-demo`. Emails are written to `instance/outbox/`; use the development outbox page to inspect them. Demo data is fictional. Do not use demo accounts on a live site.
+
+To create the first administrator on a fresh database:
+
+```sh
+flask --app wsgi --env-file .env create-admin --email admin@example.org
+```
+
+The admin must set up two-step sign-in the first time they sign in.
+
+## Run the tests
+
+```sh
+python -m unittest discover -s tests -t .
+```
+
+## Commands
+
+All commands run from the project folder with the virtual environment active.
+
+| Purpose | Example |
+| --- | --- |
+| Create or upgrade the database | `flask --app wsgi --env-file .env init-db` |
+| Create the first administrator | `flask --app wsgi --env-file .env create-admin --email name@example.org` |
+| Reset an administrator’s two-step sign-in | `flask --app wsgi --env-file .env reset-mfa --email name@example.org` |
+| Load ZIP centroids | `flask --app wsgi --env-file .env load-zips --file data/zips.csv` |
+| Seed fictional demo data | `flask --app wsgi --env-file .env seed-demo --size small` |
+| Change an Appendix A technical setting | `flask --app wsgi --env-file .env set-setting reminder_hour 8` |
+| Send due reminders | `flask --app wsgi --env-file .env send-reminders` |
+| Retry eligible emails | `flask --app wsgi --env-file .env retry-emails` |
+| Make a backup | `flask --app wsgi --env-file .env backup` |
+| Restore a backup into an empty database | `flask --app wsgi --env-file .env restore-backup --file backups/pcc-YYYYMMDD-HHMMSS.zip` |
+| Remove old retained records | `flask --app wsgi --env-file .env purge-old` |
+
+The full `seed-demo --size full` performance fixture is not included in this working slice. The production refusal is implemented for both `small` and `full`; do not use demo data in production.
+
+The optional `python scripts/timing.py https://your-live-site.example` probe checks the public home and health endpoint five times each. It is a smoke measurement only; it does not create the Table J-2 data set or replace the required load test.
+
+## Production configuration
+
+Use `APP_ENV=production`, a new random `SECRET_KEY` of at least 32 characters, an `https://` `PUBLIC_BASE_URL`, durable paths for `DATABASE_PATH`, `UPLOAD_DIR`, `OUTBOX_DIR`, and `BACKUP_DIR`, and `SCHEDULED_JOBS_ENABLED=1` only after the host’s scheduled tasks are configured. The application refuses production startup with a missing/short/default key or a non-HTTPS public URL.
+
+`MAIL_MODE=api` uses Brevo and requires `BREVO_API_KEY`; `smtp` uses `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD`. `outbox` saves plain text messages locally and does not deliver them. Never commit `.env` or a real key. See [`.env.example`](.env.example) for the full list.
+
+Set up the four scheduled commands from the administrator and technical guides. Before launch, complete [`docs/GO_LIVE.md`](docs/GO_LIVE.md), arrange for PCC to own the host, domain, email and GitHub accounts, and have PCC review the draft Terms, Privacy and retention periods.
+
+## Handoff documents
+
+- [Administrator’s guide](docs/ADMINISTRATOR_GUIDE.md)
+- [User guide](docs/USER_GUIDE.md)
+- [Technical helper’s guide](docs/TECHNICAL_HELPER_GUIDE.md)
+- [Go-live checklist](docs/GO_LIVE.md)
+- [Test record](docs/TEST_RECORD.md)
+- [PCC account ownership list](docs/ACCOUNT_LIST.md)
+- [Open questions](docs/OPEN_QUESTIONS.md)
+
+The latest implementation and its test results are not a substitute for the manual, accessibility, real-email, host, backup-restore and PCC policy sign-offs listed in the go-live checklist.

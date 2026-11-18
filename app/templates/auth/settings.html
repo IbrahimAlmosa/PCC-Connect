@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Your account</h1>
+  <dl class="facts">
+    <div><dt>Email</dt><dd>{{ current_user.email }}
+      {% if current_user.email_verified_at %}<span class="badge badge-approved">Confirmed</span>{% else %}<span class="badge badge-pending">Not confirmed</span>{% endif %}</dd></div>
+    <div><dt>Name</dt><dd>{{ current_user.first_name }} {{ current_user.last_name }}</dd></div>
+    <div><dt>Account type</dt><dd>{{ {'volunteer': 'Volunteer', 'organization': 'Partner organization', 'admin': 'PCC administrator'}[current_user.role] }}</dd></div>
+  </dl>
+  <ul class="action-list">
+    <li><a href="{{ url_for('auth.settings_details') }}">Change your name{% if current_user.role == 'volunteer' %} or phone number{% endif %}</a></li>
+    <li><a href="{{ url_for('auth.settings_password') }}">Change your password</a></li>
+    {% if current_user.role != 'volunteer' %}
+    <li><a href="{{ url_for('auth.mfa_manage') }}">Two-step sign-in
+      ({{ 'on' if current_user.totp_confirmed_at else ('required' if current_user.role == 'admin' else 'off') }})</a></li>
+    {% endif %}
+    {% if current_user.role == 'volunteer' %}
+    <li><a href="{{ url_for('auth.delete_account') }}">Delete my account</a></li>
+    {% endif %}
+  </ul>
+  {% if current_user.role == 'organization' %}
+  <p class="small">To change your sign-in email or to close your organization's account, please contact {{ org_name }}.</p>
+  {% elif current_user.role == 'volunteer' %}
+  <p class="small">To change your sign-in email, please contact {{ org_name }}.</p>
+  {% endif %}
+</section>
+{% endblock %}

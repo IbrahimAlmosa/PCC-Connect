@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Review volunteers{% endblock %}
+{% block content %}
+<h1>Review volunteers</h1>
+<form method="get" action="{{ url_for('volunteer.review') }}" class="filter-row">
+  <div class="field"><label for="opportunity">Opportunity</label><select id="opportunity" name="opportunity">
+    {% for item in options %}<option value="{{ item.id }}"{% if opportunity and opportunity.id == item.id %} selected{% endif %}>{{ item.title }} · {{ item.waiting }} waiting</option>{% endfor %}
+  </select></div><button type="submit" class="button">Show</button>
+</form>
+<p>You’ll see full names and contact details only after you accept someone who expressed interest.</p>
+{% if opportunity and opportunity.status != 'active' %}<p>{{ status_message }}</p>
+{% elif not cards %}<p>{{ status_message }}</p>
+{% else %}<p>{{ asked }} volunteers asked to help · {{ suggested }} suggested</p>{% endif %}
+{% for person in cards %}<article class="card volunteer-match-card">
+  <div class="volunteer-card-heading"><span class="person-initial" aria-hidden="true">{{ person.first_name[:1]|upper }}</span><h2>{{ person.first_name }}</h2></div>
+  <p>{{ person.city }}</p>
+  <p>{% if person.score is none %}Score unavailable{% else %}<strong>{{ person.score }}</strong> · {{ person.label }} fit{% endif %}</p>
+  <p><span class="badge badge-neutral">{{ 'Interested in this opportunity' if person.interested else 'Suggested match' }}</span></p>
+  {% if person.skills %}<section><h3>Skills and credentials</h3><ul>{% for skill in person.skills %}<li>{{ skill }}</li>{% endfor %}</ul>
+    {% if person.more_skills %}<details><summary>+ {{ person.more_skills }} more</summary><ul>{% for skill in person.all_skills[8:] %}<li>{{ skill }}</li>{% endfor %}</ul></details>{% endif %}</section>{% endif %}
+  <p><strong>Causes:</strong> {{ person.causes|join(', ') or 'None listed' }}</p>
+  <p><strong>Role types:</strong> {{ person.roles|join(', ') or 'None listed' }}</p>
+  <p><strong>Free times:</strong> {{ person.days|join(' and ') }}{% if person.times %} {{ person.times|join(' and ') }}{% else %} at any time of day{% endif %}, {{ person.season }}</p>
+  <p><strong>Commitment:</strong> {{ person.commitments|join(', ') }}</p>
+  {% if person.credentials_note or person.availability_note %}<section><h3>Their note</h3>
+    {% if person.credentials_note %}<p>{{ person.credentials_note }}</p>{% endif %}{% if person.availability_note %}<p>{{ person.availability_note }}</p>{% endif %}</section>{% endif %}
+  {% if person.interested %}<div class="button-row">
+    <form method="post" action="/organization/review/{{ opportunity.id }}/{{ person.id }}/decline">{{ m.csrf() }}<button class="button button-danger" type="submit">Decline</button></form>
+    <form method="post" action="/organization/review/{{ opportunity.id }}/{{ person.id }}/accept">{{ m.csrf() }}<button class="button" type="submit">Accept and connect</button></form>
+  </div>{% else %}<form method="post" action="/organization/review/{{ opportunity.id }}/{{ person.id }}/interest">{{ m.csrf() }}<button class="button" type="submit">Express interest</button></form>{% endif %}
+</article>{% endfor %}
+{% endblock %}

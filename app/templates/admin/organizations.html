@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Organizations{% endblock %}
+{% block content %}
+{% set active = 'orgs' %}{% include "admin/_nav.html" %}
+<h1>Organizations</h1>
+<form method="get" class="filter-row" role="search">
+  <div class="field">
+    <label for="q">Search by name or email</label>
+    <input id="q" name="q" type="search" value="{{ search }}">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All</option>
+      {% for value, label in [('pending', 'Waiting for review'), ('approved', 'Approved'), ('rejected', 'Needs changes')] %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="button">Search</button>
+</form>
+{% if orgs %}
+<div class="table-wrap">
+<table class="data">
+  <caption class="visually-hidden">Organizations</caption>
+  <thead><tr><th scope="col">Organization</th><th scope="col">Contact</th><th scope="col">City</th><th scope="col">Status</th><th scope="col">Registered</th></tr></thead>
+  <tbody>
+    {% for o in orgs %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('admin_console.organization_detail', uid=o.user_id) }}">{{ o.name }}</a></th>
+      <td>{{ o.contact_name }}<br><span class="small">{{ o.email }}</span></td>
+      <td>{{ o.city }}</td>
+      <td>{{ m.status_badge(o.status) }}</td>
+      <td>{{ o.created_at|date }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p>No organizations match.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}About you{% endblock %}
+{% block content %}
+<section class="narrow"><h1>About you</h1><p class="lead">Only you can see your date of birth.</p>
+  {{ m.error_summary(errors) }}
+  <form method="post" novalidate>{{ m.csrf() }}
+    {{ m.field('birth_date', 'Date of birth', values.birth_date, type='date', error=errors.birth_date, help='Volunteers must be 18 or older.', autocomplete='bday') }}
+    {{ m.field('city', 'City or town', values.city, error=errors.city, autocomplete='address-level2', maxlength=80) }}
+    {{ m.field('zip_code', 'ZIP code', values.zip_code, error=errors.zip_code, autocomplete='postal-code', inputmode='numeric', maxlength=5,
+               help='Used to estimate distance. Organizations see only your city.') }}
+    <div class="button-row"><button class="button" type="submit">Save</button><a class="button button-secondary" href="{{ url_for('volunteer.profile') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Saved for later{% endblock %}
+{% block content %}
+<h1>Saved for later</h1>
+{% if not items %}<section class="card"><p>Nothing is saved yet. Use “Save for later” on an opportunity to keep it here.</p></section>{% endif %}
+{% for item in items %}<article class="card">
+  <h2>{{ item.title }}</h2>
+  {% if item.org %}<p>{{ item.org }}</p>{% endif %}
+  {% if item.when %}<p>{{ item.when }} · {{ item.city }}</p>{% endif %}
+  <p><span class="badge badge-neutral">{{ item.status }}</span></p>
+  {% if item.open %}<p>{% if item.score_unavailable %}Score unavailable{% else %}{{ item.score }} · {{ item.label }} fit{% endif %}</p>
+    <form method="post" action="{{ url_for('volunteer.express_interest', opp_id=item.id) }}">{{ m.csrf() }}<button class="button" type="submit">I’m interested</button></form>
+  {% endif %}
+  <form method="post" action="{{ url_for('volunteer.unsave', opp_id=item.id) }}">{{ m.csrf() }}<button class="button button-secondary" type="submit">Remove</button></form>
+</article>{% endfor %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Edit organization profile{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Organization details</h1>
+  <p>Status: {{ m.status_badge(org.status) }}</p>
+  {{ m.error_summary(errors) }}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ m.csrf() }}
+    {{ m.field('name', 'Organization name', values.name, error=errors.name, autocomplete='organization', maxlength=120) }}
+    {{ m.textarea('mission', 'Mission', values.mission, error=errors.mission, required=True, maxlength=1000,
+                  help='Two or three sentences volunteers will read first.') }}
+    {% set items = [] %}{% for t in terms %}{% set _ = items.append((t.id, t.name, '')) %}{% endfor %}
+    {{ m.choice_group('pick', 'Cause areas', items, chosen, error=errors.pick, help='Choose all that apply.') }}
+    {{ m.field('city', 'City or town', values.city, error=errors.city, autocomplete='address-level2', maxlength=80) }}
+    {{ m.field('zip_code', 'ZIP code', values.zip_code, error=errors.zip_code, required=False, autocomplete='postal-code', inputmode='numeric', maxlength=5) }}
+    {{ m.field('contact_name', 'Contact person', values.contact_name, error=errors.contact_name, autocomplete='name', maxlength=120,
+               help='Volunteers see contact details only after they and you both agree to connect.') }}
+    {{ m.field('contact_email', 'Contact email', values.contact_email, type='email', error=errors.contact_email, inputmode='email') }}
+    {{ m.field('contact_phone', 'Contact phone', values.contact_phone, type='tel', error=errors.contact_phone, required=False, inputmode='tel') }}
+    {{ m.field('website', 'Website', values.website, type='text', error=errors.website, required=False, inputmode='url',
+               help='For example: https://www.example.org') }}
+    {{ m.textarea('verification_note', 'How can PCC verify you? (optional)', values.verification_note,
+                  error=errors.verification_note, help='For example, the name of someone at PCC who knows you. Please don’t paste documents.', maxlength=500) }}
+    <p>Sign-in email: {{ g.user.email }}. To change your sign-in email, call PCC.</p>
+    {% if org.status == 'approved' %}<p>Volunteers see: <strong>Approved by PCC — a basic approval, not an endorsement</strong></p>{% endif %}
+
+    <div class="field{% if errors.logo %} has-error{% endif %}">
+      <label for="logo">Logo <span class="optional">(optional)</span></label>
+      <p class="help" id="logo-help">PNG or JPG, up to 1 MB.</p>
+      {% if errors.logo %}<p class="error" id="logo-error"><span class="visually-hidden">Error: </span>{{ errors.logo }}</p>{% endif %}
+      {% if org.logo_filename %}
+        <img class="logo" src="{{ url_for('profiles.logo', name=org.logo_filename) }}" alt="Current logo" width="96">
+      {% endif %}
+      <input type="file" id="logo" name="logo" accept="image/png,image/jpeg" aria-describedby="logo-help{% if errors.logo %} logo-error{% endif %}">
+      {% if org.logo_filename %}
+      <div class="choice">
+        <input type="checkbox" id="remove_logo" name="remove_logo" value="1">
+        <label for="remove_logo">Remove the current logo</label>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="button-row">
+      <button type="submit" class="button">Save changes</button>
+      <a class="button button-secondary" href="{{ url_for('profiles.organization_home') }}">Cancel</a>
+    </div>
+  </form>
+  {% if org.status == 'rejected' %}
+  <form method="post" action="{{ url_for('profiles.organization_resubmit') }}">
+    {{ m.csrf() }}<button type="submit" class="button">Send again</button>
+  </form>
+  {% endif %}
+  <section class="card"><h2>Request deletion</h2><p>Ask PCC to delete this organization account.</p>
+    <a class="button button-danger" href="{{ url_for('profiles.organization_delete_request') }}">Request deletion</a>
+  </section>
+</section>
+{% endblock %}
