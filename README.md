@@ -1,4 +1,4 @@
-# VOLUNTR by Pitt County Cares
+# VOLUNTeer by Pitt County Cares
 
 VOLUNTR is a Flask + SQLite volunteer opportunity matching app. It includes volunteer and organization profiles, matching, mutual-interest connections, contact privacy controls, notifications, administrator tools, backups, and maintenance commands. See [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) for the full behavior and known limits.
 
