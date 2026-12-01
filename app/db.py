@@ -363,6 +363,12 @@ MIGRATIONS = [
       ('fit_good_min_tenths','700','1970-01-01T00:00:00+00:00'),
       ('inactive_months','24','1970-01-01T00:00:00+00:00');
     """,
+    # 4: update the original default product name without overwriting PCC's custom value.
+    """
+    UPDATE site_settings
+       SET value = 'Volunteer Network'
+     WHERE key = 'product_name' AND value = 'VOLUNTR';
+    """,
 ]
 
 # --- starter category lists (PCC can change all of these in the admin console) ---

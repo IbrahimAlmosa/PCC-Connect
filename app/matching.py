@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference calculation for Section E of the VOLUNTR specification.
+"""Reference calculation for Section E of the Volunteer Network specification.
 
 File names: in the Project this file is PCC_matching_reference.py; in the repository it is tests/golden/matching_ref.py
 (Specification, Appendix E, AE.3). Codex writes app/matching.py to give the same results as this file.
