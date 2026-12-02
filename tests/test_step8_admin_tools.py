@@ -40,7 +40,7 @@ class AdministratorToolsTests(AppTest):
         self.assertEqual((notice["type"], notice["channel"]), ("admin_action", "in_app"))
 
     def test_site_details_reject_invalid_phone_and_save_valid(self):
-        bad = self.post("/admin/site", {"pcc_phone": "123", "pcc_email": "team@example.org", "product_name": "Volunteer Network"}, page="/admin/site")
+        bad = self.post("/admin/site", {"pcc_phone": "123", "pcc_email": "team@example.org", "product_name": "PCC Connect"}, page="/admin/site")
         self.assertEqual(bad.status_code, 400)
-        good = self.post("/admin/site", {"pcc_phone": "252-555-0123", "pcc_email": "team@example.org", "product_name": "Volunteer Network"}, page="/admin/site")
+        good = self.post("/admin/site", {"pcc_phone": "252-555-0123", "pcc_email": "team@example.org", "product_name": "PCC Connect"}, page="/admin/site")
         self.assertEqual(good.status_code, 302)

@@ -16,7 +16,7 @@ class MigrationAndCommandTests(AppTest):
         path = os.path.join(self.tmp, "empty.sqlite3")
         init_db(path)
         with sqlite3.connect(path) as conn:
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 5)
             tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             views = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='view'")}
             self.assertEqual(len(tables.intersection({
@@ -30,7 +30,7 @@ class MigrationAndCommandTests(AppTest):
             self.assertEqual(conn.execute("PRAGMA integrity_check").fetchone()[0], "ok")
         init_db(path)
         with sqlite3.connect(path) as conn:
-            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 4)
+            self.assertEqual(conn.execute("PRAGMA user_version").fetchone()[0], 5)
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM matching_rules").fetchone()[0], 6)
 
     def test_TC_DATA_13_slice_one_database_keeps_rows_during_upgrade(self):

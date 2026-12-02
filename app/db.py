@@ -369,6 +369,12 @@ MIGRATIONS = [
        SET value = 'Volunteer Network'
      WHERE key = 'product_name' AND value = 'VOLUNTR';
     """,
+    # 5: rename the prior default while keeping any custom PCC product name intact.
+    """
+    UPDATE site_settings
+       SET value = 'PCC Connect'
+     WHERE key = 'product_name' AND value = 'Volunteer Network';
+    """,
 ]
 
 # --- starter category lists (PCC can change all of these in the admin console) ---
