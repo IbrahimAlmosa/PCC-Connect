@@ -70,7 +70,7 @@ def signup_volunteer():
         if birth is None or birth.year < 1900 or birth > eastern_today:
             errors["birth_date"] = "Enter your date of birth as month, day, and year."
         elif forms.age_on(birth) < current_app.config["MIN_AGE"]:
-            errors["birth_date"] = "Volunteer Network is open to people 18 and older right now. Please come back when you turn 18."
+            errors["birth_date"] = "PCC Connect is open to people 18 and older right now. Please come back when you turn 18."
         forms.check_required(errors, "city", values["city"], "Enter your city or town.")
         if len(f.get("city", "")) > 80:
             errors["city"] = "City or town must be 80 characters or fewer."

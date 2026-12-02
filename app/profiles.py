@@ -242,7 +242,7 @@ def volunteer_about():
         if birth is None or birth.year < 1900 or birth > today:
             errors["birth_date"] = "Enter your date of birth as month, day, and year."
         elif forms.age_on(birth, today) < 18:
-            errors["birth_date"] = "You must be 18 or older to use Volunteer Network. Check the date you entered."
+            errors["birth_date"] = "You must be 18 or older to use PCC Connect. Check the date you entered."
         forms.check_required(errors, "city", values["city"], "Enter your city or town.")
         forms.check_required(errors, "zip_code", values["zip_code"], "Enter a ZIP code.")
         forms.check_zip(errors, "zip_code", values["zip_code"])
