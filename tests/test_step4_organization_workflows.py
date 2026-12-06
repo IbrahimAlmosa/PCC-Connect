@@ -1,9 +1,37 @@
 from datetime import date, datetime, timedelta
+from html import unescape
+import re
 
 from .helpers import AppTest, PASSWORD
 
 
 class OrganizationRegistrationAndProfileStep4(AppTest):
+    def cause_labels(self, response):
+        return [unescape(label) for label in re.findall(
+            r'<label for="pick-\d+">([^<]*)</label>', self.text(response))]
+
+    def test_TC_ORG_01_registration_shows_active_cause_labels(self):
+        self.exec("UPDATE terms SET name='Neighbors & community' WHERE kind='cause' AND sort=0")
+        self.exec("UPDATE terms SET is_active=0 WHERE kind='cause' AND sort=1")
+        with self.app.app_context():
+            from app.db import q
+            expected = [row["name"] for row in q(
+                "SELECT name FROM terms WHERE kind='cause' AND is_active=1 ORDER BY sort,name")]
+        response = self.client.get("/account/signup/organization")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.cause_labels(response), expected)
+
+    def test_TC_ORG_01_validation_keeps_cause_labels_and_selection(self):
+        response = self.signup_org(mission="")
+        self.assertEqual(response.status_code, 400)
+        with self.app.app_context():
+            from app.db import q
+            causes = q("SELECT id,name FROM terms WHERE kind='cause' AND is_active=1 ORDER BY sort,name")
+        self.assertEqual(self.cause_labels(response), [row["name"] for row in causes])
+        self.assertRegex(self.text(response),
+                         rf'name="pick" value="{causes[0]["id"]}"\s+checked')
+        self.assertIn('value="Test Pantry"', self.text(response))
+
     def test_registration_saves_profile_causes_and_name_key(self):
         response = self.signup_org()
         self.assertEqual(response.status_code, 302)
