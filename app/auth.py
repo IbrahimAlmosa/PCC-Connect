@@ -133,7 +133,7 @@ def signup_organization():
             "contact_phone": forms.text(f, "contact_phone", 25),
             "verification_note": forms.text(f, "verification_note", 500),
         }
-        causes = q("SELECT id FROM terms WHERE kind = 'cause' AND is_active = 1")
+        causes = q("SELECT id, name FROM terms WHERE kind = 'cause' AND is_active = 1 ORDER BY sort, name")
         cause_ids = forms.pick_ids(f, "pick", {row["id"] for row in causes})
         password = f.get("password", "")
         forms.check_required(errors, "org_name", values["org_name"], "Enter your organization's name.")
@@ -238,7 +238,7 @@ def signup_organization():
     else:
         values = {key: "" for key in ("org_name", "mission", "city", "zip_code", "website", "first_name",
                                       "last_name", "email", "contact_phone", "verification_note")}
-        causes = q("SELECT id FROM terms WHERE kind = 'cause' AND is_active = 1 ORDER BY sort, name")
+        causes = q("SELECT id, name FROM terms WHERE kind = 'cause' AND is_active = 1 ORDER BY sort, name")
         cause_ids = []
     return render_template("auth/signup_organization.html", errors=errors, values=values, causes=causes,
                            chosen=set(cause_ids)), (400 if errors else 200)
