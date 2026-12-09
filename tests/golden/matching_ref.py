@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference calculation for Section E of the VOLUNTR specification.
+"""Reference calculation for Section E of the PCC Connect specification.
 
 File names: in the Project this file is PCC_matching_reference.py; in the repository it is tests/golden/matching_ref.py
 (Specification, Appendix E, AE.3). Codex writes app/matching.py to give the same results as this file.
@@ -29,7 +29,7 @@ FIT_EXCELLENT, FIT_GOOD = 850, 700  # tenths; settings, [PROPOSED]
 
 
 @dataclass
-class Volunteer:
+class PCC Connect:
     id: int
     first_name: str
     created_at: str
@@ -42,7 +42,7 @@ class Volunteer:
     fmt: str  # in_person | remote | either
     travel: int  # 5, 10, 25 or 50 miles
     consent: int | None  # willing to do a background check: 1, 0 or None (never answered)
-    skills: set  # skills, credentials, languages and physical abilities the volunteer ticked
+    skills: set  # skills, credentials, languages and physical abilities the PCC Connect ticked
     causes: set
     roles: set
 
@@ -121,7 +121,7 @@ def _segments(start: datetime, end: datetime):
 
 
 def schedule_minutes(start: datetime, end: datetime, days: set, times: set):
-    """(minutes inside the volunteer's days and time bands, total minutes) for the first occurrence."""
+    """(minutes inside the PCC Connect's days and time bands, total minutes) for the first occurrence."""
     total = int((end - start).total_seconds() // 60)
     inside = 0
     for a, b in _segments(start, end):
@@ -186,7 +186,7 @@ def is_open(o: Opportunity, today: date) -> bool:
             and (o.expires_on is None or o.expires_on >= today))
 
 
-def gates(v: Volunteer, o: Opportunity, zips: dict, today: date):
+def gates(v: PCC Connect, o: Opportunity, zips: dict, today: date):
     """Returns (status, gate, reason, miles). status is closed | fail | undecided | pass.
     closed  = G5 failed: the pair is dropped silently (not listed, not counted as hidden).
     fail    = the first failed gate in the order G1, G2, G3, G4, G6 and its plain-language reason.
@@ -209,7 +209,7 @@ def gates(v: Volunteer, o: Opportunity, zips: dict, today: date):
         if v.consent is None:
             checks.append(("G3", "undecided", ""))
         elif v.consent == 0:
-            checks.append(("G3", "fail", "It asks for volunteers who are willing to do a background check, and your profile says you are not."))
+            checks.append(("G3", "fail", "It asks for PCC Connects who are willing to do a background check, and your profile says you are not."))
     # G4 availability and season
     if not v.days:
         checks.append(("G4", "undecided", ""))
@@ -247,7 +247,7 @@ def gates(v: Volunteer, o: Opportunity, zips: dict, today: date):
 
 
 # ---------------------------------------------------------------- fits, weights, score
-def fits(v: Volunteer, o: Opportunity, miles):
+def fits(v: PCC Connect, o: Opportunity, miles):
     listed = o.required | o.preferred
     held = listed & v.skills
     inside, total = schedule_minutes(o.start, o.end, v.days, v.times)
@@ -278,8 +278,8 @@ def score_tenths(f: dict, w: dict):
     return round_half_up_tenths(exact_score(f, w))
 
 
-# ---------------------------------------------------------------- reasons (volunteer's side only)
-def reasons(v: Volunteer, o: Opportunity, f: dict, extra, miles, w: dict):
+# ---------------------------------------------------------------- reasons (PCC Connect's side only)
+def reasons(v: PCC Connect, o: Opportunity, f: dict, extra, miles, w: dict):
     inside, total, listed, held = extra
     contrib = []
     for i, k in enumerate(FACTORS):
@@ -320,9 +320,9 @@ def reasons(v: Volunteer, o: Opportunity, f: dict, extra, miles, w: dict):
 
 
 # ---------------------------------------------------------------- one pair on its own
-def evaluate_pair(v: Volunteer, o: Opportunity, zips: dict, w: dict, today: date):
+def evaluate_pair(v: PCC Connect, o: Opportunity, zips: dict, w: dict, today: date):
     """Gates and score for one pair, WITHOUT the 'new' half of G5 (whether the pair has been answered).
-    Used for volunteers who have already expressed interest, for the re-check when someone expresses interest,
+    Used for PCC Connects who have already expressed interest, for the re-check when someone expresses interest,
     accepts or confirms (FR-12), and for the N4 batch.
     Returns dict(status closed|fail|undecided|pass, gate, text, miles, f, extra, t)."""
     st, g, text, miles = gates(v, o, zips, today)
@@ -333,12 +333,12 @@ def evaluate_pair(v: Volunteer, o: Opportunity, zips: dict, w: dict, today: date
 
 
 # ---------------------------------------------------------------- the two lists
-def volunteer_list(v: Volunteer, opps, zips, w, answered=frozenset(), today=None):
-    """Returns (shown, hidden, need_profile) for one volunteer."""
+def PCC Connect_list(v: PCC Connect, opps, zips, w, answered=frozenset(), today=None):
+    """Returns (shown, hidden, need_profile) for one PCC Connect."""
     shown, hidden, need_profile = [], [], []
     for o in opps:
         if o.id in answered:
-            continue  # G5, second half: the volunteer has already answered
+            continue  # G5, second half: the PCC Connect has already answered
         st, g, text, miles = gates(v, o, zips, today)
         if st == "closed":
             continue
@@ -360,7 +360,7 @@ def volunteer_list(v: Volunteer, opps, zips, w, answered=frozenset(), today=None
 
 
 def organization_list(o: Opportunity, vols, zips, w, answered=frozenset(), today=None):
-    """Returns (shown, absent): shown is the ranked list; absent maps volunteer id -> why not shown."""
+    """Returns (shown, absent): shown is the ranked list; absent maps PCC Connect id -> why not shown."""
     shown, absent = [], {}
     for v in vols:
         if v.id in answered:
