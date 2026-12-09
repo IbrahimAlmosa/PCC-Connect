@@ -1,10 +1,10 @@
-# VOLUNTR administrator guide
+# PCC Connect administrator guide
 
 For PCC staff using the local working copy. The interface may differ after PCC configures its production site. Do not use demo accounts or fictional demo records for real service.
 
 ## Everyday tasks
 
-1. **Review an organization.** Open the administrator home, choose the organization waiting for review, inspect its profile, then approve or reject it and provide the requested explanation. Do not describe an organization or volunteer as vetted or screened.
+1. **Review an organization.** Open the administrator home, choose the organization waiting for review, inspect its profile, then approve or reject it and provide the requested explanation. Do not describe an organization or PCC Connect as vetted or screened.
 2. **Moderate text.** Open Moderation, inspect the reported or flagged item, then hide, correct, or remove it using the available action. Contact details and unsafe content should not remain in public text.
 3. **Change matching weights.** Open Matching weights, review the current values and their total, make a small change, and save. The application validates that the weights are allowed.
 4. **Edit pick-list items.** Open Terms. Add or edit the label and description, or deactivate an item. The last active item in a category cannot be deactivated.
@@ -23,4 +23,4 @@ For PCC staff using the local working copy. The interface may differ after PCC c
 
 ## Screenshots and training
 
-The specification asks for a screen picture for each of these eight tasks. Screenshots have not been captured or reviewed against the PCC production configuration. Add approved, non-personal screenshots here before distributing this guide. Do not use real volunteer information in them. Training and the 90-minute handoff session have not been recorded as complete.
+The specification asks for a screen picture for each of these eight tasks. Screenshots have not been captured or reviewed against the PCC production configuration. Add approved, non-personal screenshots here before distributing this guide. Do not use real PCC Connect information in them. Training and the 90-minute handoff session have not been recorded as complete.
