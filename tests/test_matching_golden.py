@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Golden test world for Section E.8 and Appendix E of the VOLUNTR specification.
+"""Golden test world for Section E.8 and Appendix E of the PCC Connect specification.
 Run:  python3 -I golden_world.py [output.md]   (prints Markdown tables, checks every number with assert, and
 writes the tables to output.md if a file name is given).
 File names: in the Project this file is PCC_golden_world.py and the reference is PCC_matching_reference.py; in the
