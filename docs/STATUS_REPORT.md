@@ -1,4 +1,4 @@
-# VOLUNTR status report
+# PCC Connect status report
 
 Checked November 18, 2026 against the local project files, `docs/PLAN.md`, `docs/OPEN_QUESTIONS.md`, the GitHub repository tree, and a fresh full test run.
 
@@ -26,14 +26,14 @@ This result only covers tests that exist and ran. It does not mean every TC-ID i
 
 ## 3. GitHub upload
 
-Repository checked: `IbrahimAlmosa/MatchingApp`.
+Repository checked: `IbrahimAlmosa/PCC-Connect`.
 
 - The complete local project source is on the new `release-1` branch, in its folders. The uploaded source contains 127 files; the branch tree was checked and every path from the local upload manifest is present.
 - The old 63 flat files from `main` were preserved under `legacy-flat-upload/` on `release-1`. They were not destroyed. `main` remains unchanged.
 - The checked branch tree contains no `.env`, `.venv`, SQLite database, or other generated instance file. The local `.gitignore` excludes `.env`, `.venv/`, `*.sqlite3`, and `instance/*` while retaining `instance/.gitkeep`.
 - Commit message: `Add all 11 build steps, tests and docs`.
 
-Open the branch at `https://github.com/IbrahimAlmosa/MatchingApp/tree/release-1`. To make this version the default, create a pull request from `release-1` into `main`, review the diff, then merge it. `main` has not been changed.
+Open the branch at `https://github.com/IbrahimAlmosa/PCC-Connect/tree/release-1`. To make this version the default, create a pull request from `release-1` into `main`, review the diff, then merge it. `main` has not been changed.
 
 ## 4. Main flow
 
