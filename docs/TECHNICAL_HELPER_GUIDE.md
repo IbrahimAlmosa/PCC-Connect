@@ -1,4 +1,4 @@
-# VOLUNTR technical helper guide
+# PCC Connect technical helper guide
 
 This guide describes the Flask + SQLite working slice. It is not a host-specific production runbook. Choose and document the host, domain, mail provider, proxy configuration, and account owners before go-live.
 
