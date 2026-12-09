@@ -1,4 +1,4 @@
-# VOLUNTR status report
+# PCC Connect status report
 
 Checked November 18, 2026 against the local project files, `docs/PLAN.md`, `docs/OPEN_QUESTIONS.md`, the GitHub repository tree, and a fresh full test run.
 
@@ -10,7 +10,7 @@ Checked November 18, 2026 against the local project files, `docs/PLAN.md`, `docs
 | 2. Pick lists and contact-text checks | Partly done | `app/textcheck.py` and admin terms page exist; the plan says some route-level contact-text checks were deferred |
 | 3. Matching engine | Done | `app/matching.py`; golden and seeded comparison tests are recorded in `PLAN.md` |
 | 4. Organization accounts and opportunities | Partly done | `app/opportunities.py` and organization workflow tests exist; `PLAN.md` says cross-step cases are not all verified |
-| 5. Volunteer discovery and match data | Partly done | `app/volunteer.py`, `app/match_data.py`; broad privacy scan and several test cases remain unverified |
+| 5. PCC Connect discovery and match data | Partly done | `app/PCC Connect.py`, `app/match_data.py`; broad privacy scan and several test cases remain unverified |
 | 6. Interest, acceptance, connections, contact release | Partly done | `app/connections.py`; focused connection tests cover transitions and privacy, but cross-step notifications/deletion checks remain open |
 | 7. Notifications and email | Partly done | `app/notify.py`, `app/mailer.py`; scheduled events and full notification/security test coverage remain open |
 | 8. Administrator tools | Partly done | `app/accounts.py`, `app/moderation.py`, `app/reports.py`, `app/exports.py`; the plan lists account, audit, and report cases not fully verified |
@@ -26,18 +26,18 @@ This result only covers tests that exist and ran. It does not mean every TC-ID i
 
 ## 3. GitHub upload
 
-Repository checked: `IbrahimAlmosa/MatchingApp`.
+Repository checked: `IbrahimAlmosa/PCC-Connect`.
 
 - The complete local project source is on the new `release-1` branch, in its folders. The uploaded source contains 127 files; the branch tree was checked and every path from the local upload manifest is present.
 - The old 63 flat files from `main` were preserved under `legacy-flat-upload/` on `release-1`. They were not destroyed. `main` remains unchanged.
 - The checked branch tree contains no `.env`, `.venv`, SQLite database, or other generated instance file. The local `.gitignore` excludes `.env`, `.venv/`, `*.sqlite3`, and `instance/*` while retaining `instance/.gitkeep`.
 - Commit message: `Add all 11 build steps, tests and docs`.
 
-Open the branch at `https://github.com/IbrahimAlmosa/MatchingApp/tree/release-1`. To make this version the default, create a pull request from `release-1` into `main`, review the diff, then merge it. `main` has not been changed.
+Open the branch at `https://github.com/IbrahimAlmosa/PCC-Connect/tree/release-1`. To make this version the default, create a pull request from `release-1` into `main`, review the diff, then merge it. `main` has not been changed.
 
 ## 4. Main flow
 
-The project has code for volunteer signup/profile, organization signup/profile and opportunity posting, matching/discovery, interests, organization responses, connection confirmation and controlled contact release. Relevant automated tests are in `tests/test_accounts.py`, `tests/test_profiles.py`, `tests/test_step4_organization_workflows.py`, `tests/test_step5_matching_screens.py`, `tests/test_matching_golden.py`, and `tests/test_step6_connections.py`.
+The project has code for PCC Connect signup/profile, organization signup/profile and opportunity posting, matching/discovery, interests, organization responses, connection confirmation and controlled contact release. Relevant automated tests are in `tests/test_accounts.py`, `tests/test_profiles.py`, `tests/test_step4_organization_workflows.py`, `tests/test_step5_matching_screens.py`, `tests/test_matching_golden.py`, and `tests/test_step6_connections.py`.
 
 The full automated suite passed, but a person did not manually complete the entire two-account journey in the browser during this check. So this report does not claim that every handoff or screen was manually verified end to end.
 
