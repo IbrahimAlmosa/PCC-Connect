@@ -1,8 +1,8 @@
-"""Small HTTP timing probe for a deployed VOLUNTR base URL.
+"""Small HTTP timing probe for a deployed PCC Connect base URL.
 
 This does not create the Table J-2 data set or prove NFR-04. It is a
 repeatable smoke measurement; use a separate approved load test for release
-evidence. Example: python scripts/timing.py https://voluntr.example.org
+evidence. Example: python scripts/timing.py https://PCC Connect.example.org
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def main() -> int:
     for path in ("/healthz", "/"):
         durations = []
         for _ in range(5):
-            request = urllib.request.Request(base + path, headers={"User-Agent": "VOLUNTR timing probe"})
+            request = urllib.request.Request(base + path, headers={"User-Agent": "PCC Connect timing probe"})
             started = time.perf_counter()
             try:
                 with urllib.request.urlopen(request, timeout=15) as response:
