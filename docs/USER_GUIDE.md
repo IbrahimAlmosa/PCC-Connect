@@ -1,14 +1,14 @@
-# VOLUNTR user guide
+# PCC Connect user guide
 
 Draft for PCC review. Use the production site address supplied by PCC. Do not use the fictional demo accounts on a live site. These two sections are intended to print as separate pages; production screenshots still need to be captured and approved.
 
 ## Page 1 — Volunteers
 
-1. Open VOLUNTR and choose **Sign up**. Enter your own details, confirm that you are at least 18, read the Terms and Privacy pages, and accept them to continue.
+1. Open PCC Connect and choose **Sign up**. Enter your own details, confirm that you are at least 18, read the Terms and Privacy pages, and accept them to continue.
 2. Open the confirmation email and use its link. Complete the profile questions about causes, roles, skills, availability, commitment and location. You can edit your profile later.
 3. Browse matching opportunities and open one to read its details, schedule, location and requirements. The site suggests opportunities; it does not guarantee selection or screening.
 4. Choose **I'm interested** when you want to be considered. The organization receives your interest and can respond. You can withdraw while the interest is pending.
-5. If both sides agree, VOLUNTR confirms the connection and releases the contact details allowed by the site. Street address is shared only when its owner chose to share it. Until confirmation, contact details stay private.
+5. If both sides agree, PCC Connect confirms the connection and releases the contact details allowed by the site. Street address is shared only when its owner chose to share it. Until confirmation, contact details stay private.
 6. Use your profile settings to manage reminder emails. Use **Delete account** if you want to leave; deletion removes identifying details from the service.
 
 **Picture placeholders:** signup and confirmation; volunteer profile; opportunity list/detail; interest and connection state. Replace these notes with approved screenshots from the production build before printing.
