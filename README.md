@@ -1,6 +1,6 @@
-# VOLUNTeer by Pitt County Cares
+# PCC Connect by Pitt County Cares
 
-PCC Connect is a Flask + SQLite volunteer opportunity matching app. It includes volunteer and organization profiles, matching, mutual-interest connections, contact privacy controls, notifications, administrator tools, backups, and maintenance commands. See [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) for the full behavior and known limits.
+PCC Connect is a Flask + SQLite PCC Connect opportunity matching app. It includes PCC Connect and organization profiles, matching, mutual-interest connections, contact privacy controls, notifications, administrator tools, backups, and maintenance commands. See [`docs/SPECIFICATION.md`](docs/SPECIFICATION.md) for the full behavior and known limits.
 
 ## Run locally
 
