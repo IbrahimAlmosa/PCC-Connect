@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Golden test world for Section E.8 and Appendix E of the VOLUNTR specification.
+"""Golden test world for Section E.8 and Appendix E of the PCC Connect specification.
 Run:  python3 -I golden_world.py [output.md]   (prints Markdown tables, checks every number with assert, and
 writes the tables to output.md if a file name is given).
 File names: in the Project this file is PCC_golden_world.py and the reference is PCC_matching_reference.py; in the
@@ -37,7 +37,7 @@ def dt(s):
 ZIPS = {"00001": (35.6000, -77.3700), "00002": (35.5000, -77.3700), "00003": (35.4553, -77.3700),
         "00004": (35.4000, -77.3700), "00005": (35.3000, -77.3700), "00006": (35.9000, -77.3700)}
 
-# ------------------------------------------------------------------ volunteers
+# ------------------------------------------------------------------ PCC Connects
 HUNGER, YOUTH = "Hunger and food security", "Youth and education"
 
 
@@ -46,7 +46,7 @@ def V(**k):
              season="year_round", fmt="either", travel=25, consent=1, skills=set(), causes={HUNGER},
              roles={"Hands-on labor"})
     d.update(k)
-    return M.Volunteer(**d)
+    return M.PCC Connect(**d)
 
 
 VOLS = [
@@ -210,7 +210,7 @@ S4T = {"Sat 9:00 am to 1:00 pm": (dt("2026-11-14 09:00"), dt("2026-11-14 13:00")
        "Sat 8:00 pm to 10:00 pm": (dt("2026-11-14 20:00"), dt("2026-11-14 22:00")),
        "Fri 5:00 pm to Sun 12:00 pm": (dt("2026-11-13 17:00"), dt("2026-11-15 12:00")),
        "Wed 4:00 pm to 7:00 pm": (dt("2026-11-18 16:00"), dt("2026-11-18 19:00"))}
-p(row("Case", "Opportunity", "Volunteer days", "Time bands", "Minutes inside", "Total minutes", "Fit"))
+p(row("Case", "Opportunity", "PCC Connect days", "Time bands", "Minutes inside", "Total minutes", "Fit"))
 p(row(*(["---"] * 7)))
 s4res = {}
 for code, name, days, bands in S4:
@@ -245,7 +245,7 @@ EXPECT = {
 
 
 def jordan_table(title, w, key):
-    shown, hidden, need = M.volunteer_list(JORDAN, OPS, ZIPS, w, answered=frozenset(), today=TODAY)
+    shown, hidden, need = M.PCC Connect_list(JORDAN, OPS, ZIPS, w, answered=frozenset(), today=TODAY)
     p(f"### {title}")
     p(row("Rank", "Opportunity", "Skills", "Role", "Cause", "Schedule", "Commit.", "Distance", "Miles", "Score", "Label"))
     p(row(*(["---"] * 11)))
@@ -294,8 +294,8 @@ p()
 
 # ------------------------------------------------------------------ 5. organization list for OP101
 shown_o, absent = M.organization_list(OP[101], VOLS, ZIPS, W, answered={5}, today=TODAY)
-p("### OL. Organization list for OP101 Saturday Pantry Sorting (all 16 volunteers; Ana has already answered it)")
-p(row("Rank", "Volunteer", "Signed up", "Skills", "Role", "Cause", "Schedule", "Commit.", "Distance", "Score", "Label"))
+p("### OL. Organization list for OP101 Saturday Pantry Sorting (all 16 PCC Connects; Ana has already answered it)")
+p(row("Rank", "PCC Connect", "Signed up", "Skills", "Role", "Cause", "Schedule", "Commit.", "Distance", "Score", "Label"))
 p(row(*(["---"] * 11)))
 got = []
 for i, s in enumerate(shown_o, 1):
@@ -305,7 +305,7 @@ for i, s in enumerate(shown_o, 1):
 assert got == [("Luis", 986), ("Jordan", 822), ("Maya", 813), ("Priya", 813), ("Sam", 700), ("Ben", 700),
                ("Zoe", 672), ("Dee", 350), ("Lou", 350)], got
 p()
-p(row("Volunteer", "Not shown because"))
+p(row("PCC Connect", "Not shown because"))
 p(row("---", "---"))
 for vid, why in sorted(absent.items()):
     p(row(VOLS[vid - 1].first_name, why))
@@ -324,7 +324,7 @@ GATE_CASES = [
     ("G-1", "Sam", 110, "fail", "G1", "You must be at least 21 to join this one. It starts on November 21."),
     ("G-2", "Zoe", 110, "pass", "", ""),
     ("G-3", "Jordan", 104, "fail", "G2", "It needs “Comfortable with outdoor work”, which your profile doesn’t list."),
-    ("G-4", "Dee", 111, "fail", "G3", "It asks for volunteers who are willing to do a background check, and your profile says you are not."),
+    ("G-4", "Dee", 111, "fail", "G3", "It asks for PCC Connects who are willing to do a background check, and your profile says you are not."),
     ("G-5", "Nora", 101, "fail", "G4", "It starts on November 14, but you are only free in the summer (June to August)."),
     ("G-6", "Jordan", 106, "fail", "G4", "It happens on Tuesday, and none of those are days you are free."),
     ("G-7", "Evan", 101, "fail", "G4", "It runs 9:00 am to 1:00 pm on Saturday, outside the times of day you chose."),
@@ -343,7 +343,7 @@ GATE_CASES = [
     ("G-20", "Zoe (born Nov 22)", 110, "fail", "G1", "You must be at least 21 to join this one. It starts on November 21."),
 ]
 p("### G. Gate cases")
-p(row("Case", "Volunteer", "Opportunity", "Result", "Gate", "Reason shown"))
+p(row("Case", "PCC Connect", "Opportunity", "Result", "Gate", "Reason shown"))
 p(row(*(["---"] * 6)))
 for code, name, oid, st, g, text in GATE_CASES:
     s2, g2, t2, _ = M.gates(VB[name], OP[oid], ZIPS, TODAY)
@@ -373,25 +373,25 @@ p(f"Four missing items wording: {t}")
 assert t == "It needs “Accounting or bookkeeping”, “CPA” and 2 more, which your profile doesn’t list.", t
 p()
 
-# ties on the volunteer's list
-tie_order = [s["o"].id for s in M.volunteer_list(JORDAN, OPS, ZIPS, W, frozenset(), TODAY)[0]]
+# ties on the PCC Connect's list
+tie_order = [s["o"].id for s in M.PCC Connect_list(JORDAN, OPS, ZIPS, W, frozenset(), TODAY)[0]]
 assert tie_order == [101, 111, 102, 109, 108, 103, 105], tie_order
 
 # the hidden list follows the same order as the ranked list's ties: earlier posting time, then lower id
 early = O(id=130, title="Early Tuesday Shift", role="Event support", start=dt("2026-11-17 18:00"),
           end=dt("2026-11-17 20:00"), created_at="2026-10-01T08:00:00", **RIVER)
-hid2 = M.volunteer_list(JORDAN, OPS + [early], ZIPS, W, frozenset(), TODAY)[1]
+hid2 = M.PCC Connect_list(JORDAN, OPS + [early], ZIPS, W, frozenset(), TODAY)[1]
 assert [h[0] for h in hid2] == [130, 104, 106, 110], hid2
 
 # two shared causes: plural sentence, first two alphabetically
 two = O(id=131, title="Two Causes Day", role="Event support", start=dt("2026-11-14 09:00"), end=dt("2026-11-14 13:00"),
         created_at="2026-10-31T13:00:00", org="Double Cause Org", org_causes={HUNGER, YOUTH, "Arts and culture"}, zip="00001")
-sh2, _, _ = M.volunteer_list(JORDAN, [two], ZIPS, W, frozenset(), TODAY)
+sh2, _, _ = M.PCC Connect_list(JORDAN, [two], ZIPS, W, frozenset(), TODAY)
 assert len(sh2) == 1 and "It supports causes you chose: Hunger and food security, Youth and education." in sh2[0]["reasons"], sh2[0]["reasons"]
 
 # pairs that already have a record: evaluated on their own, the 'new' half of G5 is not applied
 p("### OLR. Pairs that already have a record (OP101)")
-p(row("Volunteer", "Result", "Gate", "Score", "Label", "What the organization sees"))
+p(row("PCC Connect", "Result", "Gate", "Score", "Label", "What the organization sees"))
 p(row(*(["---"] * 6)))
 ana = M.evaluate_pair(VB["Ana"], OP[101], ZIPS, W, TODAY)
 assert ana["status"] == "pass" and ana["t"] == 700 and M.label(ana["t"]) == "Good"
