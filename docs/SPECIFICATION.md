@@ -1,4 +1,4 @@
-# VOLUNTR by Pitt County Cares: System Specification
+# PCC Connect by Pitt County Cares: System Specification
 
 Nov 8, 2026 · @Abe
 
@@ -6,9 +6,9 @@ Nov 8, 2026 · @Abe
 
 **Status:** Draft 1.0 for team review · Sunday, November 8, 2026 · Team 5, MIS 4173. Every test in Section K reads “Not run”; nothing is marked passed until someone runs it. The document has two tabs: this first tab holds this page and Sections A to J and K.1 to K.9; the second tab, “Part 2: Tests, operations, appendices”, holds the rest of Section K, Sections L to N, the appendices, the logs and the final checks.
 
-**Purpose:** This is the one master specification for VOLUNTR by Pitt County Cares (PCC). It says what the website does, how it is built, how it protects people, and how each requirement is tested. Codex builds from it, Dr. Drake reviews it, and PCC’s future maintainers can read it to understand why the system behaves as it does.
+**Purpose:** This is the one master specification for PCC Connect by Pitt County Cares (PCC). It says what the website does, how it is built, how it protects people, and how each requirement is tested. Codex builds from it, Dr. Drake reviews it, and PCC’s future maintainers can read it to understand why the system behaves as it does.
 
-**Starting point for the build:** the working slice-1 application (Flask + SQLite: accounts, volunteer and organization profiles, administrator console, two-step sign-in, 96 automated tests). The specification adds everything else: opportunities, matching, interest and connection, notifications, reports, and the maintenance screens.
+**Starting point for the build:** the working slice-1 application (Flask + SQLite: accounts, PCC Connect and organization profiles, administrator console, two-step sign-in, 96 automated tests). The specification adds everything else: opportunities, matching, interest and connection, notifications, reports, and the maintenance screens.
 
 ### How to read this document
 
@@ -18,7 +18,7 @@ Nov 8, 2026 · @Abe
 | B. Scope | What is in release 1, and what waits for later? |
 | C. Requirements | What must the system do? Functional (FR), non-functional (NFR) and business rules (BR), each with acceptance criteria. |
 | D. Use cases | How does each person do it, and what happens when something goes wrong? |
-| E. Matching engine | Exactly how are opportunities and volunteers checked, scored and ranked? |
+| E. Matching engine | Exactly how are opportunities and PCC Connects checked, scored and ranked? |
 | F. Interface | What does each screen show? (Prototype D, with the decided changes.) |
 | G. Architecture | How is the system put together, and in what order should it be built? |
 | H. Database | Every table, field, key, rule, view and deletion behavior. |
@@ -66,7 +66,7 @@ Every rule in this document carries one of these labels, so no one mistakes a gu
 | D5 | Built-in must-pass checks: age, required credentials and skills, background-check willingness, availability, open and new. An answer that cannot be checked hides the pair and prompts the person to finish the profile. |
 | D6 | Time and place: availability overlap with seasons, work mode (on-site, hybrid, remote), straight-line distance between ZIP-code centers, and a fifth exclusion for “too far”. |
 | D7 | Who sees what before and after a connection. Date of birth is stored for the age check only. Free text that others see before a connection refuses emails, phone numbers and links. |
-| D8 | No volunteer-hours tracking in release 1 (a ready design is in Section M). |
+| D8 | No PCC Connect-hours tracking in release 1 (a ready design is in Section M). |
 | D9 | Flask + SQLite. Build and demo cost $0. At go-live PCC owns a paid PythonAnywhere plan (about $10 a month). Daily backups. |
 | D10 | Nine notification events (N1–N9; the tenth, N10, is the owner notice from D11), in-app first and email second. Reminders at 8:00 am Eastern the day before. A new Withdraw function. Brevo email at go-live. |
 | D11 | One administrator level with strict limits and a reason for every moderation action. Recovery steps. Deleting an account scrubs it in place. Retention periods are proposals for PCC’s board. Fixed CSV export fields. |
@@ -83,35 +83,35 @@ Every rule in this document carries one of these labels, so no one mistakes a gu
 
 ### Conventions
 
-- **IDs.** FR-nn, NFR-nn and BR-nn are requirements; UC-xxx-nn are use cases; SC-xnn are screens (P public, S shared, V volunteer, O organization, A administrator); TC-xxx-nn are test cases; D1–D13 are decisions; G1–G6 are the must-pass checks and S1–S6 the scoring factors (Section E); N1–N10 are notification events (the question-and-answer notes call these E1–E9; they are renamed here because the DFD workbook already uses E1–E7 for eligibility rules).
+- **IDs.** FR-nn, NFR-nn and BR-nn are requirements; UC-xxx-nn are use cases; SC-xnn are screens (P public, S shared, V PCC Connect, O organization, A administrator); TC-xxx-nn are test cases; D1–D13 are decisions; G1–G6 are the must-pass checks and S1–S6 the scoring factors (Section E); N1–N10 are notification events (the question-and-answer notes call these E1–E9; they are renamed here because the DFD workbook already uses E1–E7 for eligibility rules).
 - **Words.** “Must” is required in release 1. “May” is optional. “Future” means Section M. People-facing text says *opportunity*, *express interest* and *connect* (BR-17).
 - **Time.** People see Eastern Time (America/New\_York). The database stores UTC timestamps in ISO 8601 form; an opportunity’s start and end are stored as Eastern date-time text without an offset.
 - **Decimals.** Scores are stored and compared as whole tenths so no rounding error can appear (Section E).
-- **Product name and PCC phone.** The name “VOLUNTR by Pitt County Cares” and the phone number come from settings, not from code (Appendix A). The prototype’s phone number is a placeholder.
+- **Product name and PCC phone.** The name “PCC Connect by Pitt County Cares” and the phone number come from settings, not from code (Appendix A). The prototype’s phone number is a placeholder.
 
 ## A. Project overview
 
 ### A.1 What we are building
 
-VOLUNTR by Pitt County Cares is a web application that connects volunteers in Pitt County, North Carolina with nonprofit organizations that need help. Volunteers describe what they like to do, what they are willing to do, what they can do, and when they are free. Organizations describe each opportunity in a short structured form. The system compares the two, recommends the best fits to each side with plain reasons, and lets people connect only after both sides agree. **\[CLIENT\]**
+PCC Connect by Pitt County Cares is a web application that connects PCC Connects in Pitt County, North Carolina with nonprofit organizations that need help. PCC Connects describe what they like to do, what they are willing to do, what they can do, and when they are free. Organizations describe each opportunity in a short structured form. The system compares the two, recommends the best fits to each side with plain reasons, and lets people connect only after both sides agree. **\[CLIENT\]**
 
 The profile-and-recommendation pattern is familiar from professional networking sites. The tone, however, must read as civic and professional, never as social or romantic (BR-17). **\[CLIENT\]**
 
 ### A.2 Why it is needed
 
-Today PCC matches volunteers to needs by hand, through a few people’s personal networks, phone calls, texts, emails and spreadsheets. There is no shared volunteer roster, skilled volunteers are under-used, needs are described in different ways, and hours and placements are not recorded consistently. The system gives PCC one central place where needs and people are described in the same terms and matched automatically, so the work no longer depends on a few individuals. **\[CLIENT\]**
+Today PCC matches PCC Connects to needs by hand, through a few people’s personal networks, phone calls, texts, emails and spreadsheets. There is no shared PCC Connect roster, skilled PCC Connects are under-used, needs are described in different ways, and hours and placements are not recorded consistently. The system gives PCC one central place where needs and people are described in the same terms and matched automatically, so the work no longer depends on a few individuals. **\[CLIENT\]**
 
 ### A.3 Goal and objectives
 
-**Goal.** Get the right volunteers connected with the right organizations, with less manual work and a better experience for everyone. **\[TEAM DOC\]**
+**Goal.** Get the right PCC Connects connected with the right organizations, with less manual work and a better experience for everyone. **\[TEAM DOC\]**
 
 | # | Objective | Main requirements |
 | --- | --- | --- |
-| 1 | Create volunteer and organization profiles. | FR-01, FR-02, FR-06, FR-07 |
-| 2 | Let organizations post volunteer opportunities. | FR-03, FR-04, FR-28 |
-| 3 | Recommend opportunities from volunteer and organization information. | FR-08, FR-10, FR-11, FR-27 |
-| 4 | Let volunteers express interest. | FR-08, FR-12 |
-| 5 | Let organizations accept volunteers. | FR-05, FR-12 |
+| 1 | Create PCC Connect and organization profiles. | FR-01, FR-02, FR-06, FR-07 |
+| 2 | Let organizations post PCC Connect opportunities. | FR-03, FR-04, FR-28 |
+| 3 | Recommend opportunities from PCC Connect and organization information. | FR-08, FR-10, FR-11, FR-27 |
+| 4 | Let PCC Connects express interest. | FR-08, FR-12 |
+| 5 | Let organizations accept PCC Connects. | FR-05, FR-12 |
 | 6 | Protect contact information until both sides agree to connect. | FR-14, BR-08, BR-13, NFR-02 |
 | 7 | Give PCC administrators control over approvals and platform management. | FR-16 to FR-21, FR-31 to FR-38 |
 
@@ -119,35 +119,35 @@ Today PCC matches volunteers to needs by hand, through a few people’s personal
 
 | Who | What they do | What they never see |
 | --- | --- | --- |
-| **Volunteer** (18 or older) | Registers, builds a profile, sees ranked opportunities with reasons, expresses interest, saves, declines, withdraws, sees contact details after a connection. | Other volunteers. An organization’s contact person before a connection. |
-| **Nonprofit organization** (one login per organization) | Registers, waits for PCC approval, posts and manages opportunities, reviews eligible volunteers, expresses interest, sees contact details after a connection. | A volunteer’s last name, email, phone, street address, date of birth or background-check answer before a connection (the date of birth and the background-check answer are never shown at all). |
-| **PCC administrator** | Approves organizations, adjusts scoring weights, moderates content, watches for opportunities nobody answers, runs reports and exports, manages users and pick-lists, watches system status, downloads backups. | Passwords, two-step secrets, volunteers’ dates of birth and background-check answers. |
+| **PCC Connect** (18 or older) | Registers, builds a profile, sees ranked opportunities with reasons, expresses interest, saves, declines, withdraws, sees contact details after a connection. | Other PCC Connects. An organization’s contact person before a connection. |
+| **Nonprofit organization** (one login per organization) | Registers, waits for PCC approval, posts and manages opportunities, reviews eligible PCC Connects, expresses interest, sees contact details after a connection. | A PCC Connect’s last name, email, phone, street address, date of birth or background-check answer before a connection (the date of birth and the background-check answer are never shown at all). |
+| **PCC administrator** | Approves organizations, adjusts scoring weights, moderates content, watches for opportunities nobody answers, runs reports and exports, manages users and pick-lists, watches system status, downloads backups. | Passwords, two-step secrets, PCC Connects’ dates of birth and background-check answers. |
 | **Behind the scenes** | The matching system, the notification system, the connection system and the scheduler act in the use cases. | — |
 
 Other interested parties who are not users: PCC’s board (names the Site Manager), PCC’s partner IT company (rare technical help), and donors, grant funders and the Chamber team (they receive counts and reports). **\[CLIENT\]**
 
 ### A.5 How it works
 
-1. A volunteer registers (18 or older), confirms the email address, and builds a profile in about ten minutes.
+1. A PCC Connect registers (18 or older), confirms the email address, and builds a profile in about ten minutes.
 2. An organization registers and PCC reviews it. Approval is a basic check, not an endorsement.
 3. An approved organization posts an opportunity.
 4. When a person asks for results, the system applies the must-pass checks and scores every pair that passes (Section E).
-5. The volunteer sees ranked opportunities one at a time, with the reasons. The organization sees ranked eligible volunteers (first name, skills and area only).
-6. The volunteer expresses interest, chooses “Not for me”, or saves for later. The organization expresses interest in a volunteer who fits.
+5. The PCC Connect sees ranked opportunities one at a time, with the reasons. The organization sees ranked eligible PCC Connects (first name, skills and area only).
+6. The PCC Connect expresses interest, chooses “Not for me”, or saves for later. The organization expresses interest in a PCC Connect who fits.
 7. When both have expressed interest in the same opportunity, the connection is confirmed. Both are told by in-app notice and email, with what happens next.
 8. Both now see each other’s contact details on their Connections page and arrange the details themselves.
-9. Both get a reminder the day before. A volunteer may withdraw at any time, which frees the spot.
+9. Both get a reminder the day before. A PCC Connect may withdraw at any time, which frees the spot.
 
 ### A.6 What success looks like
 
 The client defined “effective and efficient” as follows, and this specification is written to deliver it: **\[CLIENT\]**
 
-- An approved organization can post an opportunity and receive at least one qualified, interested volunteer without PCC staff stepping in.
-- A new volunteer builds a profile in roughly ten minutes or less and immediately sees ranked, relevant opportunities, not an undifferentiated list.
+- An approved organization can post an opportunity and receive at least one qualified, interested PCC Connect without PCC staff stepping in.
+- A new PCC Connect builds a profile in roughly ten minutes or less and immediately sees ranked, relevant opportunities, not an undifferentiated list.
 - Matches are genuinely relevant. Irrelevant matches are the fastest way to lose both sides.
 - Mutual interest reliably produces a connection: both parties are notified and the connection is recorded.
 - Every connection and placement is logged and reportable without manual tallying.
-- It works on a phone with no training for a first-time volunteer.
+- It works on a phone with no training for a first-time PCC Connect.
 - It creates no new privacy or liability exposure.
 - Organizations keep listings current: the system prompts, expires and reminds.
 
@@ -158,7 +158,7 @@ For the course, Sprint 4 must deliver a working system that can run a training s
 1. **Privacy by default.** Nobody sees contact information until both sides agree.
 2. **Rules-based and transparent.** Every score can be explained in plain words. There is no machine learning and no hidden learning from clicks.
 3. **Phone first, no training needed.**
-4. **Cheap to keep.** Free to volunteers and organizations; target running cost under $300 a year.
+4. **Cheap to keep.** Free to PCC Connects and organizations; target running cost under $300 a year.
 5. **Manageable by non-technical staff.** Anything everyday is a web page; rare technical jobs are written down step by step.
 6. **Clear about PCC’s role.** PCC does not screen or vet anyone. It is not a donor database, accounting system or event-management system.
 
@@ -166,14 +166,14 @@ For the course, Sprint 4 must deliver a working system that can run a training s
 
 | Term | Meaning |
 | --- | --- |
-| Opportunity | One thing an organization needs volunteers for, with a role, time, place and number of spots. (The client’s “need” and “posting”.) |
-| Express interest | A party says “I would like to do this” (volunteer) or “I would like this person” (organization). |
+| Opportunity | One thing an organization needs PCC Connects for, with a role, time, place and number of spots. (The client’s “need” and “posting”.) |
+| Express interest | A party says “I would like to do this” (PCC Connect) or “I would like this person” (organization). |
 | Connection | Both parties expressed interest in the same opportunity. Only then are contact details shared. |
 | Eligible | The pair passes every must-pass check (G1–G6). |
 | Must-pass check (gate) | A rule that removes a pair completely, whatever its score. |
 | Match score | A number from 0.0 to 100.0 that shows how well an eligible pair fits. |
 | Fit label | Excellent, Good or Possible, shown next to the score. |
-| Hidden opportunity | An opportunity the volunteer cannot be matched with because a must-pass check fails; the volunteer can see why. |
+| Hidden opportunity | An opportunity the PCC Connect cannot be matched with because a must-pass check fails; the PCC Connect can see why. |
 | Pick-list | A PCC-managed list of choices (causes, role types, skills, credentials, languages, physical abilities). |
 | Two-step sign-in | Password plus a six-digit code from an authenticator app. |
 | Scrub | Erase a person’s details but keep the anonymous history so counts stay true. |
@@ -185,8 +185,8 @@ For the course, Sprint 4 must deliver a working system that can run a training s
 
 | Area | What is included |
 | --- | --- |
-| Accounts and access | Volunteer (18+) and organization sign-up, email confirmation, sign-in, password reset and change, two-step sign-in (required for administrators, optional for organizations), account settings, deleting an account. |
-| Profiles | Volunteer profile covering what they like, are willing and able to do, and when and where; organization profile with logo. |
+| Accounts and access | PCC Connect (18+) and organization sign-up, email confirmation, sign-in, password reset and change, two-step sign-in (required for administrators, optional for organizations), account settings, deleting an account. |
+| Profiles | PCC Connect profile covering what they like, are willing and able to do, and when and where; organization profile with logo. |
 | Opportunities | Post, edit, pause, reactivate, mark filled, set an end date, delete, copy as new. |
 | Matching | Six must-pass checks, six scoring factors, ranked results with reasons and fit labels, explanations for hidden opportunities. |
 | Responses | Express interest, “Not for me”, save for later, withdraw. |
@@ -202,23 +202,23 @@ These are deliberately left out. Section M describes each one, and the design is
 | Item | Why it waits | Source |
 | --- | --- | --- |
 | In-app messaging | Contact details satisfy the client’s “message each other or see released contact details”. | D1 |
-| Volunteer-hours tracking and verification letters | Out of scope for Fall 2026 in the client’s first document. **Flag:** the client’s October 12 answers asked for simple hours tracking; this is deferred and must be confirmed with her. A ready design is in Section M. | \[CLIENT\] Sep 19 §3G; D8 |
+| PCC Connect-hours tracking and verification letters | Out of scope for Fall 2026 in the client’s first document. **Flag:** the client’s October 12 answers asked for simple hours tracking; this is deferred and must be confirmed with her. A ready design is in Section M. | \[CLIENT\] Sep 19 §3G; D8 |
 | Editing matching fields and eligibility rules; versioned scoring profiles (UC-ADM-02, UC-ADM-03) | The client asked only for weights PCC can adjust. | D3 |
 | Several logins per organization | One login keeps release 1 simple. | D2 |
 | Separate administrator levels | One level is enough for a small PCC team. | D11 |
-| Volunteer “Report” buttons and a reported-content queue | The administrator’s Moderation screen searches instead. | D12 |
+| PCC Connect “Report” buttons and a reported-content queue | The administrator’s Moderation screen searches instead. | D12 |
 | “Add to newsletter” button | The CSV export covers newsletters. | D12 |
 | Learning from “Not for me” clicks | The client wants rules-based, explainable matching. | \[CLIENT\] Sep 19 §3C |
 | Ratings, feedback, no-show tracking | Future phase. | \[CLIENT\] Sep 19 §3G |
 | Background-check vendor integration | PCC verifies nothing. | \[CLIENT\] Sep 19 §3G |
 | Calendar sync, native phone apps | Future phase. | \[CLIENT\] Sep 19 §3G |
 | Organization analytics dashboard, group sign-ups, event check-in, donations | Future phase; scope-creep risk. | \[CLIENT\] Sep 19 §3G, §5 |
-| Volunteers under 18 | Parental-consent questions; registration is 18 and over. | \[CLIENT\] §5; BR-03 |
+| PCC Connects under 18 | Parental-consent questions; registration is 18 and over. | \[CLIENT\] §5; BR-03 |
 | Driving distance and map services | Straight-line distance between ZIP-code centers is free. | D6 |
 
 ### B.3 Constraints
 
-- **Cost.** Free to volunteers and organizations (NFR-05). Running cost after handoff should stay under $300 a year. **\[CLIENT\]** Oct 12
+- **Cost.** Free to PCC Connects and organizations (NFR-05). Running cost after handoff should stay under $300 a year. **\[CLIENT\]** Oct 12
 - **Time.** Sprint 4 is due Sunday, November 8, 2026 at 11:59 pm; the handoff package follows by December. **\[COURSE\]**
 - **Tools.** Codex writes the code and GitHub stores it **\[COURSE\]**. The stack is Flask + SQLite (D9). The course description also lists React and Supabase; this deviation is raised with Dr. Drake in the Final review.
 - **No in-house IT at PCC.** Anything an administrator cannot do through a web page will not be maintained, so everyday jobs are web pages and rare jobs are written down (NFR-07). **\[CLIENT\]**
@@ -233,7 +233,7 @@ These are deliberately left out. Section M describes each one, and the design is
 | AS-2 | PCC (not students) creates and owns the paid accounts at go-live: hosting, domain, email service. **\[ASSUMPTION\]** | Nichole, PCC board | Handoff stalls; see Section L. |
 | AS-3 | PCC owns or registers a domain name so that email can be sent to the public (the email service requires a verified domain). **\[ASSUMPTION\]** | Nichole | Real email waits; the demo outbox is used meanwhile. |
 | AS-4 | Release 1 pages are in English. Nothing in the client documents asks for another language. **\[ASSUMPTION\]** | Nichole | Add translations as a later release. |
-| AS-5 | PCC links to the site from its own website and its email and social posts (the site needs no connection to those tools), and recruits a first cohort of partner organizations and live opportunities before inviting volunteers (the client’s “cold start” note). **\[CLIENT\]** | PCC | Volunteers see an empty list and leave. |
+| AS-5 | PCC links to the site from its own website and its email and social posts (the site needs no connection to those tools), and recruits a first cohort of partner organizations and live opportunities before inviting PCC Connects (the client’s “cold start” note). **\[CLIENT\]** | PCC | PCC Connects see an empty list and leave. |
 | AS-6 | PCC’s board names a Site Manager and a technical helper. **\[ASSUMPTION\]** | PCC board | Nobody owns upkeep. |
 | AS-7 | The free Census ZIP-code file stays available for the one-time load. **\[ASSUMPTION\]** | Team | Another free source is used. |
 
@@ -269,7 +269,7 @@ Priority High · \[TEAM DOC\] Catalog FR-01 · **Changed by** D2, D12
 The system shall let a nonprofit organization register and submit a profile for PCC review.
 
 - **Inputs.** Organization name (up to 120 characters); mission (up to 1,000); cause areas (at least one, from the cause pick-list); city (up to 80); ZIP code (five digits, found in the ZIP list); contact person’s first and last name; contact email (this is also the sign-in email); contact phone (required; digits, spaces, dashes, parentheses; 7–25 characters); website (optional, http or https); logo (optional PNG, JPG or WebP up to 1 MB, shrunk to at most 400 × 400 pixels); “How can PCC verify you?” (optional text up to 500 characters) **\[PROPOSED\]**; password (FR-22 rules); a ticked box agreeing to the terms. No documents are uploaded (D12).
-- **Rules.** The profile starts as *pending*. One login per organization (BR-12). The sign-in email must be new. A second registration with the same name (ignoring case, spaces and punctuation) and the same ZIP code as a pending or approved organization is refused **\[PROPOSED definition of “duplicate”\]**. The mission is shown to volunteers, so it follows BR-18.
+- **Rules.** The profile starts as *pending*. One login per organization (BR-12). The sign-in email must be new. A second registration with the same name (ignoring case, spaces and punctuation) and the same ZIP code as a pending or approved organization is refused **\[PROPOSED definition of “duplicate”\]**. The mission is shown to PCC Connects, so it follows BR-18.
 - **Acceptance criteria.**
   - AC-01.1 A missing or invalid required field saves nothing and shows a plain-language message next to that field.
   - AC-01.2 A valid submission creates one organization account and one profile with status *pending* and shows the “Check your email” screen (SC-P10).
@@ -305,7 +305,7 @@ Priority High · \[TEAM DOC\] Catalog FR-03 · **Changed by** D3, D6, D7, D12
 
 The system shall let an approved organization create an opportunity with a structured, validated form. A valid opportunity is *active* and available to matching at once.
 
-- **Inputs.** Title (up to 120); role type (one, from the role pick-list); description (up to 1,000; BR-18); skills and credentials, each marked *required* or *nice to have* (from the skill pick-list, at most 20); commitment (one-time, short-term, ongoing); date, start time and end time (end after start); repeat (none, or weekly until the end date); city; ZIP code (required for on-site and hybrid, optional for remote; must be in the ZIP list); street address (optional) with a box “Share address after connecting”; work mode (on-site, hybrid, remote); number of volunteers needed (1–999); minimum age (18–99, default 18); background check required (yes or no); “Remove this opportunity on” date. The cause areas come from the organization’s profile.
+- **Inputs.** Title (up to 120); role type (one, from the role pick-list); description (up to 1,000; BR-18); skills and credentials, each marked *required* or *nice to have* (from the skill pick-list, at most 20); commitment (one-time, short-term, ongoing); date, start time and end time (end after start); repeat (none, or weekly until the end date); city; ZIP code (required for on-site and hybrid, optional for remote; must be in the ZIP list); street address (optional) with a box “Share address after connecting”; work mode (on-site, hybrid, remote); number of PCC Connects needed (1–999); minimum age (18–99, default 18); background check required (yes or no); “Remove this opportunity on” date. The cause areas come from the organization’s profile.
 - **Rules.** Only an approved organization can open the form (BR-02). The end date may not be in the past; for a weekly repeat it may not be before the first date. A double-click or a second submission of the same form creates only one opportunity **\[PROPOSED\]**.
 - **Acceptance criteria.**
   - AC-03.1 An organization that is not approved cannot publish; the form says “You can post once PCC approves your organization.”
@@ -313,11 +313,11 @@ The system shall let an approved organization create an opportunity with a struc
   - AC-03.3 A valid submission creates an opportunity with status *active*, confirms “Your opportunity is published.”, and lists it on the organization’s Opportunities page.
   - AC-03.4 On-site or hybrid without a ZIP code, or with a ZIP code not in the ZIP list, is refused; remote may leave it empty.
   - AC-03.5 Title or description containing an email address, phone number or web link is refused (BR-18).
-  - AC-03.6 The street address is stored but never shown to a volunteer before a connection; after a connection it is shown only if “Share address after connecting” was ticked.
-  - AC-03.7 End time not after start time, minimum age under 18, or fewer than one volunteer is refused.
+  - AC-03.6 The street address is stored but never shown to a PCC Connect before a connection; after a connection it is shown only if “Share address after connecting” was ticked.
+  - AC-03.7 End time not after start time, minimum age under 18, or fewer than one PCC Connect is refused.
   - AC-03.8 If the record cannot be saved, no “published” message appears.
   - AC-03.9 Submitting the same form twice creates one opportunity.
-  - AC-03.10 After saving, volunteers who newly pass the must-pass checks get an in-app notice (N4).
+  - AC-03.10 After saving, PCC Connects who newly pass the must-pass checks get an in-app notice (N4).
 - **Traces.** UC-ORG-03 · 3.0 (F09, F39) · D3 · opportunities, opportunity\_terms · SC-O04.
 
 #### FR-04 · Manage opportunities
@@ -328,13 +328,13 @@ The system shall let an organization view, edit, pause, reactivate, mark filled,
 
 - **Allowed status changes.** Active → paused (Pause). Paused → active (Resume). Active or paused → filled (Mark filled). Filled → active (Reopen), only while a spot remains and the opportunity has not expired. *Expired* is final; the organization uses “Copy as new” (FR-28). The system sets *expired* itself when the end date passes, or when a non-repeating opportunity’s end time passes.
 - **Spots.** Spots remaining = spots needed minus confirmed connections. When none remain the opportunity leaves matching (G5) and the page suggests “Mark filled”.
-- **Edits.** Editing is allowed while active or paused. Changing the date, time, place or work mode sends N5 to volunteers with a pending interest or a connection. An edit never ends a confirmed connection. A pending interest from a volunteer who no longer passes the must-pass checks is hidden from the organization and cannot become a connection until the volunteer passes again.
-- **Delete.** Asks for confirmation, then hides the opportunity everywhere and keeps its anonymous counts for reports (FR-30). Volunteers with a pending interest or a connection get N5. A confirmed connection to a deleted opportunity ends.
+- **Edits.** Editing is allowed while active or paused. Changing the date, time, place or work mode sends N5 to PCC Connects with a pending interest or a connection. An edit never ends a confirmed connection. A pending interest from a PCC Connect who no longer passes the must-pass checks is hidden from the organization and cannot become a connection until the PCC Connect passes again.
+- **Delete.** Asks for confirmation, then hides the opportunity everywhere and keeps its anonymous counts for reports (FR-30). PCC Connects with a pending interest or a connection get N5. A confirmed connection to a deleted opportunity ends.
 - **Acceptance criteria.**
   - AC-04.1 Each allowed change in the list above succeeds and is shown on the Opportunities page.
   - AC-04.2 Any other change is refused with “This opportunity is \<status>, so that action isn’t available.” and the status does not change.
-  - AC-04.3 Paused, filled, expired and deleted opportunities never appear in any volunteer’s results or in the organization’s volunteer review (BR-09).
-  - AC-04.4 Changing the date, time, place or work mode sends N5 once to each affected volunteer.
+  - AC-04.3 Paused, filled, expired and deleted opportunities never appear in any PCC Connect’s results or in the organization’s PCC Connect review (BR-09).
+  - AC-04.4 Changing the date, time, place or work mode sends N5 once to each affected PCC Connect.
   - AC-04.5 An organization cannot view or change another organization’s opportunity (403).
   - AC-04.6 Cancelling the delete confirmation leaves the opportunity unchanged.
   - AC-04.7 After the end date passes, the status becomes *expired* the next time the daily job runs and, before that, matching already treats it as expired.
@@ -342,94 +342,94 @@ The system shall let an organization view, edit, pause, reactivate, mark filled,
   - AC-04.9 A confirmed connection survives an edit that raises the minimum age or adds a required skill.
 - **Traces.** UC-ORG-04, UC-SYS-01 · 3.0 (F09, F39, F40) · D3, D4 · opportunities, interests, connections · SC-O02, O04.
 
-#### FR-05 · Organization reviews eligible volunteers and expresses interest
+#### FR-05 · Organization reviews eligible PCC Connects and expresses interest
 
 Priority High · \[TEAM DOC\] Catalog FR-05 · **Changed by** D4b, D7, D10
 
-The system shall let an organization review the volunteers who pass the must-pass checks for one of its active opportunities, see each match score or “Score unavailable”, and express interest.
+The system shall let an organization review the PCC Connects who pass the must-pass checks for one of its active opportunities, see each match score or “Score unavailable”, and express interest.
 
-- **What the organization sees about a volunteer (before a connection).** First name; skills and credentials; causes; role types; availability (days, times, season); the credentials note and the availability note; commitment types; city only; the match score with its fit label. Never the last name, email, phone, street address, date of birth, ZIP code, distance or background-check answer (BR-13).
-- **Order.** Highest score first; ties go to the earlier sign-up, then the lower volunteer id; “Score unavailable” volunteers follow, in the same tie order (BR-20).
-- **Actions.** *Express interest* in a suggested volunteer. *Accept and connect* or *Decline* for a volunteer who has already expressed interest. A volunteer the organization declined is not shown again for that opportunity.
+- **What the organization sees about a PCC Connect (before a connection).** First name; skills and credentials; causes; role types; availability (days, times, season); the credentials note and the availability note; commitment types; city only; the match score with its fit label. Never the last name, email, phone, street address, date of birth, ZIP code, distance or background-check answer (BR-13).
+- **Order.** Highest score first; ties go to the earlier sign-up, then the lower PCC Connect id; “Score unavailable” PCC Connects follow, in the same tie order (BR-20).
+- **Actions.** *Express interest* in a suggested PCC Connect. *Accept and connect* or *Decline* for a PCC Connect who has already expressed interest. A PCC Connect the organization declined is not shown again for that opportunity.
 - **Acceptance criteria.**
-  - AC-05.1 Only volunteers who pass every must-pass check are listed.
+  - AC-05.1 Only PCC Connects who pass every must-pass check are listed.
   - AC-05.2 Each card shows only the fields listed above.
   - AC-05.3 Ordering follows BR-20, including the tie rule and the “Score unavailable” group at the end.
   - AC-05.4 Expressing interest records one response; a repeat does not create a second record.
-  - AC-05.5 If the volunteer had already expressed interest, the connection is created (FR-12); otherwise the interest stays pending.
-  - AC-05.6 An organization cannot review volunteers for another organization’s opportunity (403) or for an inactive one (the page says the opportunity is not active).
-  - AC-05.7 Declining a volunteer removes them from the list and does not notify them (their Connections page shows “Not selected this time” **\[PROPOSED\]**).
-  - AC-05.8 With no eligible volunteers the page says “No volunteers match yet. We will tell you when one does.”
-- **Traces.** UC-ORG-05, UC-CON-01 · 4.1–4.5, 5.1 · D1, D3, D4 · v\_match\_volunteers, v\_volunteer\_cards, interests · SC-O03.
+  - AC-05.5 If the PCC Connect had already expressed interest, the connection is created (FR-12); otherwise the interest stays pending.
+  - AC-05.6 An organization cannot review PCC Connects for another organization’s opportunity (403) or for an inactive one (the page says the opportunity is not active).
+  - AC-05.7 Declining a PCC Connect removes them from the list and does not notify them (their Connections page shows “Not selected this time” **\[PROPOSED\]**).
+  - AC-05.8 With no eligible PCC Connects the page says “No PCC Connects match yet. We will tell you when one does.”
+- **Traces.** UC-ORG-05, UC-CON-01 · 4.1–4.5, 5.1 · D1, D3, D4 · v\_match\_PCC Connects, v\_PCC Connect\_cards, interests · SC-O03.
 
-### C.3 Volunteer requirements
+### C.3 PCC Connect requirements
 
-#### FR-06 · Volunteer registration with an age check
+#### FR-06 · PCC Connect registration with an age check
 
 Priority High · \[TEAM DOC\] Catalog FR-06 · **Changed by** D5, D7, D12
 
 The system shall let people aged 18 or older register and build a profile with the information matching needs.
 
-- **Sign-up wizard (SC-P08), six steps.** (1) About you: first name, last name, email, mobile phone (optional, shared only after a connection), date of birth, city, ZIP code, password, and one box agreeing to the terms and privacy notice and confirming “I am 18 or older. I understand PCC does not screen or vet volunteers or organizations.” (2) What you like to do: causes (at least one). (3) What you are willing to do: role types (at least one) and a box “I’m willing to complete a background check if a role requires one”. (4) What you can do: skills, credentials, languages and physical abilities from the pick-lists (optional) and an optional note (300 characters). (5) When you are free: days (at least one), time bands (none ticked means any time), commitment types (at least one), format (in person, remote, either), travel distance (5, 10, 25 or 50 miles), season (all year, school year Sep–May, summer Jun–Aug, or specific dates only) and an optional note (300). (6) Review and “Create my profile”.
-- **Rules.** The account is created when step 1 is accepted, so later steps are saved one at a time and the person can stop and resume. The date of birth is checked once for 18 or older and then stored for the age check only (D7). Under 18: nothing is saved. The profile is *ready* for matching when causes, role types, at least one day, city and ZIP code are present; if any must-pass check cannot be decided the pair stays hidden and the volunteer sees “Finish your profile to see more opportunities.” (D5). The background-check box is saved as yes (ticked) or no (not ticked). Notes follow BR-18.
+- **Sign-up wizard (SC-P08), six steps.** (1) About you: first name, last name, email, mobile phone (optional, shared only after a connection), date of birth, city, ZIP code, password, and one box agreeing to the terms and privacy notice and confirming “I am 18 or older. I understand PCC does not screen or vet PCC Connects or organizations.” (2) What you like to do: causes (at least one). (3) What you are willing to do: role types (at least one) and a box “I’m willing to complete a background check if a role requires one”. (4) What you can do: skills, credentials, languages and physical abilities from the pick-lists (optional) and an optional note (300 characters). (5) When you are free: days (at least one), time bands (none ticked means any time), commitment types (at least one), format (in person, remote, either), travel distance (5, 10, 25 or 50 miles), season (all year, school year Sep–May, summer Jun–Aug, or specific dates only) and an optional note (300). (6) Review and “Create my profile”.
+- **Rules.** The account is created when step 1 is accepted, so later steps are saved one at a time and the person can stop and resume. The date of birth is checked once for 18 or older and then stored for the age check only (D7). Under 18: nothing is saved. The profile is *ready* for matching when causes, role types, at least one day, city and ZIP code are present; if any must-pass check cannot be decided the pair stays hidden and the PCC Connect sees “Finish your profile to see more opportunities.” (D5). The background-check box is saved as yes (ticked) or no (not ticked). Notes follow BR-18.
 - **Email confirmation.** A link is sent at step 1 (valid 3 days). A person who has not confirmed the email can finish the profile but cannot express interest until confirmed **\[PROPOSED\]**. After step 6 the “Check your email” screen (SC-P10) offers to resend the link (once a minute).
 - **Acceptance criteria.**
-  - AC-06.1 A date of birth under 18 stops registration with “VOLUNTR is open to people 18 and older right now. Please come back when you turn 18.” No account, profile or date of birth is stored.
+  - AC-06.1 A date of birth under 18 stops registration with “PCC Connect is open to people 18 and older right now. Please come back when you turn 18.” No account, profile or date of birth is stored.
   - AC-06.2 A person who is exactly 18 today is accepted; one who turns 18 tomorrow is refused.
   - AC-06.3 A missing or invalid required field blocks the step and shows a message next to the field.
   - AC-06.4 An email that already has an account is refused with the message in AC-01.3.
   - AC-06.5 Without the terms box ticked, the account is not created.
   - AC-06.6 A ZIP code not in the ZIP list is refused with “We couldn’t find that ZIP code. Check it or call PCC.”
   - AC-06.7 After step 1 the person can leave and return, and the saved steps are kept.
-  - AC-06.8 A new volunteer can finish all six steps in 10 minutes or less (NFR-01).
+  - AC-06.8 A new PCC Connect can finish all six steps in 10 minutes or less (NFR-01).
   - AC-06.9 Ticked and unticked background-check boxes are stored as yes and no.
   - AC-06.10 If the account cannot be saved, no success screen appears.
   - AC-06.11 The eleventh sign-up from one IP address within an hour is refused (AC-01.9).
-- **Traces.** UC-VOL-01 · 1.0 (F01, F33) · D1, D6, D8 · users, volunteer\_profiles, profile\_terms · SC-P08, P10.
+- **Traces.** UC-VOL-01 · 1.0 (F01, F33) · D1, D6, D8 · users, PCC Connect\_profiles, profile\_terms · SC-P08, P10.
 
-#### FR-07 · Volunteer profile management
+#### FR-07 · PCC Connect profile management
 
 Priority Medium · \[TEAM DOC\] Catalog FR-07 · **Changed by** D7, D11b
 
-The system shall let a volunteer view and edit the profile and matching preferences and delete the account.
+The system shall let a PCC Connect view and edit the profile and matching preferences and delete the account.
 
-- **Rules.** Each profile section can be edited on its own. Matching uses the new answers the next time results are requested. The date of birth is shown only to the volunteer on their own profile and can be corrected under the same 18-or-older check; the change is logged without the date. Deleting the account asks for the password and a ticked confirmation and then scrubs the account in place (FR-30).
+- **Rules.** Each profile section can be edited on its own. Matching uses the new answers the next time results are requested. The date of birth is shown only to the PCC Connect on their own profile and can be corrected under the same 18-or-older check; the change is logged without the date. Deleting the account asks for the password and a ticked confirmation and then scrubs the account in place (FR-30).
 - **Acceptance criteria.**
-  - AC-07.1 A volunteer sees and changes only their own profile.
+  - AC-07.1 A PCC Connect sees and changes only their own profile.
   - AC-07.2 A valid change is saved and used in the next results; an invalid change saves nothing.
   - AC-07.3 Correcting the date of birth to under 18 is refused.
   - AC-07.4 Deleting with a wrong password is refused; with the right password the account is scrubbed and the person is signed out.
   - AC-07.5 Cancelling deletion leaves everything unchanged.
   - AC-07.6 The date of birth never appears on any page an organization or administrator can open.
-- **Traces.** UC-VOL-02 · 1.0 · D1 · volunteer\_profiles, profile\_terms, users · SC-V06, V07, S02.
+- **Traces.** UC-VOL-02 · 1.0 · D1 · PCC Connect\_profiles, profile\_terms, users · SC-V06, V07, S02.
 
 #### FR-08 · Ranked opportunities, interest and decline
 
 Priority High · \[TEAM DOC\] Catalog FR-08 · **Changed by** D4b, D5, D6, D12
 
-The system shall show a volunteer the opportunities that pass every must-pass check, ranked by match score, one card at a time, and let the volunteer express interest, choose “Not for me”, or save.
+The system shall show a PCC Connect the opportunities that pass every must-pass check, ranked by match score, one card at a time, and let the PCC Connect express interest, choose “Not for me”, or save.
 
 - **Card.** Organization name, logo (or initials) and the line “Approved by PCC — a basic approval, not an endorsement”; title; tags (role type, commitment, work mode, “Background check”); description; when; where (city and miles, or Remote); spots open (“1 of 1 spots open”); skills (required and nice to have); the score with one decimal and its fit label; “Why we suggested this” (FR-27); and, if the organization has already expressed interest, the badge “The organization is interested in you”.
-- **Order.** Highest score first; ties go to the earlier posting date, then the lower opportunity id; “Score unavailable” cards follow (BR-20). Opportunities the volunteer has already answered or is connected to never appear.
+- **Order.** Highest score first; ties go to the earlier posting date, then the lower opportunity id; “Score unavailable” cards follow (BR-20). Opportunities the PCC Connect has already answered or is connected to never appear.
 - **Actions.** *I’m interested* records the response (FR-12). *Not for me* records a decline and shows “Okay, we won’t show this one again.”; nothing is learned from it. The bookmark saves (FR-09).
 - **Acceptance criteria.**
   - AC-08.1 Only opportunities that pass G1–G6 are shown, ranked by BR-20.
   - AC-08.2 Scores show one decimal (for example 94.5), never a rounded whole number.
-  - AC-08.3 “I’m interested” records one response; the card disappears; the volunteer sees “Thanks. We’ll tell the organization.”
-  - AC-08.4 “Not for me” records a decline, shows the message above, and the opportunity never returns to this volunteer.
+  - AC-08.3 “I’m interested” records one response; the card disappears; the PCC Connect sees “Thanks. We’ll tell the organization.”
+  - AC-08.4 “Not for me” records a decline, shows the message above, and the opportunity never returns to this PCC Connect.
   - AC-08.5 A response to an opportunity that is inactive, full, or fails a must-pass check is refused with “This opportunity is no longer available.” and nothing is recorded.
   - AC-08.6 A repeated response does not create a second record.
   - AC-08.7 With no results the page says “No opportunities fit right now. We will tell you when one does.”
   - AC-08.8 With 500 active opportunities the page responds within 10 seconds (NFR-04).
-  - AC-08.9 A volunteer cannot respond for another volunteer, and a signed-out visitor is sent to sign in.
+  - AC-08.9 A PCC Connect cannot respond for another PCC Connect, and a signed-out visitor is sent to sign in.
   - AC-08.10 When a must-pass check cannot be decided for lack of profile information, the card is not shown and the page says “Finish your profile to see more opportunities.” with a link.
-- **Traces.** UC-VOL-03, UC-VOL-04, UC-MAT-01, UC-MAT-02, UC-ADM-15 · 4.1–4.5, 5.1 · D1, D3, D4, D5, D6 · v\_match\_volunteers, v\_match\_opportunities, interests · SC-V01, V02.
+- **Traces.** UC-VOL-03, UC-VOL-04, UC-MAT-01, UC-MAT-02, UC-ADM-15 · 4.1–4.5, 5.1 · D1, D3, D4, D5, D6 · v\_match\_PCC Connects, v\_match\_opportunities, interests · SC-V01, V02.
 
 #### FR-09 · Save opportunities for later
 
 Priority Medium · \[TEAM DOC\] Catalog FR-09
 
-The system shall let a volunteer save, view and remove saved opportunities without expressing interest.
+The system shall let a PCC Connect save, view and remove saved opportunities without expressing interest.
 
 - **Rules.** Saving never creates interest or a connection (BR-10). The list shows the current availability of each item: *Open*, *Paused*, *Filled*, *Expired*, *Removed*, or *No longer a match* when a must-pass check now fails. Open items show their current score.
 - **Acceptance criteria.**
@@ -450,7 +450,7 @@ The system shall capture and validate the information matching needs through str
 
 The Catalog said the fields come from a versioned “active PCC schema”. Release 1 builds the fields into the forms (D3); only the pick-list values are editable (FR-32). The table below is the Catalog’s Matching Inputs table, made exact.
 
-| Input area | The opportunity provides | The volunteer provides | Used for |
+| Input area | The opportunity provides | The PCC Connect provides | Used for |
 | --- | --- | --- | --- |
 | Role | One role type | Role types accepted (at least one) | Score S2 |
 | Skills and credentials | Items marked *required*; items marked *nice to have* | Skills, credentials, languages, physical abilities (optional) | Gate G2 (required items); score S1 |
@@ -466,28 +466,28 @@ The Catalog said the fields come from a versioned “active PCC schema”. Relea
   - AC-10.1 Each form field has the format, unit and permitted values given in FR-03, FR-06 and Section H, and the form shows them.
   - AC-10.2 A pick-list field accepts only active items; a tampered value is refused and nothing is saved.
   - AC-10.3 A missing required field blocks submission; a missing optional field does not.
-  - AC-10.4 Updated volunteer or opportunity information is used by the next request for results.
+  - AC-10.4 Updated PCC Connect or opportunity information is used by the next request for results.
   - AC-10.5 The three time bands are morning 6:00 am–12:00 pm, afternoon 12:00–5:00 pm and evening 5:00–9:00 pm, Eastern **\[PROPOSED\]**. No band ticked means any time.
   - AC-10.6 A pick-list item that PCC turns off disappears from the forms and is ignored by matching; it is never deleted.
-- **Traces.** UC-VOL-01, UC-VOL-02, UC-ORG-03, UC-MAT-01 · 1.0, 3.0, 4.2 · D1, D3, D6 · volunteer\_profiles, opportunities, terms, profile\_terms, opportunity\_terms · SC-P08, V07, O04.
+- **Traces.** UC-VOL-01, UC-VOL-02, UC-ORG-03, UC-MAT-01 · 1.0, 3.0, 4.2 · D1, D3, D6 · PCC Connect\_profiles, opportunities, terms, profile\_terms, opportunity\_terms · SC-P08, V07, O04.
 
 #### FR-11 · Eligibility and scoring
 
 Priority High · \[TEAM DOC\] Catalog FR-11 · **Changed by** D3, D4a, D4b, D5, D6a, D6b
 
-The system shall compare each opportunity with each volunteer, remove every pair that fails a must-pass check, and score the pairs that remain. Section E holds the exact rules, formulas and worked examples; this requirement states what must be true.
+The system shall compare each opportunity with each PCC Connect, remove every pair that fails a must-pass check, and score the pairs that remain. Section E holds the exact rules, formulas and worked examples; this requirement states what must be true.
 
 - **Changes from the Catalog.** There is no “scoring profile version” or “configuration version” (D3). A required credential that is “not currently held” excludes a pair; there are no expiry dates (D5). Raw weights are replaced by six whole-number weights that total 100 (D4a). Distance can exclude a pair (D6b).
 - **Acceptance criteria.**
-  - AC-11.1 A pair that fails any of G1–G6 is never scored and is shown to nobody. The volunteer can see the reason on the Hidden opportunities list (FR-27).
-  - AC-11.2 A pair for which a check cannot be decided is treated as not eligible, and the volunteer sees “Finish your profile to see more opportunities.”
+  - AC-11.1 A pair that fails any of G1–G6 is never scored and is shown to nobody. The PCC Connect can see the reason on the Hidden opportunities list (FR-27).
+  - AC-11.2 A pair for which a check cannot be decided is treated as not eligible, and the PCC Connect sees “Finish your profile to see more opportunities.”
   - AC-11.3 An eligible pair gets score = sum of (weight × fit) divided by the sum of the weights used, rounded half up to one decimal with exact arithmetic.
   - AC-11.4 The same inputs and the same weights always give the same score.
   - AC-11.5 If the stored weights are not valid (do not total 100) or no weight is above zero, the pair stays eligible and shows “Score unavailable”.
   - AC-11.6 Matches are computed when someone asks for them. Only the score at the moment of a response is stored with that response.
   - AC-11.7 Each worked example in Section E.8 produces exactly the listed score and order.
   - AC-11.8 Matching reads only the column-limited views, which hold no email, phone, last name, street address or contact columns.
-- **Traces.** UC-MAT-01, UC-MAT-02 · 4.1–4.5 · D1, D3, D5, D6 · v\_match\_volunteers, v\_match\_opportunities, matching\_rules, zip\_centroids · SC-V02, O03, A07.
+- **Traces.** UC-MAT-01, UC-MAT-02 · 4.1–4.5 · D1, D3, D5, D6 · v\_match\_PCC Connects, v\_match\_opportunities, matching\_rules, zip\_centroids · SC-V02, O03, A07.
 
 ### C.5 Connection and communication requirements
 
@@ -495,12 +495,12 @@ The system shall compare each opportunity with each volunteer, remove every pair
 
 Priority High · \[TEAM DOC\] Catalog FR-12 · **Changed by** D10
 
-The system shall record each party’s interest once per opportunity and confirm a connection only when the organization and the volunteer have both expressed interest in the same eligible opportunity.
+The system shall record each party’s interest once per opportunity and confirm a connection only when the organization and the PCC Connect have both expressed interest in the same eligible opportunity.
 
 - **Rules.** The second party’s action triggers the check. The system re-checks, in one database transaction, that the opportunity is active, the organization is approved, the pair still passes G1–G6, a spot remains, neither side has declined or withdrawn, and the person acting has a confirmed email address. Only then does it create the connection (status *confirmed*) and tell both parties (N3).
 - **Acceptance criteria.**
   - AC-12.1 The first party’s interest is saved as *pending* and creates no connection.
-  - AC-12.2 The second party’s interest creates exactly one connection, in either order (volunteer first or organization first).
+  - AC-12.2 The second party’s interest creates exactly one connection, in either order (PCC Connect first or organization first).
   - AC-12.3 Repeating either action creates no second record and no second connection.
   - AC-12.4 If the opportunity is inactive, the pair is no longer eligible, or no spot remains, no connection is created and the person sees “This opportunity is no longer available.” or “All spots are taken.”
   - AC-12.5 If two organizations’ accept actions race for the last spot, one connection is created and the other is refused with “All spots are taken.”
@@ -517,12 +517,12 @@ The system shall notify the right people of the events below by in-app notice an
 
 | ID | Event | To | In-app | Email | Sent once per |
 | --- | --- | --- | --- | --- | --- |
-| N1 | A volunteer expresses interest | The organization | Yes | Yes | Volunteer + opportunity |
-| N2 | An organization expresses interest in a volunteer | The volunteer | Yes | Yes | Volunteer + opportunity |
+| N1 | A PCC Connect expresses interest | The organization | Yes | Yes | PCC Connect + opportunity |
+| N2 | An organization expresses interest in a PCC Connect | The PCC Connect | Yes | Yes | PCC Connect + opportunity |
 | N3 | A connection is confirmed | Both parties | Yes | Yes, with next steps | Connection + person |
-| N4 | A new eligible match: an opportunity is published or changed and the volunteer now passes every check | The volunteer | Yes | No | Volunteer + opportunity |
-| N5 | Date, time, place or work mode changed, or the opportunity was paused or removed | Volunteers with a pending interest or a connection | Yes | Yes | Opportunity + change time + volunteer |
-| N6 | A volunteer withdraws (or deletes the account) | The organization | Yes | Yes | Interest |
+| N4 | A new eligible match: an opportunity is published or changed and the PCC Connect now passes every check | The PCC Connect | Yes | No | PCC Connect + opportunity |
+| N5 | Date, time, place or work mode changed, or the opportunity was paused or removed | PCC Connects with a pending interest or a connection | Yes | Yes | Opportunity + change time + PCC Connect |
+| N6 | A PCC Connect withdraws (or deletes the account) | The organization | Yes | Yes | Interest |
 | N7 | Commitment reminder (FR-15) | Both parties of a connection | Yes | Yes, if “Email me reminders” is on | Occurrence + person |
 | N8 | Organization approved, rejected, or asked for more information | The organization | Yes | Yes | Decision |
 | N9 | An opportunity is ending soon (FR-29) | The organization | Yes | Yes, if “Email me reminders” is on | Opportunity + end date |
@@ -544,8 +544,8 @@ The system shall notify the right people of the events below by in-app notice an
   - AC-13.4 No email body contains a last name, email address, phone number, street address, date of birth or score.
   - AC-13.5 `retry-emails` sends *failed* emails that have fewer than three attempts and marks them *sent*; after the third failure it stops.
   - AC-13.6 An unconfirmed email address gets status *skipped*, and the in-app notice remains.
-  - AC-13.7 N4 is in-app only and is created once per volunteer and opportunity, however often the opportunity is edited.
-  - AC-13.8 N5 is not sent to volunteers who withdrew, were declined, or have no interest or connection.
+  - AC-13.7 N4 is in-app only and is created once per PCC Connect and opportunity, however often the opportunity is edited.
+  - AC-13.8 N5 is not sent to PCC Connects who withdrew, were declined, or have no interest or connection.
   - AC-13.9 When an interest completes a connection, both parties get N3 and neither gets N1 or N2.
 - **Traces.** UC-CON-03, UC-CON-05, UC-CON-06, UC-CON-07, UC-VOL-07, UC-ADM-01, UC-ADM-05, UC-CON-01 · 5.5, 5.6 · D7 · notifications · SC-S01.
 
@@ -555,17 +555,17 @@ Priority High · \[TEAM DOC\] Catalog FR-14 · **Changed by** D1, D7 (messaging 
 
 The system shall show contact details to the two parties of a confirmed connection and to no one else. There is no in-app messaging (D1).
 
-- **What is shown after a connection.** The volunteer sees the organization’s contact person (name, email, phone), the website, and the street address only if “Share address after connecting” was ticked. The organization sees the volunteer’s full name, email and phone (if given). A “What happens next” panel gives the next steps (Appendix C). Neither side ever sees the other’s date of birth or background-check answer.
-- **Connection states shown.** *Waiting for organization*, *Waiting for volunteer*, *Connected*, *Not selected this time*, *Ended*, *Opportunity removed*.
+- **What is shown after a connection.** The PCC Connect sees the organization’s contact person (name, email, phone), the website, and the street address only if “Share address after connecting” was ticked. The organization sees the PCC Connect’s full name, email and phone (if given). A “What happens next” panel gives the next steps (Appendix C). Neither side ever sees the other’s date of birth or background-check answer.
+- **Connection states shown.** *Waiting for organization*, *Waiting for PCC Connect*, *Connected*, *Not selected this time*, *Ended*, *Opportunity removed*.
 - **Acceptance criteria.**
   - AC-14.1 Before a connection is confirmed, no page or email shows the other side’s last name, email, phone or street address.
   - AC-14.2 After confirmation, both parties see the fields listed above, and only those.
   - AC-14.3 A signed-in user who is not a party to the connection gets 403.
   - AC-14.4 When a connection ends (withdrawal, removal, deletion) the contact details disappear from the page for both sides.
-  - AC-14.5 If the other party’s account was deleted, the page says “Former volunteer” or “Former organization” and shows no personal details.
+  - AC-14.5 If the other party’s account was deleted, the page says “Former PCC Connect” or “Former organization” and shows no personal details.
   - AC-14.6 The street address is hidden when “Share address after connecting” is not ticked.
-  - AC-14.7 The organization has a Connections page (SC-O06) that lists its connections with the volunteer’s details.
-- **Traces.** UC-CON-04, UC-VOL-06 · 5.3 (F57–F60) · D1, D2, D4 · connections, interests, users, volunteer\_profiles, organization\_profiles · SC-V04, V05, O06.
+  - AC-14.7 The organization has a Connections page (SC-O06) that lists its connections with the PCC Connect’s details.
+- **Traces.** UC-CON-04, UC-VOL-06 · 5.3 (F57–F60) · D1, D2, D4 · connections, interests, users, PCC Connect\_profiles, organization\_profiles · SC-V04, V05, O06.
 
 #### FR-15 · Commitment reminders
 
@@ -573,11 +573,11 @@ Priority Medium · \[TEAM DOC\] Catalog FR-15 · **Changed by** D10
 
 The system shall remind both parties of a confirmed connection about a commitment that starts the next calendar day.
 
-- **Rules.** The daily job runs at 8:00 am Eastern and covers every occurrence that starts on the next calendar day. For a weekly repeat, the occurrences are the first date plus 7, 14, 21 … days up to the end date. The reminder goes to both parties as an in-app notice (always) and an email (unless the person turned “Email me reminders” off). One reminder per occurrence per person. No reminder when the opportunity is paused, deleted or expired for new dates, the connection has ended, or the volunteer withdrew. A rescheduled occurrence uses its new date. The lead time (24 hours) and the hour (8:00 am) are settings (Appendix A). The hourly job sends only when the Eastern time is 8:00 am or later and today’s run has not finished, which covers clock changes and a host that was down.
+- **Rules.** The daily job runs at 8:00 am Eastern and covers every occurrence that starts on the next calendar day. For a weekly repeat, the occurrences are the first date plus 7, 14, 21 … days up to the end date. The reminder goes to both parties as an in-app notice (always) and an email (unless the person turned “Email me reminders” off). One reminder per occurrence per person. No reminder when the opportunity is paused, deleted or expired for new dates, the connection has ended, or the PCC Connect withdrew. A rescheduled occurrence uses its new date. The lead time (24 hours) and the hour (8:00 am) are settings (Appendix A). The hourly job sends only when the Eastern time is 8:00 am or later and today’s run has not finished, which covers clock changes and a host that was down.
 - **Acceptance criteria.**
   - AC-15.1 On the day before an occurrence, each party gets one in-app notice and one email at or after 8:00 am Eastern.
   - AC-15.2 Running the job twice on the same day sends nothing the second time.
-  - AC-15.3 No reminder is created for a paused, deleted or removed opportunity, an ended connection, or a withdrawn volunteer.
+  - AC-15.3 No reminder is created for a paused, deleted or removed opportunity, an ended connection, or a withdrawn PCC Connect.
   - AC-15.4 After the date or time is edited, the reminder uses the new date.
   - AC-15.5 A person with “Email me reminders” off gets the in-app notice only.
   - AC-15.6 A failed email is recorded as *failed* and retried; the job run is recorded in job\_runs.
@@ -601,7 +601,7 @@ The system shall let a PCC administrator approve a nonprofit organization, rejec
   - AC-16.3 *Reject* without a note is refused; with a note it sets *rejected* and sends N8 with the note.
   - AC-16.4 *Ask for more information* without a note is refused; with a note the status stays *pending*, N8 is sent, and the queue shows “Waiting for the organization”.
   - AC-16.5 If the organization was already decided, the page shows the current status and changes nothing.
-  - AC-16.6 A volunteer or organization account gets 403 on every queue page.
+  - AC-16.6 A PCC Connect or organization account gets 403 on every queue page.
   - AC-16.7 If the decision cannot be saved, no confirmation appears and the status is unchanged.
   - AC-16.8 Each decision is written to the activity log with the administrator id, time, organization id and decision.
   - AC-16.9 A *rejected* organization that presses “Send again” returns to the queue as *pending*.
@@ -613,7 +613,7 @@ Priority High · \[TEAM DOC\] Catalog FR-17 · **Changed by** D3, D4a (reduced t
 
 The system shall let a PCC administrator view and change the six scoring weights on one screen. Defining fields, eligibility rules, factors, methods and a missing-value policy, and publishing numbered versions, are future work (D3).
 
-- **Rules.** Six whole-number weights from 0 to 100: skills 30, role type 20, cause 15, schedule 15, commitment 10, distance 10 at the start. The screen shows the live total (“Total 100 / 100”) and the note “Always excluded, regardless of weights: under the minimum age, a required credential or skill not held, a background check the volunteer will not do, no time in common, too far for an on-site role.” The weights must total exactly 100 or the whole save is rejected and the last valid set stays. A weight of 0 turns that factor off. A change takes effect on the next request for results. Every change is written to the activity log with who, when and old → new values (BR-19).
+- **Rules.** Six whole-number weights from 0 to 100: skills 30, role type 20, cause 15, schedule 15, commitment 10, distance 10 at the start. The screen shows the live total (“Total 100 / 100”) and the note “Always excluded, regardless of weights: under the minimum age, a required credential or skill not held, a background check the PCC Connect will not do, no time in common, too far for an on-site role.” The weights must total exactly 100 or the whole save is rejected and the last valid set stays. A weight of 0 turns that factor off. A change takes effect on the next request for results. Every change is written to the activity log with who, when and old → new values (BR-19).
 - **Acceptance criteria.**
   - AC-17.1 A set of six weights that totals 100 is saved, takes effect at once, and is logged.
   - AC-17.2 A total other than 100 is refused with “The six weights must add up to 100. They add up to \<n>.” and the stored weights do not change.
@@ -629,13 +629,13 @@ The system shall let a PCC administrator view and change the six scoring weights
 
 Priority High · \[TEAM DOC\] Catalog FR-18 · **Changed by** D11a, D12
 
-The system shall let a PCC administrator find an organization, a volunteer profile or an opportunity, and remove it, restore it, or correct its text, with a recorded reason.
+The system shall let a PCC administrator find an organization, a PCC Connect profile or an opportunity, and remove it, restore it, or correct its text, with a recorded reason.
 
-- **Rules.** The Moderation screen (SC-A10) searches by organization name, volunteer name or email, or opportunity title. Each action needs a typed reason (up to 500 characters) and a confirmation step. Content that is used to sell, advertise, ask for donations or recruit for paid work is outside the purpose of the site and may be removed, with that reason typed like any other (the client’s trust-and-safety point, September 19). The owner gets an in-app notice and an email with the reason (N10). *Remove* hides the item from matching and from every other user: a removed volunteer profile is not shown to organizations, a removed organization’s opportunities leave matching, a removed opportunity is hidden. The owner can still sign in and sees why. *Restore* reverses a removal. *Correct* changes text fields (for example clears a link or a phrase); the history lists the fields changed, not their values. The administrator never sees a date of birth or a background-check answer. Users cannot report content in release 1 (Section M).
+- **Rules.** The Moderation screen (SC-A10) searches by organization name, PCC Connect name or email, or opportunity title. Each action needs a typed reason (up to 500 characters) and a confirmation step. Content that is used to sell, advertise, ask for donations or recruit for paid work is outside the purpose of the site and may be removed, with that reason typed like any other (the client’s trust-and-safety point, September 19). The owner gets an in-app notice and an email with the reason (N10). *Remove* hides the item from matching and from every other user: a removed PCC Connect profile is not shown to organizations, a removed organization’s opportunities leave matching, a removed opportunity is hidden. The owner can still sign in and sees why. *Restore* reverses a removal. *Correct* changes text fields (for example clears a link or a phrase); the history lists the fields changed, not their values. The administrator never sees a date of birth or a background-check answer. Users cannot report content in release 1 (Section M).
 - **Acceptance criteria.**
-  - AC-18.1 Searching finds matching organizations, volunteers and opportunities.
+  - AC-18.1 Searching finds matching organizations, PCC Connects and opportunities.
   - AC-18.2 *Remove*, *Restore* and *Correct* are refused without a reason.
-  - AC-18.3 After *Remove*, the item is absent from all volunteer and organization results and lists, and the owner sees the reason.
+  - AC-18.3 After *Remove*, the item is absent from all PCC Connect and organization results and lists, and the owner sees the reason.
   - AC-18.4 The owner receives N10 (in-app and email) naming the action and reason.
   - AC-18.5 *Restore* returns the item to matching.
   - AC-18.6 Removing an item that is already removed shows its current status and changes nothing.
@@ -643,7 +643,7 @@ The system shall let a PCC administrator find an organization, a volunteer profi
   - AC-18.8 Each action creates a moderation history record and an activity-log entry.
   - AC-18.9 If the change cannot be saved, the last saved state remains and no notice is sent.
   - AC-18.10 The moderation pages never display a date of birth or a background-check answer.
-- **Traces.** UC-ADM-05 · 6.0 (F23, F61–F66) · D2, D3, D8 · volunteer\_profiles, organization\_profiles, opportunities, moderation\_actions, notifications · SC-A10.
+- **Traces.** UC-ADM-05 · 6.0 (F23, F61–F66) · D2, D3, D8 · PCC Connect\_profiles, organization\_profiles, opportunities, moderation\_actions, notifications · SC-A10.
 
 #### FR-19 · Find opportunities nobody has answered
 
@@ -651,10 +651,10 @@ Priority Medium · \[TEAM DOC\] Catalog FR-19 · **Changed by** D12
 
 The system shall list active opportunities that have had no expressions of interest for at least the “no interest” number of days (10 at the start, one setting shared with the organization banner in FR-29).
 
-- **Rules.** An opportunity is listed when it is *active*, was posted at least 10 days ago, and has no volunteer interest (volunteer-initiated interests that are not withdrawn). Each row shows organization, title, posting date, days open, interest count and role type, with a “Contact organization” detail (the contact person’s name, email and phone). Filled, expired, paused and deleted opportunities are excluded. A record missing its posting date is flagged “Check this record”.
+- **Rules.** An opportunity is listed when it is *active*, was posted at least 10 days ago, and has no PCC Connect interest (PCC Connect-initiated interests that are not withdrawn). Each row shows organization, title, posting date, days open, interest count and role type, with a “Contact organization” detail (the contact person’s name, email and phone). Filled, expired, paused and deleted opportunities are excluded. A record missing its posting date is flagged “Check this record”.
 - **Acceptance criteria.**
   - AC-19.1 An active opportunity posted 10 or more days ago with no interest is listed; one posted 9 days ago is not.
-  - AC-19.2 An opportunity with at least one non-withdrawn volunteer interest is not listed.
+  - AC-19.2 An opportunity with at least one non-withdrawn PCC Connect interest is not listed.
   - AC-19.3 Filled, expired, paused and deleted opportunities are not listed.
   - AC-19.4 With none to list, the page says “Every active opportunity has had interest.”
   - AC-19.5 Changing the setting changes the list and the organization banner together.
@@ -670,7 +670,7 @@ The system shall let a PCC administrator choose a report type and a period and s
 | Report | Measures (all for the chosen period unless stated) |
 | --- | --- |
 | Organizations | Registered by the end of the period; approved; pending; rejected; new in the period (registered during it). |
-| Volunteers | Registered by the end of the period (deleted accounts excluded); new in the period; with at least one connection made in the period. |
+| PCC Connects | Registered by the end of the period (deleted accounts excluded); new in the period; with at least one connection made in the period. |
 | Opportunities | Posted in the period; active at the end; filled; expired; spots posted. |
 | Connections | Made in the period; ended in the period (withdrawn or removed); still confirmed at the end. |
 | Filled roles | Roles filled in the period (connections confirmed during it). For opportunities posted in the period: spots posted, spots filled so far, and “X of Y spots filled” with the percentage (never above 100%). A table by cause counts an opportunity under each cause of its organization and says so. |
@@ -692,14 +692,14 @@ Hours are not reported (D8).
 
 Priority Medium · \[TEAM DOC\] Catalog FR-21 · **Changed by** D11b
 
-The system shall let a PCC administrator export permitted volunteer and connection data as a CSV file for PCC reporting and communication.
+The system shall let a PCC administrator export permitted PCC Connect and connection data as a CSV file for PCC reporting and communication.
 
-- **Volunteer export columns.** First name, last name, email, phone, city, causes, role types, skills, availability summary, sign-up date, status. Deleted (scrubbed) accounts are left out.
-- **Connection export columns.** Opportunity, organization, volunteer name, date connected, status.
+- **PCC Connect export columns.** First name, last name, email, phone, city, causes, role types, skills, availability summary, sign-up date, status. Deleted (scrubbed) accounts are left out.
+- **Connection export columns.** Opportunity, organization, PCC Connect name, date connected, status.
 - **Never exported.** Date of birth or age, the background-check answer, street address, passwords or any secret.
-- **Rules.** Filters: volunteers by sign-up date and status; connections by date and status. A confirmation page lists the columns, the row count and a reminder that the file holds personal data, and the file downloads only after the administrator confirms. Each export is logged with who, when, category, filters and row count (never the data). Any cell that starts with = + - @ is made safe by putting an apostrophe in front, so a spreadsheet cannot run it. The file is UTF-8 with a header row. A request for a restricted column is refused. **\[ASSUMPTION\]** PCC’s privacy notice says volunteers’ details may be used for PCC reporting and communication; there is no separate opt-in in release 1.
+- **Rules.** Filters: PCC Connects by sign-up date and status; connections by date and status. A confirmation page lists the columns, the row count and a reminder that the file holds personal data, and the file downloads only after the administrator confirms. Each export is logged with who, when, category, filters and row count (never the data). Any cell that starts with = + - @ is made safe by putting an apostrophe in front, so a spreadsheet cannot run it. The file is UTF-8 with a header row. A request for a restricted column is refused. **\[ASSUMPTION\]** PCC’s privacy notice says PCC Connects’ details may be used for PCC reporting and communication; there is no separate opt-in in release 1.
 - **Acceptance criteria.**
-  - AC-21.1 The volunteer file has exactly the volunteer columns, and the connection file exactly the connection columns.
+  - AC-21.1 The PCC Connect file has exactly the PCC Connect columns, and the connection file exactly the connection columns.
   - AC-21.2 No file ever contains a date of birth, age, background-check answer, street address or password hash.
   - AC-21.3 A cell such as `=HYPERLINK("x")` appears in the file as `'=HYPERLINK("x")`.
   - AC-21.4 A filter that matches nothing shows “No records match.” and no file is produced.
@@ -707,7 +707,7 @@ The system shall let a PCC administrator export permitted volunteer and connecti
   - AC-21.6 Requesting a restricted column (for example by editing the web address) is refused.
   - AC-21.7 If the file cannot be built, the page reports the failure and offers no partial file.
   - AC-21.8 A non-administrator gets 403.
-- **Traces.** UC-ADM-08 · 6.0 (F26, F28, F62, F71) · D1, D4, D8 · users, volunteer\_profiles, profile\_terms, interests, connections, audit\_log · SC-A06.
+- **Traces.** UC-ADM-08 · 6.0 (F26, F28, F62, F71) · D1, D4, D8 · users, PCC Connect\_profiles, profile\_terms, interests, connections, audit\_log · SC-A06.
 
 ### C.7 New requirements to add to the Catalog
 
@@ -721,7 +721,7 @@ The system shall let a registered person sign in and out, confirm an email addre
 
 - **Rules.** Sign-in needs email and password. A wrong email and a wrong password give the same message and take the same time. Five failed attempts for one email, or 40 from one IP address, within 15 minutes lock sign-in for 15 minutes. A deactivated or deleted account cannot sign in. A session lasts 12 hours and ends at sign-out; after a password change or reset all other sessions end. “Next page” links only go to pages on this site. A confirmation link is valid for 3 days and can be re-sent once a minute. A reset link is valid for 1 hour and works once; a request always gets the same reply whether or not the account exists; limits are 3 requests per hour for one account and 20 per hour from one IP address. Changing a password needs the current password (5 tries in 15 minutes). A password has 10 to 200 characters, is not on the common-password list, does not contain the email or the name (4 or more characters), and has at least 4 different characters.
 - **Acceptance criteria.**
-  - AC-22.1 Correct credentials open the person’s own home page (volunteer, organization or administrator).
+  - AC-22.1 Correct credentials open the person’s own home page (PCC Connect, organization or administrator).
   - AC-22.2 A wrong email and a wrong password both show “That email and password don’t match. Check them and try again.”
   - AC-22.3 The sixth failed attempt for one email within 15 minutes shows “Too many sign-in attempts. Please wait 15 minutes, or reset your password.” even with the right password.
   - AC-22.4 A deactivated account cannot sign in and gets the same message as a wrong password.
@@ -737,17 +737,17 @@ The system shall let a registered person sign in and out, confirm an email addre
 
 #### FR-23 · Two-step sign-in
 
-Priority High · New · built in slice 1 · \[CLIENT\] Oct 12 “MFA required for admins, optional for organizations, not required for volunteers”
+Priority High · New · built in slice 1 · \[CLIENT\] Oct 12 “MFA required for admins, optional for organizations, not required for PCC Connects”
 
 The system shall add a second sign-in step with a six-digit code from an authenticator app.
 
-- **Rules.** Required for administrators: until set up, an administrator can open only the set-up page. Optional for organizations (turn on and off in Account settings; turning off needs the password; administrators cannot turn it off). Never offered to volunteers (the pages do not exist for them). Codes follow the standard 30-second time-based method; one step either side is accepted; a code works once. Eight single-use backup codes are shown once at set-up; new codes need the password. Six wrong codes in 15 minutes lock the step for 15 minutes. Recovery (D11a): a backup code; otherwise another administrator resets the person’s two-step; otherwise, if there is only one administrator, the server command `flask reset-mfa --email <address>`.
+- **Rules.** Required for administrators: until set up, an administrator can open only the set-up page. Optional for organizations (turn on and off in Account settings; turning off needs the password; administrators cannot turn it off). Never offered to PCC Connects (the pages do not exist for them). Codes follow the standard 30-second time-based method; one step either side is accepted; a code works once. Eight single-use backup codes are shown once at set-up; new codes need the password. Six wrong codes in 15 minutes lock the step for 15 minutes. Recovery (D11a): a backup code; otherwise another administrator resets the person’s two-step; otherwise, if there is only one administrator, the server command `flask reset-mfa --email <address>`.
 - **Acceptance criteria.**
   - AC-23.1 A new administrator is sent to set-up and cannot reach any other administrator page until the first code is confirmed.
   - AC-23.2 A correct current code lets the person in; a wrong or reused code does not.
   - AC-23.3 A backup code works once.
   - AC-23.4 An organization can turn two-step on, then must give a code at each sign-in; turning it off needs the password.
-  - AC-23.5 A volunteer who opens a two-step page gets “not found”.
+  - AC-23.5 A PCC Connect who opens a two-step page gets “not found”.
   - AC-23.6 The seventh wrong code in 15 minutes is refused even if correct, until the lock ends.
   - AC-23.7 After an administrator resets someone’s two-step, that person’s sessions end and they set it up again at the next sign-in.
   - AC-23.8 An administrator cannot reset or deactivate their own account (FR-31).
@@ -757,18 +757,18 @@ The system shall add a second sign-in step with a six-digit code from an authent
 
 Priority High · New · \[CLIENT\] Oct 12 “withdraw from opportunities” · \[TEAM D10\]
 
-The system shall let a volunteer withdraw an interest or end a connection, and tell the organization.
+The system shall let a PCC Connect withdraw an interest or end a connection, and tell the organization.
 
-- **Rules.** On the Connections page the volunteer chooses “Withdraw my interest” (pending) or “Withdraw from this opportunity” (confirmed). A confirmation page says the step is final (BR-16). A pending interest becomes *withdrawn*. A confirmed connection becomes *ended* and its interest *withdrawn*. The spot is free again. Contact details disappear for both sides. Reminders stop. The organization gets N6 with the volunteer’s first name.
+- **Rules.** On the Connections page the PCC Connect chooses “Withdraw my interest” (pending) or “Withdraw from this opportunity” (confirmed). A confirmation page says the step is final (BR-16). A pending interest becomes *withdrawn*. A confirmed connection becomes *ended* and its interest *withdrawn*. The spot is free again. Contact details disappear for both sides. Reminders stop. The organization gets N6 with the PCC Connect’s first name.
 - **Acceptance criteria.**
   - AC-24.1 Withdrawing a pending interest sets it *withdrawn*; no connection exists.
   - AC-24.2 Withdrawing a confirmed connection sets the connection *ended* and the interest *withdrawn*; spots remaining rises by one.
   - AC-24.3 The organization receives N6 (in-app and email).
   - AC-24.4 Neither side can see the other’s contact details after withdrawal.
-  - AC-24.5 The volunteer cannot express interest in the same opportunity again; Discover never shows it.
+  - AC-24.5 The PCC Connect cannot express interest in the same opportunity again; Discover never shows it.
   - AC-24.6 No further reminders are created for the opportunity.
   - AC-24.7 Cancelling the confirmation changes nothing.
-  - AC-24.8 A volunteer cannot withdraw another volunteer’s connection (403).
+  - AC-24.8 A PCC Connect cannot withdraw another PCC Connect’s connection (403).
   - AC-24.9 If the change cannot be saved, nothing changes and no notice is sent.
 - **Traces.** UC-VOL-07 · 5.1, 5.5 · D4, D7 · interests, connections, notifications · SC-V04, V05.
 
@@ -793,7 +793,7 @@ Priority Medium · New · \[TEAM D10, D12\]
 
 The system shall give each person an Account page.
 
-- **Rules.** Contents: your details (name; phone for volunteers), change password (FR-22), “Email me reminders” (checked at the start; affects N7 and N9 emails only), two-step sign-in (organizations and administrators; FR-23), and, for volunteers, “Delete my account”; for organizations, “Request deletion” (FR-02). The sign-in email cannot be changed here.
+- **Rules.** Contents: your details (name; phone for PCC Connects), change password (FR-22), “Email me reminders” (checked at the start; affects N7 and N9 emails only), two-step sign-in (organizations and administrators; FR-23), and, for PCC Connects, “Delete my account”; for organizations, “Request deletion” (FR-02). The sign-in email cannot be changed here.
 - **Acceptance criteria.**
   - AC-26.1 Unticking “Email me reminders” stops N7 and N9 emails and leaves the in-app notices.
   - AC-26.2 Saving valid details confirms “Your details are saved.”; invalid details save nothing.
@@ -805,14 +805,14 @@ The system shall give each person an Account page.
 
 Priority Medium · New · \[TEAM D12\] (prototype “Why we suggested this”, score bars, fit labels, Hidden opportunities)
 
-The system shall tell a volunteer why an opportunity was suggested, how its score was made, and why other opportunities are hidden.
+The system shall tell a PCC Connect why an opportunity was suggested, how its score was made, and why other opportunities are hidden.
 
 - **Rules.** *Reasons:* up to three, chosen from fixed sentence templates (Section E.6), ordered by each factor’s weighted contribution; they never show protected data. *Score breakdown* (“See how the match score is calculated”): six bars with each fit (0–100) and its weight, and the sentence “Score = the weighted average of the six criteria PCC sets. No contact details are shared until you and the organization both agree.” *Fit label:* Excellent 85.0 and above, Good 70.0 to 84.9, Possible below 70.0 (cut-offs are settings, **\[PROPOSED\]**). *Hidden opportunities:* the footer “\<n> opportunities are hidden because they don’t meet a must-have requirement. See why” opens a list; each entry gives the title, organization and the plain-language reason for the first failed check (Section E.7). Opportunities that are merely full, paused or answered are not counted as hidden.
 - **Acceptance criteria.**
   - AC-27.1 Each card shows one to three reasons, each from the template list and true for that pair.
   - AC-27.2 The breakdown bars multiply to the score shown (within the one-decimal rounding).
   - AC-27.3 The fit label matches the cut-offs: 85.0 Excellent, 84.9 Good, 70.0 Good, 69.9 Possible.
-  - AC-27.4 The hidden list shows only opportunities that fail G1–G4 or G6 for this volunteer, with the reason in plain words.
+  - AC-27.4 The hidden list shows only opportunities that fail G1–G4 or G6 for this PCC Connect, with the reason in plain words.
   - AC-27.5 No reason, bar or hidden-list entry shows another person’s protected data.
   - AC-27.6 When there are no hidden opportunities the footer is not shown.
 - **Traces.** UC-VOL-08, UC-VOL-09, UC-VOL-03 · 4.4, 4.5 · D5, D6 · v\_match\_\* views, matching\_rules · SC-V02, V08.
@@ -836,11 +836,11 @@ Priority Medium · New · \[CLIENT\] Sep 19 “the system must prompt, expire, a
 
 The system shall remind an organization three days before an opportunity ends and warn it when an opportunity has had no interest.
 
-- **Rules.** N9 is created by the daily job three days before the end date, once per opportunity and end date. A banner on the organization’s Home and Opportunities pages reads “\<Title> has had no interest in \<n> days. Try changing the time or description, or call PCC and we’ll help you recruit.” for an active opportunity with no volunteer interest that is at least as old as the “no interest” setting (10 days).
+- **Rules.** N9 is created by the daily job three days before the end date, once per opportunity and end date. A banner on the organization’s Home and Opportunities pages reads “\<Title> has had no interest in \<n> days. Try changing the time or description, or call PCC and we’ll help you recruit.” for an active opportunity with no PCC Connect interest that is at least as old as the “no interest” setting (10 days).
 - **Acceptance criteria.**
   - AC-29.1 On the third day before the end date, N9 is created once; running the job again creates nothing.
   - AC-29.2 Extending the end date and reaching the new third-to-last day creates a new N9.
-  - AC-29.3 The banner shows at 10 days with no interest and not at 9, and disappears after the first volunteer interest.
+  - AC-29.3 The banner shows at 10 days with no interest and not at 9, and disappears after the first PCC Connect interest.
   - AC-29.4 Paused, filled, expired and deleted opportunities get neither N9 nor the banner.
 - **Traces.** UC-CON-07, UC-ORG-04, UC-SYS-01 · 5.6 · D3, D4, D7 · opportunities, interests, notifications · SC-O01, O02.
 
@@ -850,20 +850,20 @@ Priority High · New · \[TEAM D11b\] (answers ERD open decision 21)
 
 The system shall let an administrator deactivate any account, and shall delete an account by erasing the person’s details while keeping anonymous history.
 
-- **Volunteer deletion** (by the volunteer, or by an administrator on the person’s request). *Erased:* name, email (replaced by `deleted-<id>@deleted.invalid`), phone, date of birth, city, ZIP code, notes, background-check answer, picks, availability, saved items, notifications, two-step secrets and backup codes; the password is made unusable. *Kept without any person attached:* the account row (id, role, created and deleted dates), interest and connection rows, and activity-log entries (ids and roles only). Pending interests become *withdrawn*, confirmed connections *ended*; each organization affected gets N6 without a name.
-- **Organization deletion** (requested by the organization, completed by an administrator). *Erased:* the same account details, the name (shown as “Former organization”), mission, city, ZIP code, contact person, email, phone, website, logo file, verification note and causes. Its opportunities are deleted (hidden; descriptions and street addresses cleared; titles and dates kept for counts). Volunteers with a pending interest or a connection get N5.
+- **PCC Connect deletion** (by the PCC Connect, or by an administrator on the person’s request). *Erased:* name, email (replaced by `deleted-<id>@deleted.invalid`), phone, date of birth, city, ZIP code, notes, background-check answer, picks, availability, saved items, notifications, two-step secrets and backup codes; the password is made unusable. *Kept without any person attached:* the account row (id, role, created and deleted dates), interest and connection rows, and activity-log entries (ids and roles only). Pending interests become *withdrawn*, confirmed connections *ended*; each organization affected gets N6 without a name.
+- **Organization deletion** (requested by the organization, completed by an administrator). *Erased:* the same account details, the name (shown as “Former organization”), mission, city, ZIP code, contact person, email, phone, website, logo file, verification note and causes. Its opportunities are deleted (hidden; descriptions and street addresses cleared; titles and dates kept for counts). PCC Connects with a pending interest or a connection get N5.
 - **Deactivation.** The account cannot sign in and leaves matching; nothing is erased; an administrator can reactivate it.
-- **Other side sees** “Former volunteer” or “Former organization”.
+- **Other side sees** “Former PCC Connect” or “Former organization”.
 - **Acceptance criteria.**
-  - AC-30.1 After a volunteer deletes the account, no personal field from the erase list remains anywhere in the database.
+  - AC-30.1 After a PCC Connect deletes the account, no personal field from the erase list remains anywhere in the database.
   - AC-30.2 The interest and connection rows remain, and report totals do not change.
   - AC-30.3 The deleted person cannot sign in, and the original email can be used to register again as a new account.
-  - AC-30.4 An organization with a connection to the deleted volunteer sees “Former volunteer” and no details, and gets N6.
+  - AC-30.4 An organization with a connection to the deleted PCC Connect sees “Former PCC Connect” and no details, and gets N6.
   - AC-30.5 Deactivation keeps all data, blocks sign-in, hides the profile from matching, and can be undone.
   - AC-30.6 An administrator’s permanent deletion requires a note saying how the person asked.
   - AC-30.7 An administrator cannot deactivate or delete their own account.
   - AC-30.8 Activity-log entries for the deletion hold ids, roles and the administrator’s note, and no name, email address, phone number or date of birth.
-  - AC-30.9 Completing an organization’s deletion hides all its opportunities and sends N5 to the volunteers involved.
+  - AC-30.9 Completing an organization’s deletion hides all its opportunities and sends N5 to the PCC Connects involved.
 - **Traces.** UC-VOL-02, UC-ORG-02, UC-ADM-09, UC-ADM-11 · 1.0, 2.0, 6.0 · D1, D2, D4, D8 · users and all profile tables · SC-S02, A09.
 
 #### FR-31 · Manage users
@@ -980,13 +980,13 @@ The system shall provide command-line tasks for jobs that run by themselves and 
 
 Priority Medium · New · \[TEAM D11b\] proposals; PCC’s board must confirm the periods
 
-The system shall remove old records on a schedule and list inactive volunteers for review.
+The system shall remove old records on a schedule and list inactive PCC Connects for review.
 
-- **Rules.** `purge-old` (weekly) removes notices older than 12 months, activity-log entries older than 3 years, sign-in attempt records older than a day, and administrator invitations that expired more than a day ago. Volunteers with no sign-in for 24 months are listed (filter in SC-A08) for an administrator to review; nothing is deleted automatically. Opportunities, interests and connections are kept without personal details. The privacy notice states these periods and the backup period (about 3 months).
+- **Rules.** `purge-old` (weekly) removes notices older than 12 months, activity-log entries older than 3 years, sign-in attempt records older than a day, and administrator invitations that expired more than a day ago. PCC Connects with no sign-in for 24 months are listed (filter in SC-A08) for an administrator to review; nothing is deleted automatically. Opportunities, interests and connections are kept without personal details. The privacy notice states these periods and the backup period (about 3 months).
 - **Acceptance criteria.**
   - AC-38.1 A notice 366 days old is removed by `purge-old`; one 364 days old is not.
   - AC-38.2 An activity-log entry older than 3 years is removed; a newer one is not.
-  - AC-38.3 The inactive filter lists a volunteer whose last sign-in was 25 months ago and not one from 23 months ago, and never deletes anyone.
+  - AC-38.3 The inactive filter lists a PCC Connect whose last sign-in was 25 months ago and not one from 23 months ago, and never deletes anyone.
   - AC-38.4 The privacy notice (Appendix D) states every period used here.
 - **Traces.** UC-SYS-01, UC-ADM-17 · 6.0 · D7, D8 · notifications, audit\_log, attempts, users · SC-A08.
 
@@ -1013,39 +1013,39 @@ A business rule is something the system must always keep, whichever screen, job 
 | --- | --- | --- | --- |
 | BR-01 | Required fields must be completed before a profile or an opportunity is submitted. The required fields are the ones marked required on the forms and in Section H. PCC edits the pick-list values (FR-32), not the list of required fields. | \[TEAM DOC\] Catalog BR-01. D3: “the active PCC schema” becomes “the built-in required fields”. | FR-01, FR-03, FR-06, FR-32 |
 | BR-02 | Only PCC-approved organizations may publish active opportunities. An organization that is waiting for approval, rejected, deactivated or deleted cannot publish, and none of its opportunities is shown or matched. | \[TEAM DOC\] Catalog BR-02. The states are spelled out; the meaning is the same. | FR-03, FR-04, FR-16 |
-| BR-03 | Volunteers must be at least 18 years old to register. Age is counted from the date of birth on the day of sign-up, birthday included. The date of birth is kept only for this check and for each opportunity’s minimum age (G1). Nobody else sees it, administrators included. | \[CLIENT\] Sep 19 (18 and older). \[TEAM DOC\] Catalog BR-03 and NFR-06. D7: the date of birth is now stored; slice 1 kept only “age confirmed”. | FR-06, FR-10, FR-30 |
-| BR-04 | Eligibility rules are pass/fail gates applied before scoring. A pair that fails an applicable gate (G1 to G6, Section E.2) is excluded. If a gate cannot be decided because the profile lacks the information, the pair is hidden and the volunteer is asked to finish the profile. | \[TEAM DOC\] Catalog BR-04. D5, D6: the six gates are built in and PCC does not define gates in release 1 (UC-ADM-03 is Future); an undecidable gate hides the pair. | FR-10, FR-11, FR-27 |
-| BR-05 | Only eligible opportunities are presented in volunteer rankings. Scored opportunities are ranked by score; an eligible opportunity without a calculable score is labelled “Score unavailable” and is not ranked. The order is in BR-20. | \[TEAM DOC\] Catalog BR-05. D4b: unranked items are listed after the ranked ones, not dropped. | FR-05, FR-08, FR-11 |
-| BR-06 | A credential or skill that an opportunity marks as required must be currently held by the volunteer. “Currently held” means the volunteer ticked it on their profile; PCC does not check it and keeps no expiry dates. Items marked “nice to have” only change the score. The organization decides which items are required. | \[TEAM DOC\] Catalog BR-06. D5: “present and valid” becomes “currently held”, and “unless PCC makes them mandatory” becomes “unless the organization marks them required”. | FR-03, FR-10, FR-11 |
+| BR-03 | PCC Connects must be at least 18 years old to register. Age is counted from the date of birth on the day of sign-up, birthday included. The date of birth is kept only for this check and for each opportunity’s minimum age (G1). Nobody else sees it, administrators included. | \[CLIENT\] Sep 19 (18 and older). \[TEAM DOC\] Catalog BR-03 and NFR-06. D7: the date of birth is now stored; slice 1 kept only “age confirmed”. | FR-06, FR-10, FR-30 |
+| BR-04 | Eligibility rules are pass/fail gates applied before scoring. A pair that fails an applicable gate (G1 to G6, Section E.2) is excluded. If a gate cannot be decided because the profile lacks the information, the pair is hidden and the PCC Connect is asked to finish the profile. | \[TEAM DOC\] Catalog BR-04. D5, D6: the six gates are built in and PCC does not define gates in release 1 (UC-ADM-03 is Future); an undecidable gate hides the pair. | FR-10, FR-11, FR-27 |
+| BR-05 | Only eligible opportunities are presented in PCC Connect rankings. Scored opportunities are ranked by score; an eligible opportunity without a calculable score is labelled “Score unavailable” and is not ranked. The order is in BR-20. | \[TEAM DOC\] Catalog BR-05. D4b: unranked items are listed after the ranked ones, not dropped. | FR-05, FR-08, FR-11 |
+| BR-06 | A credential or skill that an opportunity marks as required must be currently held by the PCC Connect. “Currently held” means the PCC Connect ticked it on their profile; PCC does not check it and keeps no expiry dates. Items marked “nice to have” only change the score. The organization decides which items are required. | \[TEAM DOC\] Catalog BR-06. D5: “present and valid” becomes “currently held”, and “unless PCC makes them mandatory” becomes “unless the organization marks them required”. | FR-03, FR-10, FR-11 |
 | BR-07 | A connection is confirmed only when both parties have expressed interest in the same eligible opportunity. Whichever side acts second triggers the check; the connection is created only if, at that moment, the opportunity is still open and the pair still passes the gates. | \[TEAM DOC\] Catalog BR-07. Made exact by FR-12 (second party’s action, one transaction). | FR-12 |
 | BR-08 | Contact details are available only to the two parties of a confirmed connection, and only while it stays confirmed. Table C-1 lists them. | \[TEAM DOC\] Catalog BR-08. D1: details are viewed, there is no messaging. They are hidden again after a withdrawal or an ending (FR-24). | FR-14, FR-24 |
 | BR-09 | Paused, filled, expired, deleted and removed opportunities are excluded from active matching. So are the opportunities of an organization that is not approved, or that has been deactivated or deleted. | \[TEAM DOC\] Catalog BR-09. “Removed” (by an administrator) and the organization states are added. | FR-04, FR-10, FR-18 |
-| BR-10 | Saved opportunities do not constitute interest and do not create a connection. The organization is not told that a volunteer saved an opportunity. | \[TEAM DOC\] Catalog BR-10. The second sentence is added. | FR-09 |
+| BR-10 | Saved opportunities do not constitute interest and do not create a connection. The organization is not told that a PCC Connect saved an opportunity. | \[TEAM DOC\] Catalog BR-10. The second sentence is added. | FR-09 |
 | BR-11 | Reminder processing uses the current commitment schedule. Only confirmed connections that have not ended are reminded. A canceled, ended, paused, deleted or removed commitment gets no reminder, and a rescheduled one uses its updated date. Each occurrence is reminded once per person, at 8:00 am Eastern on the day before. | \[TEAM DOC\] Catalog BR-11. D10: in-app notice plus email, with the “Email me reminders” switch; the hour and the lead time are settings. | FR-15, FR-26 |
 | BR-12 | Each organization has exactly one login, and the login and the organization profile are one-to-one. To change the contact person or the login email, an administrator changes the sign-in email after checking who is asking (FR-31). Several logins for one organization are a future feature (Section M). | \[TEAM D2\]. The Catalog says “authorized representative” and is left as written. The client’s documents are silent: confirm with Nichole. | FR-01, FR-02, FR-31 |
 | BR-13 | Before a connection, each side sees only what Table C-1 shows. After a connection, each side also sees the other side’s contact details and nothing more. Whatever Table C-1 does not list is hidden. | \[CLIENT\] Sep 19 “no contact information exposed until mutual interest”. \[TEAM D7\] | FR-05, FR-08, FR-14, FR-27, NFR-02 |
 | BR-14 | Notices and emails carry no contact details. They carry only first names, the organization name, the opportunity title, the date and time, and a sign-in link; never a last name, email address, phone number, street address, date of birth or score. | \[TEAM D1, D7, D10\] | FR-13, FR-15, FR-25, Appendix C |
-| BR-15 | PCC does not screen or vet volunteers or organizations on anyone’s behalf. An organization is responsible for screening and supervising its own volunteers, including any background check, which it runs itself after a connection. A volunteer’s “willing to do a background check” answer is a statement of willingness only; PCC does not run, collect or verify a check. Organization cards say “Approved by PCC — a basic approval, not an endorsement”, and no page says “verified”, “vetted” or “screened”. | \[CLIENT\] Sep 19. \[TEAM D5, D12\]: Prototype D’s “Verified by PCC” badge is dropped. The words “Approved by PCC” are a proposal to confirm with Nichole. | FR-08, FR-16, FR-39, Appendix D |
-| BR-16 | A declined or withdrawn response, from either side, is final. The pair can never become a connection, the opportunity never returns to that volunteer, and neither side can reopen it. Withdrawing from a confirmed connection ends it and frees the spot. | \[CLIENT\] Oct 12 (withdraw). \[TEAM D10\]. New. | FR-08, FR-12, FR-24 |
-| BR-17 | People-facing text (screens, emails, notices, terms) says opportunity, express interest and connect or connection, and keeps a civic, professional tone: no wording, pictures or effects that suggest dating or social media. The one-card-at-a-time view is only a layout. | \[CLIENT\] Sep 19. \[TEAM D12\]: Prototype D words that conflicted (“need”, “Ask for volunteers”, “Verified”, “Messages”) are replaced; the word list is in Appendix C. | NFR-11, Section F, Appendix C |
-| BR-18 | Free-text fields that another person can read before a connection must not contain email addresses, phone numbers or web links. The fields are: a volunteer’s credentials note and availability note, an opportunity’s title and description, and an organization’s mission. A value that does is refused with a message that says what to remove. The detection rules are in Section I.4. | \[TEAM D7\] | FR-01, FR-02, FR-03, FR-06, FR-18 |
+| BR-15 | PCC does not screen or vet PCC Connects or organizations on anyone’s behalf. An organization is responsible for screening and supervising its own PCC Connects, including any background check, which it runs itself after a connection. A PCC Connect’s “willing to do a background check” answer is a statement of willingness only; PCC does not run, collect or verify a check. Organization cards say “Approved by PCC — a basic approval, not an endorsement”, and no page says “verified”, “vetted” or “screened”. | \[CLIENT\] Sep 19. \[TEAM D5, D12\]: Prototype D’s “Verified by PCC” badge is dropped. The words “Approved by PCC” are a proposal to confirm with Nichole. | FR-08, FR-16, FR-39, Appendix D |
+| BR-16 | A declined or withdrawn response, from either side, is final. The pair can never become a connection, the opportunity never returns to that PCC Connect, and neither side can reopen it. Withdrawing from a confirmed connection ends it and frees the spot. | \[CLIENT\] Oct 12 (withdraw). \[TEAM D10\]. New. | FR-08, FR-12, FR-24 |
+| BR-17 | People-facing text (screens, emails, notices, terms) says opportunity, express interest and connect or connection, and keeps a civic, professional tone: no wording, pictures or effects that suggest dating or social media. The one-card-at-a-time view is only a layout. | \[CLIENT\] Sep 19. \[TEAM D12\]: Prototype D words that conflicted (“need”, “Ask for PCC Connects”, “Verified”, “Messages”) are replaced; the word list is in Appendix C. | NFR-11, Section F, Appendix C |
+| BR-18 | Free-text fields that another person can read before a connection must not contain email addresses, phone numbers or web links. The fields are: a PCC Connect’s credentials note and availability note, an opportunity’s title and description, and an organization’s mission. A value that does is refused with a message that says what to remove. The detection rules are in Section I.4. | \[TEAM D7\] | FR-01, FR-02, FR-03, FR-06, FR-18 |
 | BR-19 | Scoring weights are six whole numbers from 0 to 100 that total exactly 100. A save that breaks this rule is rejected as a whole and the last valid set stays in force. Every change is logged. | \[TEAM D3, D4a\]. Replaces Use Case UC-ADM-04 alternative A1 (“no positive raw weight”). | FR-17 |
-| BR-20 | Scores are out of 100 with one decimal, rounded half up using exact arithmetic (stored as whole tenths). A volunteer’s list is ordered by score, highest first; ties go to the earlier posting date, then the lower opportunity id. An organization’s list of volunteers is ordered by score; ties go to the earlier sign-up, then the lower volunteer id. A pair with no calculable score is labelled “Score unavailable” and follows all scored pairs in the same tie order. A score of 0.0 is still a score. Fit labels: Excellent from 85.0, Good from 70.0 to 84.9, Possible below 70.0. | \[TEAM D4b, D12\]. The Catalog said “approval date”; opportunities have none, so “date posted” is used. The organization-list tie rule is new. The fit-label cut-offs are \[PROPOSED\]. | FR-05, FR-08, FR-11, FR-27, Section E.5 |
+| BR-20 | Scores are out of 100 with one decimal, rounded half up using exact arithmetic (stored as whole tenths). A PCC Connect’s list is ordered by score, highest first; ties go to the earlier posting date, then the lower opportunity id. An organization’s list of PCC Connects is ordered by score; ties go to the earlier sign-up, then the lower PCC Connect id. A pair with no calculable score is labelled “Score unavailable” and follows all scored pairs in the same tie order. A score of 0.0 is still a score. Fit labels: Excellent from 85.0, Good from 70.0 to 84.9, Possible below 70.0. | \[TEAM D4b, D12\]. The Catalog said “approval date”; opportunities have none, so “date posted” is used. The organization-list tie rule is new. The fit-label cut-offs are \[PROPOSED\]. | FR-05, FR-08, FR-11, FR-27, Section E.5 |
 
 **Table C-1 · Who sees what** (BR-08 and BR-13)
 
 | Information | Before a connection | After a connection |
 | --- | --- | --- |
-| About the organization, seen by the volunteer: name, logo (or initials), mission, the “Approved by PCC” line | Shown | Shown |
-| About the organization, seen by the volunteer: opportunity details (title, description, role type, skills, date, time, commitment, work mode, spots, minimum age, whether a background check is required) | Shown | Shown |
-| About the organization, seen by the volunteer: city and distance in miles | Shown | Shown |
-| About the organization, seen by the volunteer: contact person’s name, email and phone; website | Hidden | Shown |
-| About the organization, seen by the volunteer: street address | Hidden | Shown only if “Share address after connecting” was ticked |
-| About the volunteer, seen by the organization: first name | Shown | Shown |
-| About the volunteer, seen by the organization: skills and credentials, causes, role types, availability (days, times, season), the two notes, commitment types, city, match score and fit label | Shown | Shown |
-| About the volunteer, seen by the organization: last name, email, phone | Hidden | Shown (phone only if given) |
-| About the volunteer, seen by the organization: ZIP code, street address, distance | Hidden | Hidden |
-| About the volunteer, seen by anyone: date of birth, background-check answer | Hidden | Hidden |
+| About the organization, seen by the PCC Connect: name, logo (or initials), mission, the “Approved by PCC” line | Shown | Shown |
+| About the organization, seen by the PCC Connect: opportunity details (title, description, role type, skills, date, time, commitment, work mode, spots, minimum age, whether a background check is required) | Shown | Shown |
+| About the organization, seen by the PCC Connect: city and distance in miles | Shown | Shown |
+| About the organization, seen by the PCC Connect: contact person’s name, email and phone; website | Hidden | Shown |
+| About the organization, seen by the PCC Connect: street address | Hidden | Shown only if “Share address after connecting” was ticked |
+| About the PCC Connect, seen by the organization: first name | Shown | Shown |
+| About the PCC Connect, seen by the organization: skills and credentials, causes, role types, availability (days, times, season), the two notes, commitment types, city, match score and fit label | Shown | Shown |
+| About the PCC Connect, seen by the organization: last name, email, phone | Hidden | Shown (phone only if given) |
+| About the PCC Connect, seen by the organization: ZIP code, street address, distance | Hidden | Hidden |
+| About the PCC Connect, seen by anyone: date of birth, background-check answer | Hidden | Hidden |
 
 Administrators see what the table shows plus account details such as sign-in email, but never a password, a two-step secret, a date of birth or a background-check answer (Section A.4). After a withdrawal, an ending or a deletion, the “After a connection” column no longer applies to that pair.
 
@@ -1059,7 +1059,7 @@ This section says, step by step, what each person and each automatic part of the
 - **Flow tags.** The Catalog’s “Alternative Flows / Exceptions” keep their A-numbers. Each one is tagged *alternative* (a different path that still succeeds), *exception* (the request is refused or stopped with a message and nothing changes) or *failure* (the system could not finish and nothing is confirmed). New flows continue the numbering.
 - **Standard exception, not allowed.** A request for another person’s or organization’s data, or for a page that belongs to another role, is refused with “You don’t have access to that page.” (status 403) and nothing changes. A signed-out visitor is sent to Sign in and returned to the page afterwards.
 - **Standard failure, not saved.** If a save or a send cannot be completed, the person sees “We couldn’t save that. Nothing was changed. Please try again, or call PCC at \<phone>.” There is no success screen, no email and no notice, and the action can be repeated safely. Flows below say “standard failure” for this.
-- **Words.** A *pair* is one volunteer and one opportunity. Gates G1 to G6 and the scoring steps are in Section E, screens (SC-…) in Section F, tables in Section H, requirements (FR-…) in C.2 to C.7 and rules (BR-…) in C.8.
+- **Words.** A *pair* is one PCC Connect and one opportunity. Gates G1 to G6 and the scoring steps are in Section E, screens (SC-…) in Section F, tables in Section H, requirements (FR-…) in C.2 to C.7 and rules (BR-…) in C.8.
 - **Priorities.** Catalog priorities are unchanged. The priorities of the 20 new use cases are proposals **\[PROPOSED\]**.
 
 ### D.2 Use-case index
@@ -1068,25 +1068,25 @@ This section says, step by step, what each person and each automatic part of the
 | --- | --- | --- | --- | --- | --- | --- |
 | UC-ORG-01 | Create Organization Profile | Nonprofit representative | High | Catalog | 1 | FR-01, FR-22, FR-39 |
 | UC-ORG-02 | Manage Organization Profile | Authorized representative | Medium | Catalog | 1 | FR-02, FR-30 |
-| UC-ORG-03 | Post Volunteer Opportunity (Catalog: Post Volunteer Need) | Authorized representative | High | Catalog | 1 | FR-03, FR-10 |
-| UC-ORG-04 | Manage Opportunity Postings (Catalog: Manage Volunteer Postings) | Authorized representative | High | Catalog | 1 | FR-04, FR-29 |
-| UC-ORG-05 | Review Matching Volunteers | Authorized representative | High | Catalog | 1 | FR-05, FR-12 |
+| UC-ORG-03 | Post PCC Connect Opportunity (Catalog: Post PCC Connect Need) | Authorized representative | High | Catalog | 1 | FR-03, FR-10 |
+| UC-ORG-04 | Manage Opportunity Postings (Catalog: Manage PCC Connect Postings) | Authorized representative | High | Catalog | 1 | FR-04, FR-29 |
+| UC-ORG-05 | Review Matching PCC Connects | Authorized representative | High | Catalog | 1 | FR-05, FR-12 |
 | UC-ORG-06 | Copy an Opportunity as New | Authorized representative | Medium | New | 1 | FR-28 |
-| UC-VOL-01 | Create Volunteer Profile | Prospective volunteer | High | Catalog | 1 | FR-06, FR-10, FR-22, FR-39 |
-| UC-VOL-02 | Manage Volunteer Profile | Volunteer | Medium | Catalog | 1 | FR-07, FR-10, FR-30 |
-| UC-VOL-03 | Browse Personalized Opportunities | Volunteer | High | Catalog | 1 | FR-08, FR-27 |
-| UC-VOL-04 | Respond to Opportunity | Volunteer | High | Catalog | 1 | FR-08, FR-12 |
-| UC-VOL-05 | Save Opportunities for Later | Volunteer | Medium | Catalog | 1 | FR-09 |
-| UC-VOL-06 | View Established Connections | Volunteer | Medium | Catalog | 1 | FR-12, FR-14 |
-| UC-VOL-07 | Withdraw from an Opportunity | Volunteer | High | New | 1 | FR-13, FR-24 |
-| UC-VOL-08 | Understand Why an Opportunity Was Suggested | Volunteer | Medium | New | 1 | FR-27 |
-| UC-VOL-09 | See Hidden Opportunities | Volunteer | Medium | New | 1 | FR-27 |
+| UC-VOL-01 | Create PCC Connect Profile | Prospective PCC Connect | High | Catalog | 1 | FR-06, FR-10, FR-22, FR-39 |
+| UC-VOL-02 | Manage PCC Connect Profile | PCC Connect | Medium | Catalog | 1 | FR-07, FR-10, FR-30 |
+| UC-VOL-03 | Browse Personalized Opportunities | PCC Connect | High | Catalog | 1 | FR-08, FR-27 |
+| UC-VOL-04 | Respond to Opportunity | PCC Connect | High | Catalog | 1 | FR-08, FR-12 |
+| UC-VOL-05 | Save Opportunities for Later | PCC Connect | Medium | Catalog | 1 | FR-09 |
+| UC-VOL-06 | View Established Connections | PCC Connect | Medium | Catalog | 1 | FR-12, FR-14 |
+| UC-VOL-07 | Withdraw from an Opportunity | PCC Connect | High | New | 1 | FR-13, FR-24 |
+| UC-VOL-08 | Understand Why an Opportunity Was Suggested | PCC Connect | Medium | New | 1 | FR-27 |
+| UC-VOL-09 | See Hidden Opportunities | PCC Connect | Medium | New | 1 | FR-27 |
 | UC-MAT-01 | Evaluate Eligibility | Matching system | High | Catalog | 1 | FR-08, FR-10, FR-11 |
 | UC-MAT-02 | Calculate and Rank Matches | Matching system | High | Catalog | 1 | FR-08, FR-11 |
-| UC-CON-01 | Express Interest in a Potential Match | Volunteer or organization | High | Catalog | 1 | FR-05, FR-12, FR-13 |
+| UC-CON-01 | Express Interest in a Potential Match | PCC Connect or organization | High | Catalog | 1 | FR-05, FR-12, FR-13 |
 | UC-CON-02 | Establish Mutual-Interest Connection | Connection system | High | Catalog | 1 | FR-12 |
 | UC-CON-03 | Notify Parties of Confirmed Connection | Notification system | High | Catalog | 1 | FR-13 |
-| UC-CON-04 | View Contact Details (Catalog: View Contact Details and Exchange Messages) | Volunteer or organization | High | Catalog | 1 | FR-14 |
+| UC-CON-04 | View Contact Details (Catalog: View Contact Details and Exchange Messages) | PCC Connect or organization | High | Catalog | 1 | FR-14 |
 | UC-CON-05 | Notify of New Matches or Interest | Notification system | Medium | Catalog | 1 | FR-13, FR-25 |
 | UC-CON-06 | Send Upcoming Commitment Reminders | Notification system | Medium | Catalog | 1 | FR-13, FR-15, FR-26, FR-37 |
 | UC-CON-07 | Remind Organization of Ending Opportunity | Notification system | Medium | New | 1 | FR-13, FR-29, FR-37 |
@@ -1102,7 +1102,7 @@ This section says, step by step, what each person and each automatic part of the
 | UC-ADM-05 | Moderate Profiles and Content | PCC administrator | High | Catalog | 1 | FR-13, FR-18 |
 | UC-ADM-06 | Identify Unfilled or Low-Interest Opportunities | PCC administrator | Medium | Catalog | 1 | FR-19 |
 | UC-ADM-07 | Generate System Reports | PCC administrator | Medium | Catalog | 1 | FR-20 |
-| UC-ADM-08 | Export Volunteer and Connection Data | PCC administrator | Medium | Catalog | 1 | FR-21 |
+| UC-ADM-08 | Export PCC Connect and Connection Data | PCC administrator | Medium | Catalog | 1 | FR-21 |
 | UC-ADM-09 | Manage Users | PCC administrator | High | New | 1 | FR-31, FR-30 |
 | UC-ADM-10 | Change a Sign-In Email | PCC administrator | Medium | New | 1 | FR-31 |
 | UC-ADM-11 | Complete a Deletion Request | PCC administrator | High | New | 1 | FR-30, FR-31 |
@@ -1111,7 +1111,7 @@ This section says, step by step, what each person and each automatic part of the
 | UC-ADM-14 | View System Status | PCC administrator | High | New | 1 | FR-09, FR-34 |
 | UC-ADM-15 | Download a Backup | PCC administrator | High | New | 1 | FR-08, FR-35 |
 | UC-ADM-16 | Edit Site Details | PCC administrator | Medium | New | 1 | FR-36 |
-| UC-ADM-17 | Review Inactive Volunteers | PCC administrator | Medium | New | 1 | FR-38, FR-31 |
+| UC-ADM-17 | Review Inactive PCC Connects | PCC administrator | Medium | New | 1 | FR-38, FR-31 |
 | UC-SYS-01 | Run Scheduled Jobs | Scheduler | High | New | 1 | FR-04, FR-15, FR-29, FR-35, FR-37, FR-38 |
 
 ### D.3 Organization use cases
@@ -1164,42 +1164,42 @@ Priority Medium · Actor: authorized representative · Type: external · \[TEAM 
   - A6 (alternative) Rejected profile: the representative corrects it and presses “Send again”; the status becomes *pending* and it returns to the approval queue.
   - A7 (failure) Save failure: standard failure.
 
-#### UC-ORG-03 · Post Volunteer Opportunity
+#### UC-ORG-03 · Post PCC Connect Opportunity
 
-Priority High · Actor: authorized representative · Type: external · \[TEAM DOC\] Catalog UC-ORG-03 (“Post Volunteer Need”) · **Changed by** D3, D5, D6, D7, D12 · Requirements FR-03, FR-10 · Screens SC-O04
+Priority High · Actor: authorized representative · Type: external · \[TEAM DOC\] Catalog UC-ORG-03 (“Post PCC Connect Need”) · **Changed by** D3, D5, D6, D7, D12 · Requirements FR-03, FR-10 · Screens SC-O04
 
 - **Goal and trigger.** Create an opportunity with the built-in form. The representative chooses “Post an opportunity”.
 - **Preconditions.** The organization is approved and not deactivated; the representative is signed in.
 - **Inputs and outputs.** Inputs are the FR-03 fields (title, role type, description, skills and credentials marked required or nice to have, commitment, date, times, repeat, city, ZIP code, street address and “Share address after connecting”, work mode, spots, minimum age, background check required, “Remove this opportunity on”). Outputs are the saved opportunity with its id and status *active*.
-- **Postconditions.** The opportunity is saved and available for matching while active. Volunteers who are newly eligible receive N4 in the app.
+- **Postconditions.** The opportunity is saved and available for matching while active. PCC Connects who are newly eligible receive N4 in the app.
 - **Main flow.**
   1. The representative opens “Post an opportunity”.
   2. The system shows the form with the pick-lists (FR-32), hints and the required fields marked.
   3. The representative enters and reviews the information.
   4. The representative presses “Post opportunity”.
   5. The system checks every field: contact-free text (BR-18), end after start, minimum age 18 or more, ZIP code in the ZIP list, spots 1 to 999, at most 20 skills.
-  6. The system saves the opportunity as *active*, takes the cause areas from the organization’s profile, and shows “Your opportunity is published.” with links to view it and to review volunteers.
-  7. The system finds the volunteers who now pass all gates and creates N4 for each (in-app only).
+  6. The system saves the opportunity as *active*, takes the cause areas from the organization’s profile, and shows “Your opportunity is published.” with links to view it and to review PCC Connects.
+  7. The system finds the PCC Connects who now pass all gates and creates N4 for each (in-app only).
 - **Other flows.**
   - A1 (exception) Organization not approved: the form is not offered. If the address is opened directly, the system refuses with “Your organization is waiting for PCC approval.” and publishes nothing (BR-02).
   - A2 (exception) Required information missing or invalid: the fields are marked and nothing is saved.
   - A3 (exception) A setting conflicts with the built-in rules (for example a minimum age under 18, a ZIP code not in the list, an end before the start): the system refuses it with a message that names the field.
   - A4 (failure) Save failure: standard failure; no N4 is created.
-  - A5 (exception) Title or description contains an email address, phone number or link: refused with “Take out the email address, phone number or link. Volunteers get your contact details after you connect.” (BR-18).
+  - A5 (exception) Title or description contains an email address, phone number or link: refused with “Take out the email address, phone number or link. PCC Connects get your contact details after you connect.” (BR-18).
   - A6 (alternative) A remote opportunity: the ZIP code is optional and the distance check does not apply.
   - A7 (alternative) Copy as new (UC-ORG-06) opens this form already filled in.
 
 #### UC-ORG-04 · Manage Opportunity Postings
 
-Priority High · Actor: authorized representative · Type: external · \[TEAM DOC\] Catalog UC-ORG-04 (“Manage Volunteer Postings”) · **Changed by** D10, D12 · Requirements FR-04, FR-29 · Screens SC-O01, O02, O04
+Priority High · Actor: authorized representative · Type: external · \[TEAM DOC\] Catalog UC-ORG-04 (“Manage PCC Connect Postings”) · **Changed by** D10, D12 · Requirements FR-04, FR-29 · Screens SC-O01, O02, O04
 
 - **Goal and trigger.** View, edit, pause, resume, mark filled, reopen, set the end date or delete an opportunity. The representative opens “Opportunities” and selects one. (The Catalog said “request deletion”; now the organization deletes with a confirmation.)
 - **Preconditions.** The opportunity exists and belongs to the representative’s organization.
 - **Inputs and outputs.** Inputs are the opportunity id, edits, a status action, the end date, or a deletion confirmation. Outputs are the updated opportunity and its status.
-- **Postconditions.** The opportunity reflects the action. Paused, filled, expired and deleted opportunities leave matching at once (BR-09). Affected volunteers are told (N5).
+- **Postconditions.** The opportunity reflects the action. Paused, filled, expired and deleted opportunities leave matching at once (BR-09). Affected PCC Connects are told (N5).
 - **Main flow.**
   1. The representative opens “Opportunities”.
-  2. The system lists the organization’s opportunities with status, spots remaining, how many volunteers are interested, and any “no interest” banner (FR-29).
+  2. The system lists the organization’s opportunities with status, spots remaining, how many PCC Connects are interested, and any “no interest” banner (FR-29).
   3. The representative selects an opportunity and an action: Edit, Pause, Resume, Mark filled, Reopen, Copy as new or Delete.
   4. The representative supplies the changes or confirms the action.
   5. The system checks the action against the allowed status changes (FR-04) and validates any edit.
@@ -1214,28 +1214,28 @@ Priority High · Actor: authorized representative · Type: external · \[TEAM DO
   - A6 (alternative) No spots remain: the page suggests “Mark filled”.
   - A7 (failure) Save failure: standard failure; no N5 is sent.
 
-#### UC-ORG-05 · Review Matching Volunteers
+#### UC-ORG-05 · Review Matching PCC Connects
 
 Priority High · Actor: authorized representative · Type: external · \[TEAM DOC\] Catalog UC-ORG-05 · **Changed by** D1, D3, D4b, D7 · Requirements FR-05, FR-12 · Screens SC-O03
 
-- **Goal and trigger.** Review the eligible volunteers for an active opportunity and respond. The representative chooses “Review volunteers” on an opportunity.
+- **Goal and trigger.** Review the eligible PCC Connects for an active opportunity and respond. The representative chooses “Review PCC Connects” on an opportunity.
 - **Preconditions.** The organization is approved, the opportunity is active, and the representative is signed in.
-- **Inputs and outputs.** Inputs are the opportunity id and a choice: express interest, accept and connect, or decline. Outputs are the list of eligible volunteers with score or “Score unavailable”, and the recorded response.
-- **Postconditions.** The response is recorded. If the volunteer had already expressed interest, a connection exists (UC-CON-02); otherwise the interest stays pending and the volunteer is told (N2).
+- **Inputs and outputs.** Inputs are the opportunity id and a choice: express interest, accept and connect, or decline. Outputs are the list of eligible PCC Connects with score or “Score unavailable”, and the recorded response.
+- **Postconditions.** The response is recorded. If the PCC Connect had already expressed interest, a connection exists (UC-CON-02); otherwise the interest stays pending and the PCC Connect is told (N2).
 - **Main flow.**
-  1. The representative opens an active opportunity and chooses “Review volunteers”.
-  2. The system gets the eligible volunteers and their scores (UC-MAT-01, UC-MAT-02).
-  3. The system shows the volunteer cards (Table C-1: first name, skills and credentials, causes, role types, availability, notes, commitment types, city, score and fit label) in the order of BR-20. A volunteer who has already expressed interest is marked.
-  4. The representative reviews a volunteer and chooses *Express interest* (a suggested volunteer) or *Accept and connect* or *Decline* (a volunteer who has already expressed interest).
-  5. The system checks eligibility and the opportunity status, records the response and checks the volunteer’s side.
-  6. If the volunteer had expressed interest, UC-CON-02 runs; otherwise the interest stays pending and N2 goes to the volunteer.
+  1. The representative opens an active opportunity and chooses “Review PCC Connects”.
+  2. The system gets the eligible PCC Connects and their scores (UC-MAT-01, UC-MAT-02).
+  3. The system shows the PCC Connect cards (Table C-1: first name, skills and credentials, causes, role types, availability, notes, commitment types, city, score and fit label) in the order of BR-20. A PCC Connect who has already expressed interest is marked.
+  4. The representative reviews a PCC Connect and chooses *Express interest* (a suggested PCC Connect) or *Accept and connect* or *Decline* (a PCC Connect who has already expressed interest).
+  5. The system checks eligibility and the opportunity status, records the response and checks the PCC Connect’s side.
+  6. If the PCC Connect had expressed interest, UC-CON-02 runs; otherwise the interest stays pending and N2 goes to the PCC Connect.
 - **Other flows.**
-  - A1 (alternative) No eligible volunteers: “No volunteers match yet. We will tell you when one does.”
-  - A2 (alternative) A volunteer is no longer eligible: the system leaves them out.
-  - A3 (alternative) Score unavailable: the volunteer is labelled and listed after the scored volunteers.
+  - A1 (alternative) No eligible PCC Connects: “No PCC Connects match yet. We will tell you when one does.”
+  - A2 (alternative) A PCC Connect is no longer eligible: the system leaves them out.
+  - A3 (alternative) Score unavailable: the PCC Connect is labelled and listed after the scored PCC Connects.
   - A4 (exception) Opportunity not active: the page says so and accepts no new interest.
   - A5 (alternative) Interest not mutual: the interest is recorded as pending.
-  - A6 (alternative) Decline: the volunteer disappears from the list and is not notified; their Connections page shows “Not selected this time” **\[PROPOSED\]**. A declined volunteer is not shown again for that opportunity (BR-16).
+  - A6 (alternative) Decline: the PCC Connect disappears from the list and is not notified; their Connections page shows “Not selected this time” **\[PROPOSED\]**. A declined PCC Connect is not shown again for that opportunity (BR-16).
   - A7 (exception) Email not confirmed: “Confirm your email first.” and nothing is recorded **\[PROPOSED\]**.
   - A8 (failure) Save failure: standard failure; no notice is sent.
 
@@ -1257,25 +1257,25 @@ Priority Medium **\[PROPOSED\]** · Actor: authorized representative · Type: ex
   - A2 (alternative) The representative leaves without posting: nothing is saved.
   - A3 (exception) The organization is no longer approved: the form is not offered.
 
-### D.4 Volunteer use cases
+### D.4 PCC Connect use cases
 
-#### UC-VOL-01 · Create Volunteer Profile
+#### UC-VOL-01 · Create PCC Connect Profile
 
-Priority High · Actor: prospective volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-01 · **Changed by** D5, D6, D7, D12 · Requirements FR-06, FR-10, FR-22, FR-39 · Screens SC-P08, P10, P11
+Priority High · Actor: prospective PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-01 · **Changed by** D5, D6, D7, D12 · Requirements FR-06, FR-10, FR-22, FR-39 · Screens SC-P08, P10, P11
 
-- **Goal and trigger.** Register and build a profile for matching. The person chooses “Start sign-up” on the landing page (the Catalog’s “Register as a Volunteer”).
+- **Goal and trigger.** Register and build a profile for matching. The person chooses “Start sign-up” on the landing page (the Catalog’s “Register as a PCC Connect”).
 - **Preconditions.** The person can reach the site, is 18 or older, and has no account with the same email.
-- **Inputs and outputs.** Inputs are the six wizard steps of FR-06. Outputs are a volunteer account, a profile, a *ready* or *not yet ready* status, a confirmation email and the “Check your email” screen.
+- **Inputs and outputs.** Inputs are the six wizard steps of FR-06. Outputs are a PCC Connect account, a profile, a *ready* or *not yet ready* status, a confirmation email and the “Check your email” screen.
 - **Postconditions.** A profile with causes, role types, at least one day, a city and a ZIP code is *ready* and is used for matching. Earlier steps stay saved if the person stops.
 - **Main flow.**
   1. The person opens “Start sign-up” (SC-P08). The page says “About 10 minutes · Free · 18 and older”.
-  2. Step 1, About you: first and last name, email, optional mobile phone, date of birth, city, ZIP code, password, and the box that agrees to the terms and privacy notice and says “I am 18 or older. I understand PCC does not screen or vet volunteers or organizations.”
+  2. Step 1, About you: first and last name, email, optional mobile phone, date of birth, city, ZIP code, password, and the box that agrees to the terms and privacy notice and says “I am 18 or older. I understand PCC does not screen or vet PCC Connects or organizations.”
   3. The system checks that the person is 18 or older today, creates the account, sends the confirmation link and saves step 1.
   4. Steps 2 to 5: causes; role types and the background-check willingness box; skills, credentials, languages and physical abilities with an optional note; days, time bands, commitment types, format, travel distance, season and an optional note. The system saves each step when it is accepted and shows the “Your preferences so far” panel.
   5. Step 6: the person reviews the answers and presses “Create my profile”.
   6. The system marks the profile *ready* when the minimum is present and shows “Check your email” (SC-P10). When the link is opened within 3 days the email is confirmed (SC-P11) and the person reaches Home (SC-V01) with first suggestions.
 - **Other flows.**
-  - A1 (exception) Under 18: “VOLUNTR is open to people 18 and older right now. Please come back when you turn 18.” Nothing is stored, the date of birth included.
+  - A1 (exception) Under 18: “PCC Connect is open to people 18 and older right now. Please come back when you turn 18.” Nothing is stored, the date of birth included.
   - A2 (exception) Missing or invalid information: the step is blocked and each field shows a plain message.
   - A3 (exception) Duplicate account: refused with the message of AC-01.3; no second account.
   - A4 (exception) Terms not accepted: the account is not created.
@@ -1284,24 +1284,24 @@ Priority High · Actor: prospective volunteer · Type: external · \[TEAM DOC\] 
   - A7 (exception) A ZIP code that is not in the ZIP list: “We couldn’t find that ZIP code. Check it or call PCC.”
   - A8 (exception) Too many sign-ups from one IP address: refused as in AC-01.9.
 
-#### UC-VOL-02 · Manage Volunteer Profile
+#### UC-VOL-02 · Manage PCC Connect Profile
 
-Priority Medium · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-02 · **Changed by** D1, D7, D11b · Requirements FR-07, FR-10, FR-30 · Screens SC-V06, V07, S02
+Priority Medium · Actor: PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-02 · **Changed by** D1, D7, D11b · Requirements FR-07, FR-10, FR-30 · Screens SC-V06, V07, S02
 
-- **Goal and trigger.** View, update or delete the account and preferences. The volunteer opens “Profile”.
-- **Preconditions.** The profile exists and the volunteer is signed in.
+- **Goal and trigger.** View, update or delete the account and preferences. The PCC Connect opens “Profile”.
+- **Preconditions.** The profile exists and the PCC Connect is signed in.
 - **Inputs and outputs.** Inputs are changed answers by section, a corrected date of birth, or a deletion request with the password and a ticked confirmation. Outputs are the shown or saved profile, or the deletion result.
 - **Postconditions.** The profile shows valid changes and the next request for results uses them. A deleted account is scrubbed in place (FR-30).
 - **Main flow.**
-  1. The volunteer opens Profile (SC-V06) and sees every answer, including their own date of birth, which nobody else can see.
-  2. The volunteer chooses “Edit” on one section (SC-V07) or “Delete my account” on the Account page.
-  3. To edit, the volunteer changes the fields of that section and saves. The system validates them as in UC-VOL-01 and shows “Your profile is saved.”
+  1. The PCC Connect opens Profile (SC-V06) and sees every answer, including their own date of birth, which nobody else can see.
+  2. The PCC Connect chooses “Edit” on one section (SC-V07) or “Delete my account” on the Account page.
+  3. To edit, the PCC Connect changes the fields of that section and saves. The system validates them as in UC-VOL-01 and shows “Your profile is saved.”
   4. To delete, the system asks for the password and a ticked confirmation, scrubs the account in place, ends the session and shows a goodbye page.
 - **Other flows.**
   - A1 (exception) Missing or invalid information: the errors are shown and nothing is saved.
   - A2 (exception) Unauthorized access: standard not-allowed.
   - A3 (alternative) Deletion canceled: the profile stays unchanged.
-  - A4 (alternative) Retention rule applies: interest and connection records stay without any person attached, and organizations see “Former volunteer”.
+  - A4 (alternative) Retention rule applies: interest and connection records stay without any person attached, and organizations see “Former PCC Connect”.
   - A5 (exception) A corrected date of birth under 18: refused.
   - A6 (alternative) An answer that removes a day, a skill or a place may hide opportunities that no longer pass the gates; Hidden opportunities (UC-VOL-09) says why.
   - A7 (exception) Wrong password on deletion: refused and nothing changes.
@@ -1309,14 +1309,14 @@ Priority Medium · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC
 
 #### UC-VOL-03 · Browse Personalized Opportunities
 
-Priority High · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-03 · **Changed by** D4b, D5, D6, D12 · Requirements FR-08, FR-27 · Screens SC-V01, V02, V08
+Priority High · Actor: PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-03 · **Changed by** D4b, D5, D6, D12 · Requirements FR-08, FR-27 · Screens SC-V01, V02, V08
 
-- **Goal and trigger.** Browse the eligible opportunities, best first. The volunteer chooses “Find opportunities”.
-- **Preconditions.** The volunteer profile exists and opportunities are available for matching.
+- **Goal and trigger.** Browse the eligible opportunities, best first. The PCC Connect chooses “Find opportunities”.
+- **Preconditions.** The PCC Connect profile exists and opportunities are available for matching.
 - **Inputs and outputs.** Inputs are the profile and the matching results. Outputs are the ranked cards and the “Score unavailable” cards.
-- **Postconditions.** The volunteer can review the current eligible opportunities. Nothing is recorded by browsing.
+- **Postconditions.** The PCC Connect can review the current eligible opportunities. Nothing is recorded by browsing.
 - **Main flow.**
-  1. The volunteer opens Discover (SC-V02), one card at a time.
+  1. The PCC Connect opens Discover (SC-V02), one card at a time.
   2. The system gets the active opportunities that pass gates G1 to G6 (UC-MAT-01).
   3. The system ranks the scored ones from the highest score (UC-MAT-02). Ties go to the earlier posting date, then the lower opportunity id (BR-20; the Catalog said “approval date”).
   4. Eligible opportunities without a score are labelled “Score unavailable” and follow the ranked ones.
@@ -1326,20 +1326,20 @@ Priority High · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-V
   - A2 (alternative) An opportunity becomes inactive: it leaves the recommendations at once.
   - A3 (alternative) Score unavailable: the card appears after the ranked ones with that label.
   - A4 (alternative) A gate cannot be decided: the pair is not shown and the page says “Finish your profile to see more opportunities.” with a link.
-  - A5 (alternative) Opportunities the volunteer has already answered or is connected to never appear.
+  - A5 (alternative) Opportunities the PCC Connect has already answered or is connected to never appear.
   - A6 (failure) The page cannot be built (for example a database error): the error page (SC-S04) appears and nothing is changed.
 
 #### UC-VOL-04 · Respond to Opportunity
 
-Priority High · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-04 · **Changed by** D4, D10 · Requirements FR-08, FR-12 · Screens SC-V02
+Priority High · Actor: PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-04 · **Changed by** D4, D10 · Requirements FR-08, FR-12 · Screens SC-V02
 
-- **Goal and trigger.** Express interest in, or decline, an eligible opportunity. The volunteer chooses *I’m interested* or *Not for me*.
-- **Preconditions.** The volunteer is signed in with a confirmed email address, and the opportunity is active and eligible for this volunteer.
+- **Goal and trigger.** Express interest in, or decline, an eligible opportunity. The PCC Connect chooses *I’m interested* or *Not for me*.
+- **Preconditions.** The PCC Connect is signed in with a confirmed email address, and the opportunity is active and eligible for this PCC Connect.
 - **Inputs and outputs.** Inputs are the opportunity id and the choice. Outputs are the recorded response and a message: “Thanks. We’ll tell the organization.” or “Okay, we won’t show this one again.”
 - **Postconditions.** The response is saved with the score at that moment. A mutual interest leads to a connection (UC-CON-02).
 - **Main flow.**
-  1. The volunteer reviews a card.
-  2. The volunteer chooses *I’m interested* or *Not for me*.
+  1. The PCC Connect reviews a card.
+  2. The PCC Connect chooses *I’m interested* or *Not for me*.
   3. The system checks again that the opportunity is open and the pair passes G1 to G6.
   4. The system records the response.
   5. For interest, the system checks whether the organization has already expressed interest and, if so, runs UC-CON-02; otherwise the interest stays pending and the organization gets N1.
@@ -1347,7 +1347,7 @@ Priority High · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-V
 - **Other flows.**
   - A1 (exception) Ineligible pair: the response is refused with “This opportunity is no longer available.” and nothing is recorded.
   - A2 (exception) Inactive opportunity: same refusal; no new interest is accepted.
-  - A3 (alternative) Decline: recorded without a connection; the opportunity never returns to this volunteer (BR-16).
+  - A3 (alternative) Decline: recorded without a connection; the opportunity never returns to this PCC Connect (BR-16).
   - A4 (alternative) Interest not mutual: the interest stays pending.
   - A5 (alternative) Duplicate response: no second record is made.
   - A6 (exception) Email not confirmed: “Confirm your email first.” and nothing is recorded **\[PROPOSED\]**.
@@ -1355,17 +1355,17 @@ Priority High · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-V
 
 #### UC-VOL-05 · Save Opportunities for Later
 
-Priority Medium · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-05 · **Changed by** D12 (Saved page) · Requirements FR-09 · Screens SC-V02, V03
+Priority Medium · Actor: PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-05 · **Changed by** D12 (Saved page) · Requirements FR-09 · Screens SC-V02, V03
 
-- **Goal and trigger.** Keep an opportunity for later without expressing interest. The volunteer chooses the bookmark.
-- **Preconditions.** The volunteer is signed in and is viewing an available opportunity.
-- **Inputs and outputs.** Inputs are the volunteer id and the opportunity id. Outputs are the updated Saved list and a confirmation.
+- **Goal and trigger.** Keep an opportunity for later without expressing interest. The PCC Connect chooses the bookmark.
+- **Preconditions.** The PCC Connect is signed in and is viewing an available opportunity.
+- **Inputs and outputs.** Inputs are the PCC Connect id and the opportunity id. Outputs are the updated Saved list and a confirmation.
 - **Postconditions.** The opportunity is saved with no interest and no connection; the organization is not told (BR-10).
 - **Main flow.**
-  1. The volunteer reviews an opportunity.
-  2. The volunteer chooses the bookmark.
+  1. The PCC Connect reviews an opportunity.
+  2. The PCC Connect chooses the bookmark.
   3. The system records it and shows “Saved.”
-  4. The volunteer opens Saved (SC-V03) and sees each item with its availability (*Open*, *Paused*, *Filled*, *Expired*, *Removed* or *No longer a match*) and, for open items, the current score.
+  4. The PCC Connect opens Saved (SC-V03) and sees each item with its availability (*Open*, *Paused*, *Filled*, *Expired*, *Removed* or *No longer a match*) and, for open items, the current score.
 - **Other flows.**
   - A1 (alternative) Already saved: no duplicate is made.
   - A2 (alternative) The opportunity became inactive: it is shown as unavailable.
@@ -1375,57 +1375,57 @@ Priority Medium · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC
 
 #### UC-VOL-06 · View Established Connections
 
-Priority Medium · Actor: volunteer · Type: external · \[TEAM DOC\] Catalog UC-VOL-06 · **Changed by** D1, D7, D10 · Requirements FR-12, FR-14 · Screens SC-V04, V05
+Priority Medium · Actor: PCC Connect · Type: external · \[TEAM DOC\] Catalog UC-VOL-06 · **Changed by** D1, D7, D10 · Requirements FR-12, FR-14 · Screens SC-V04, V05
 
-- **Goal and trigger.** Review pending interests and confirmed connections. The volunteer chooses “Connections”.
-- **Preconditions.** The volunteer is signed in.
-- **Inputs and outputs.** Inputs are the volunteer’s account and the interest and connection records. Outputs are the list and, for a confirmed connection, the organization’s contact details and the “What happens next” panel.
+- **Goal and trigger.** Review pending interests and confirmed connections. The PCC Connect chooses “Connections”.
+- **Preconditions.** The PCC Connect is signed in.
+- **Inputs and outputs.** Inputs are the PCC Connect’s account and the interest and connection records. Outputs are the list and, for a confirmed connection, the organization’s contact details and the “What happens next” panel.
 - **Postconditions.** Information is shown and no status changes.
 - **Main flow.**
-  1. The volunteer opens Connections (SC-V04).
-  2. The system gets the volunteer’s pending interests, confirmed connections and “Not selected this time” entries.
+  1. The PCC Connect opens Connections (SC-V04).
+  2. The system gets the PCC Connect’s pending interests, confirmed connections and “Not selected this time” entries.
   3. The system shows each organization and opportunity with its status.
-  4. The volunteer selects a connection.
-  5. The system checks that it is confirmed and belongs to this volunteer, then shows the contact details allowed by Table C-1 (SC-V05).
+  4. The PCC Connect selects a connection.
+  5. The system checks that it is confirmed and belongs to this PCC Connect, then shows the contact details allowed by Table C-1 (SC-V05).
 - **Other flows.**
   - A1 (alternative) No connections: an empty state says “No connections yet. Opportunities you are interested in will appear here.”
   - A2 (exception) Connection not confirmed: contact details stay hidden (BR-08).
-  - A3 (exception) The connection is not this volunteer’s: standard not-allowed.
+  - A3 (exception) The connection is not this PCC Connect’s: standard not-allowed.
   - A4 (alternative) An ended connection (withdrawn, or the opportunity was deleted) is shown as ended, with no contact details.
-  - A5 (alternative) The volunteer withdraws from here (UC-VOL-07).
+  - A5 (alternative) The PCC Connect withdraws from here (UC-VOL-07).
 
 #### UC-VOL-07 · Withdraw from an Opportunity
 
-Priority High **\[PROPOSED\]** · Actor: volunteer · Type: external · New · \[CLIENT\] Oct 12 “withdraw from opportunities” · **Changed by** D10 · Requirements FR-13, FR-24 · Screens SC-V04, V05
+Priority High **\[PROPOSED\]** · Actor: PCC Connect · Type: external · New · \[CLIENT\] Oct 12 “withdraw from opportunities” · **Changed by** D10 · Requirements FR-13, FR-24 · Screens SC-V04, V05
 
-- **Goal and trigger.** Take back an interest or end a connection. The volunteer chooses a Withdraw button on the Connections page.
-- **Preconditions.** A pending interest or a confirmed connection that belongs to the volunteer.
+- **Goal and trigger.** Take back an interest or end a connection. The PCC Connect chooses a Withdraw button on the Connections page.
+- **Preconditions.** A pending interest or a confirmed connection that belongs to the PCC Connect.
 - **Inputs and outputs.** The input is the choice and a confirmation. The outputs are the changed status, a freed spot and N6 to the organization.
 - **Postconditions.** The interest is *withdrawn*; a confirmed connection is *ended*; contact details are hidden on both sides; reminders stop; the pair can never reconnect (BR-16).
 - **Main flow.**
-  1. The volunteer chooses “Withdraw my interest” (pending) or “Withdraw from this opportunity” (confirmed).
+  1. The PCC Connect chooses “Withdraw my interest” (pending) or “Withdraw from this opportunity” (confirmed).
   2. The system shows a confirmation page that says the step is final.
-  3. The volunteer confirms.
+  3. The PCC Connect confirms.
   4. In one transaction the system sets the interest *withdrawn* and, for a confirmed connection, the connection *ended*, which frees the spot and stops reminders.
-  5. The system sends N6 to the organization (the volunteer’s first name and the opportunity title) and shows “You have withdrawn from \<title>.”
+  5. The system sends N6 to the organization (the PCC Connect’s first name and the opportunity title) and shows “You have withdrawn from \<title>.”
 - **Other flows.**
-  - A1 (alternative) The volunteer cancels on the confirmation page: nothing changes.
-  - A2 (exception) It is not this volunteer’s record: standard not-allowed.
+  - A1 (alternative) The PCC Connect cancels on the confirmation page: nothing changes.
+  - A2 (exception) It is not this PCC Connect’s record: standard not-allowed.
   - A3 (exception) Already withdrawn or ended: the page says so and nothing changes.
   - A4 (failure) Save failure: standard failure; the status is unchanged and no N6 is sent.
 
 #### UC-VOL-08 · Understand Why an Opportunity Was Suggested
 
-Priority Medium **\[PROPOSED\]** · Actor: volunteer · Type: external · New · **Changed by** D12 (Prototype D “Why we suggested this” and score bars) · Requirements FR-27 · Screens SC-V02
+Priority Medium **\[PROPOSED\]** · Actor: PCC Connect · Type: external · New · **Changed by** D12 (Prototype D “Why we suggested this” and score bars) · Requirements FR-27 · Screens SC-V02
 
-- **Goal and trigger.** See why a card was suggested and how its score was made. The volunteer reads “Why we suggested this” or opens “See how the match score is calculated”.
+- **Goal and trigger.** See why a card was suggested and how its score was made. The PCC Connect reads “Why we suggested this” or opens “See how the match score is calculated”.
 - **Preconditions.** A suggested card with a score is on screen.
 - **Inputs and outputs.** Inputs are the six fit values and the weights. Outputs are up to three reasons, six bars, the weighted-average sentence and the fit label.
 - **Postconditions.** Nothing is recorded.
 - **Main flow.**
-  1. The volunteer views a card.
+  1. The PCC Connect views a card.
   2. The system shows up to three reasons chosen from fixed sentence templates (Section E.6), strongest first.
-  3. The volunteer opens the score disclosure.
+  3. The PCC Connect opens the score disclosure.
   4. The system shows six bars with each fit (0 to 100) and weight, the sentence “Score = the weighted average of the six criteria PCC sets. No contact details are shared until you and the organization both agree.”, and the fit label.
 - **Other flows.**
   - A1 (alternative) Fewer than three reasons are true: only the true ones are shown.
@@ -1434,17 +1434,17 @@ Priority Medium **\[PROPOSED\]** · Actor: volunteer · Type: external · New ·
 
 #### UC-VOL-09 · See Hidden Opportunities
 
-Priority Medium **\[PROPOSED\]** · Actor: volunteer · Type: external · New · **Changed by** D5, D12 (Prototype D “Hidden opportunities / See why”) · Requirements FR-27 · Screens SC-V02, V08
+Priority Medium **\[PROPOSED\]** · Actor: PCC Connect · Type: external · New · **Changed by** D5, D12 (Prototype D “Hidden opportunities / See why”) · Requirements FR-27 · Screens SC-V02, V08
 
-- **Goal and trigger.** See which opportunities are hidden and why. The volunteer chooses “See why” in the footer of Discover.
-- **Preconditions.** At least one active opportunity fails a must-pass check for this volunteer.
-- **Inputs and outputs.** The input is the volunteer’s profile. The output is a list with title, organization and the plain reason for the first failed check (Section E.7).
+- **Goal and trigger.** See which opportunities are hidden and why. The PCC Connect chooses “See why” in the footer of Discover.
+- **Preconditions.** At least one active opportunity fails a must-pass check for this PCC Connect.
+- **Inputs and outputs.** The input is the PCC Connect’s profile. The output is a list with title, organization and the plain reason for the first failed check (Section E.7).
 - **Postconditions.** Nothing is recorded.
 - **Main flow.**
-  1. The volunteer chooses “See why”.
-  2. The system lists the active opportunities that fail G1 to G4 or G6 for this volunteer. Opportunities that are only full, paused or already answered are not listed.
+  1. The PCC Connect chooses “See why”.
+  2. The system lists the active opportunities that fail G1 to G4 or G6 for this PCC Connect. Opportunities that are only full, paused or already answered are not listed.
   3. Each entry gives the title, the organization and the reason in plain words.
-  4. The volunteer may open Edit profile when the reason can be changed, for example by adding a day.
+  4. The PCC Connect may open Edit profile when the reason can be changed, for example by adding a day.
 - **Other flows.**
   - A1 (alternative) Nothing is hidden: the footer is not shown.
   - A2 (alternative) A gate could not be decided because the profile lacks information: that opportunity is not listed and not counted, and the page says “Finish your profile to see more opportunities.” once, with a link (Section E.7).
@@ -1456,20 +1456,20 @@ Priority Medium **\[PROPOSED\]** · Actor: volunteer · Type: external · New ·
 
 Priority High · Actor: matching system · Type: external · \[TEAM DOC\] Catalog UC-MAT-01 · **Changed by** D3, D5, D6 · Requirements FR-08, FR-10, FR-11 · Screens: none of its own (the results appear on SC-V02, SC-V08 and SC-O03)
 
-- **Goal and trigger.** Apply the built-in gates G1 to G6 to a volunteer–opportunity pair. It runs when a volunteer opens Discover, when an organization opens Review volunteers, when new matches (N4) are worked out after an opportunity is posted or changed, and when a second response is re-checked (UC-CON-02). Matches are not stored, so a changed profile or opportunity is picked up on the next request. The Catalog’s trigger “eligibility rules change” does not arise in release 1 because PCC cannot change the gates (D3).
+- **Goal and trigger.** Apply the built-in gates G1 to G6 to a PCC Connect–opportunity pair. It runs when a PCC Connect opens Discover, when an organization opens Review PCC Connects, when new matches (N4) are worked out after an opportunity is posted or changed, and when a second response is re-checked (UC-CON-02). Matches are not stored, so a changed profile or opportunity is picked up on the next request. The Catalog’s trigger “eligibility rules change” does not arise in release 1 because PCC cannot change the gates (D3).
 - **Preconditions.** The inputs of both sides can be read through the column-limited views, and the ZIP list is loaded for the place gate.
-- **Inputs and outputs.** Inputs are the opportunity and the volunteer as the views expose them (AC-11.8). The output is one of three results: eligible, excluded (with the first failed gate), or undecidable.
-- **Postconditions.** Eligible pairs go on to scoring. Excluded pairs get no score and are shown to nobody; the volunteer can read the reason under Hidden opportunities. Undecidable pairs stay hidden until the profile is complete.
+- **Inputs and outputs.** Inputs are the opportunity and the PCC Connect as the views expose them (AC-11.8). The output is one of three results: eligible, excluded (with the first failed gate), or undecidable.
+- **Postconditions.** Eligible pairs go on to scoring. Excluded pairs get no score and are shown to nobody; the PCC Connect can read the reason under Hidden opportunities. Undecidable pairs stay hidden until the profile is complete.
 - **Main flow.**
-  1. The system reads the pair’s inputs from v\_match\_volunteers and v\_match\_opportunities.
+  1. The system reads the pair’s inputs from v\_match\_PCC Connects and v\_match\_opportunities.
   2. The system checks, in order, G1 age, G2 required credentials and skills, G3 background-check willingness, G4 availability (days, time bands, season), G5 open and new, and G6 place (Section E.2).
   3. If every gate that applies passes, the pair is eligible.
   4. Otherwise the pair is excluded and the first failed gate is kept as the reason.
 - **Other flows.**
   - A1 (exception) A required credential or skill is not currently held: the pair is excluded (G2). The Catalog said “missing or expired”; there are no expiry dates (D5).
-  - A2 (exception) A background check is required and the volunteer is not willing: the pair is excluded (G3).
+  - A2 (exception) A background check is required and the PCC Connect is not willing: the pair is excluded (G3).
   - A3 (exception) The age, availability, place or open-and-new gate fails: the pair is excluded (G1, G4, G6, G5).
-  - A4 (alternative) Information needed by a gate is missing: the pair is not treated as eligible until the gate can be evaluated, and the volunteer is asked to finish the profile.
+  - A4 (alternative) Information needed by a gate is missing: the pair is not treated as eligible until the gate can be evaluated, and the PCC Connect is asked to finish the profile.
   - A5 (alternative) Allowed blanks do not make a gate undecidable: no skills counts as zero skill match, no time bands means any time, and an opportunity with no skills earns full marks.
   - A6 (failure) The data cannot be read (database error): no results are shown, the error page appears and nothing is stored.
 
@@ -1477,10 +1477,10 @@ Priority High · Actor: matching system · Type: external · \[TEAM DOC\] Catalo
 
 Priority High · Actor: matching system · Type: external · \[TEAM DOC\] Catalog UC-MAT-02 · **Changed by** D3, D4a, D4b · Requirements FR-08, FR-11 · Screens: none of its own (SC-V02, SC-O03, SC-A07)
 
-- **Goal and trigger.** Score the eligible pairs and prepare ranked lists. It runs when a volunteer or an organization asks for results. A change of weights takes effect on the next request.
+- **Goal and trigger.** Score the eligible pairs and prepare ranked lists. It runs when a PCC Connect or an organization asks for results. A change of weights takes effect on the next request.
 - **Preconditions.** Eligible pairs exist and six weights are stored.
 - **Inputs and outputs.** Inputs are the pair, the fit formulas S1 to S6 and the six weights. Outputs are scores in tenths, “Score unavailable” statuses and the ranked lists.
-- **Postconditions.** Results are ready for volunteers and organizations. Only the score at the moment of a response is stored, with that response.
+- **Postconditions.** Results are ready for PCC Connects and organizations. Only the score at the moment of a response is stored, with that response.
 - **Main flow.**
   1. The system takes the eligible pairs from UC-MAT-01.
   2. For each pair it works out the six fits S1 to S6, each from 0 to 100 (Section E.3).
@@ -1499,11 +1499,11 @@ Priority High · Actor: matching system · Type: external · \[TEAM DOC\] Catalo
 
 #### UC-CON-01 · Express Interest in a Potential Match
 
-Priority High · Actor: volunteer or nonprofit organization · Type: external · \[TEAM DOC\] Catalog UC-CON-01 · **Changed by** D4, D10 · Requirements FR-05, FR-12, FR-13 · Screens SC-V02, O03
+Priority High · Actor: PCC Connect or nonprofit organization · Type: external · \[TEAM DOC\] Catalog UC-CON-01 · **Changed by** D4, D10 · Requirements FR-05, FR-12, FR-13 · Screens SC-V02, O03
 
-- **Goal and trigger.** Record interest in an eligible volunteer–opportunity pair. A volunteer chooses *I’m interested*; an organization chooses *Express interest*.
+- **Goal and trigger.** Record interest in an eligible PCC Connect–opportunity pair. A PCC Connect chooses *I’m interested*; an organization chooses *Express interest*.
 - **Preconditions.** The person is signed in with a confirmed email address, the opportunity is active, the organization is approved and the pair is eligible.
-- **Inputs and outputs.** Inputs are the person, the opportunity, the volunteer and the interest. Outputs are the recorded response (with the score at that moment) and the updated interest status.
+- **Inputs and outputs.** Inputs are the person, the opportunity, the PCC Connect and the interest. Outputs are the recorded response (with the score at that moment) and the updated interest status.
 - **Postconditions.** The interest stays *pending* unless both parties have expressed interest in the same opportunity.
 - **Main flow.**
   1. The person views an eligible match.
@@ -1511,11 +1511,11 @@ Priority High · Actor: volunteer or nonprofit organization · Type: external ·
   3. The system checks eligibility, the opportunity status and the confirmed email.
   4. The system records the interest as *pending*.
   5. The system checks the other party’s response.
-  6. If the other party had already expressed interest, UC-CON-02 runs. Otherwise the interest stays pending and the other side gets N1 (a volunteer’s interest, to the organization) or N2 (an organization’s interest, to the volunteer).
+  6. If the other party had already expressed interest, UC-CON-02 runs. Otherwise the interest stays pending and the other side gets N1 (a PCC Connect’s interest, to the organization) or N2 (an organization’s interest, to the PCC Connect).
   7. The system confirms the action on screen.
 - **Other flows.**
   - A1 (alternative) Duplicate interest: no second record is made.
-  - A2 (exception) Ineligible pair or inactive opportunity: the action is refused with “This opportunity is no longer available.” (for an organization, “This volunteer is no longer available for this opportunity.”) and nothing is recorded.
+  - A2 (exception) Ineligible pair or inactive opportunity: the action is refused with “This opportunity is no longer available.” (for an organization, “This PCC Connect is no longer available for this opportunity.”) and nothing is recorded.
   - A3 (alternative) No mutual interest: the interest remains pending.
   - A4 (failure) Save failure: standard failure; no notice is created.
   - A5 (exception) Email not confirmed: “Confirm your email first.” and nothing is recorded **\[PROPOSED\]**.
@@ -1526,13 +1526,13 @@ Priority High · Actor: volunteer or nonprofit organization · Type: external ·
 Priority High · Actor: connection system · Type: external · \[TEAM DOC\] Catalog UC-CON-02 · **Changed by** D10 · Requirements FR-12 · Screens: none of its own (SC-V04, O06 show the result)
 
 - **Goal and trigger.** Confirm a connection after both parties have expressed interest in the same eligible opportunity. The second party’s interest triggers it.
-- **Preconditions.** Both interest records exist, the organization is approved, the opportunity is active, a spot remains and the volunteer is still eligible.
+- **Preconditions.** Both interest records exist, the organization is approved, the opportunity is active, a spot remains and the PCC Connect is still eligible.
 - **Inputs and outputs.** Inputs are both interest records, the opportunity and the current eligibility result. Outputs are the confirmed connection, its id and the right to see contact details (Table C-1).
 - **Postconditions.** The connection is *confirmed* and both parties can see each other’s contact details.
 - **Main flow.**
   1. The system receives the second response.
   2. In one database transaction it reads both interest records.
-  3. It confirms they concern the same volunteer and the same opportunity.
+  3. It confirms they concern the same PCC Connect and the same opportunity.
   4. It checks the opportunity status, the organization’s approval, gates G1 to G6, that a spot remains, that neither side declined or withdrew, and that the person acting has a confirmed email.
   5. It creates the connection with status *confirmed* and marks the interest *accepted*.
   6. It opens the contact details to both parties and starts UC-CON-03 (N3).
@@ -1565,7 +1565,7 @@ Priority High · Actor: notification system · Type: external · \[TEAM DOC\] Ca
 
 #### UC-CON-04 · View Contact Details
 
-Priority High · Actor: volunteer or organization representative who is a party to the connection · Type: external · \[TEAM DOC\] Catalog UC-CON-04 (“View Contact Details and Exchange Messages”) · **Changed by** D1 · Requirements FR-14 · Screens SC-V04, V05, O06
+Priority High · Actor: PCC Connect or organization representative who is a party to the connection · Type: external · \[TEAM DOC\] Catalog UC-CON-04 (“View Contact Details and Exchange Messages”) · **Changed by** D1 · Requirements FR-14 · Screens SC-V04, V05, O06
 
 - **Goal and trigger.** View the other party’s contact details. The person opens a confirmed connection.
 - **Preconditions.** A confirmed connection exists and the person is a party to it.
@@ -1588,7 +1588,7 @@ Priority High · Actor: volunteer or organization representative who is a party 
 
 Priority Medium · Actor: notification system · Type: external · \[TEAM DOC\] Catalog UC-CON-05 · **Changed by** D10 · Requirements FR-13, FR-25 · Screens SC-S01
 
-- **Goal and trigger.** Tell people about a relevant new match or an expression of interest: N1 (a volunteer’s interest, to the organization), N2 (an organization’s interest, to the volunteer) and N4 (a new eligible match, to the volunteer).
+- **Goal and trigger.** Tell people about a relevant new match or an expression of interest: N1 (a PCC Connect’s interest, to the organization), N2 (an organization’s interest, to the PCC Connect) and N4 (a new eligible match, to the PCC Connect).
 - **Preconditions.** A valid event and an intended recipient account exist.
 - **Inputs and outputs.** Inputs are the interest or match record and the recipient. Outputs are an in-app notice and, for N1 and N2 only, an email, with delivery status.
 - **Postconditions.** The recipient can open the notice and the related opportunity or match.
@@ -1621,7 +1621,7 @@ Priority Medium · Actor: notification system · Type: temporal · \[TEAM DOC\] 
   4. It creates the in-app reminder for each and the email for each person who has not turned reminder emails off.
   5. It records the status of each notice and of the run.
 - **Other flows.**
-  - A1 (alternative) A commitment is canceled (the opportunity is paused, deleted or removed, the connection has ended, or the volunteer withdrew): no reminder is made.
+  - A1 (alternative) A commitment is canceled (the opportunity is paused, deleted or removed, the connection has ended, or the PCC Connect withdrew): no reminder is made.
   - A2 (alternative) A commitment is rescheduled: the updated date is used.
   - A3 (alternative) The person switched “Email me reminders” off: only the in-app reminder is made (the Catalog said none; D10 changes this).
   - A4 (alternative) A date is missing: no date-specific reminder is made.
@@ -1632,20 +1632,20 @@ Priority Medium · Actor: notification system · Type: temporal · \[TEAM DOC\] 
 
 Priority Medium **\[PROPOSED\]** · Actor: notification system · Type: temporal · New · \[CLIENT\] Sep 19 “the system must prompt, expire, and remind” · **Changed by** D12 · Requirements FR-13, FR-29, FR-37 · Screens SC-O01, O02, S01
 
-- **Goal and trigger.** Warn an organization when an opportunity is about to end and when nobody has answered it. The daily job finds an active opportunity whose end date is three days away, or one with no volunteer interest for the “no interest” number of days (10).
+- **Goal and trigger.** Warn an organization when an opportunity is about to end and when nobody has answered it. The daily job finds an active opportunity whose end date is three days away, or one with no PCC Connect interest for the “no interest” number of days (10).
 - **Preconditions.** The opportunity is active and belongs to an approved organization.
 - **Inputs and outputs.** Inputs are the end date, the number of interests and the posting date. Outputs are N9 and the “no interest” banner.
 - **Postconditions.** N9 exists once per opportunity and end date. The banner shows while the condition holds.
 - **Main flow.**
   1. The job finds active opportunities whose end date is three days away and that have no N9 for that end date.
   2. It creates N9 in the app and sends the email unless the representative switched reminder emails off.
-  3. The Home and Opportunities pages show, for an active opportunity with no volunteer interest after 10 days, “\<Title> has had no interest in \<n> days. Try changing the time or description, or call PCC and we’ll help you recruit.”
+  3. The Home and Opportunities pages show, for an active opportunity with no PCC Connect interest after 10 days, “\<Title> has had no interest in \<n> days. Try changing the time or description, or call PCC and we’ll help you recruit.”
   4. The representative may change the end date (UC-ORG-04), which allows a new N9 on the new third-to-last day.
 - **Other flows.**
   - A1 (alternative) The opportunity is paused, filled, expired or deleted: no N9 and no banner.
   - A2 (failure) The email fails: it is recorded and retried, and the in-app notice stays.
   - A3 (alternative) The job runs twice: no second N9.
-  - A4 (alternative) The first volunteer interest arrives: the banner disappears.
+  - A4 (alternative) The first PCC Connect interest arrives: the banner disappears.
 
 ### D.7 Account use cases
 
@@ -1657,7 +1657,7 @@ Priority High · Actor: any registered person · Type: external · New (built in
 
 - **Goal and trigger.** Reach one’s own pages. The person chooses “Sign in”.
 - **Preconditions.** The account exists, is active and is not deleted.
-- **Inputs and outputs.** Inputs are the email and password (and a code when a second step applies). The output is a session of 12 hours and the person’s own home page: Home for a volunteer (SC-V01) or an administrator (SC-A01), Home for an approved organization (SC-O01), or “Waiting for PCC approval” (SC-P12) for a pending or rejected one.
+- **Inputs and outputs.** Inputs are the email and password (and a code when a second step applies). The output is a session of 12 hours and the person’s own home page: Home for a PCC Connect (SC-V01) or an administrator (SC-A01), Home for an approved organization (SC-O01), or “Waiting for PCC approval” (SC-P12) for a pending or rejected one.
 - **Postconditions.** The session lasts 12 hours or until the person signs out. Failed attempts have been counted.
 - **Main flow.**
   1. The person opens Sign in (SC-P04) and enters email and password.
@@ -1706,10 +1706,10 @@ Priority High · Actor: any registered person · Type: external · New (built in
 
 #### UC-ACC-03 · Sign In with a Second Step
 
-Priority High · Actor: organization representative, PCC administrator · Type: external · New (built in slice 1) · \[CLIENT\] Oct 12 “MFA required for admins, optional for organizations, not required for volunteers” · Requirements FR-23 · Screens SC-P05, S03, S02
+Priority High · Actor: organization representative, PCC administrator · Type: external · New (built in slice 1) · \[CLIENT\] Oct 12 “MFA required for admins, optional for organizations, not required for PCC Connects” · Requirements FR-23 · Screens SC-P05, S03, S02
 
 - **Goal and trigger.** Add a six-digit code from an authenticator app after the password. It follows a correct password for an account that has the second step, and it is the set-up page for an administrator who has none yet.
-- **Preconditions.** A correct password has been given. Volunteers never reach this use case.
+- **Preconditions.** A correct password has been given. PCC Connects never reach this use case.
 - **Inputs and outputs.** Inputs are the code (or a backup code). Outputs are a session, or at set-up a secret, eight backup codes shown once, and two-step turned on.
 - **Postconditions.** The session starts only after a valid code.
 - **Main flow (sign in).**
@@ -1728,7 +1728,7 @@ Priority High · Actor: organization representative, PCC administrator · Type: 
   - A3 (alternative) A backup code works once.
   - A4 (alternative) Lost phone and codes: another administrator resets the person’s second step (UC-ADM-09); if there is only one administrator, the server command `flask reset-mfa --email <address>` does it (Section L). The person sets it up again at the next sign-in.
   - A5 (alternative) An organization turns the second step on or off in Account settings; turning it off needs the password. An administrator cannot turn it off.
-  - A6 (exception) A volunteer opens a second-step page: “not found”.
+  - A6 (exception) A PCC Connect opens a second-step page: “not found”.
   - A7 (failure) The secret cannot be saved: set-up is not completed and the second step stays off.
 
 #### UC-ACC-04 · Manage Account Settings
@@ -1737,7 +1737,7 @@ Priority Medium · Actor: any registered person · Type: external · New · **Ch
 
 - **Goal and trigger.** Keep the account’s own settings. The person chooses “Account”.
 - **Preconditions.** The person is signed in.
-- **Inputs and outputs.** Inputs are name (and phone for volunteers), a new password, the “Email me reminders” box, two-step choices, and deletion choices. Outputs are saved settings.
+- **Inputs and outputs.** Inputs are name (and phone for PCC Connects), a new password, the “Email me reminders” box, two-step choices, and deletion choices. Outputs are saved settings.
 - **Postconditions.** The settings apply at once.
 - **Main flow.**
   1. The person opens Account (SC-S02).
@@ -1747,7 +1747,7 @@ Priority Medium · Actor: any registered person · Type: external · New · **Ch
 - **Other flows.**
   - A1 (exception) Invalid details: nothing is saved and the fields are marked.
   - A2 (alternative) Sign-in email: the page says “To change your sign-in email, call PCC.” and has no field for it.
-  - A3 (alternative) Deletion: handled by UC-VOL-02 (volunteers) and UC-ORG-02 (organizations).
+  - A3 (alternative) Deletion: handled by UC-VOL-02 (PCC Connects) and UC-ORG-02 (organizations).
   - A4 (failure) Save failure: standard failure.
 
 #### UC-ACC-05 · View Notifications
@@ -1837,13 +1837,13 @@ Priority High · Actor: authorized PCC administrator · Type: external · \[TEAM
 
 Priority High · Actor: PCC administrator (the Catalog’s “with moderation privileges” is one level now) · Type: external · \[TEAM DOC\] Catalog UC-ADM-05 · **Changed by** D11a, D12 · Requirements FR-13, FR-18 · Screens SC-A10
 
-- **Goal and trigger.** Review and moderate organization profiles, volunteer profiles and opportunities. The administrator notices something that needs review (people cannot report content in release 1) and opens Moderation.
+- **Goal and trigger.** Review and moderate organization profiles, PCC Connect profiles and opportunities. The administrator notices something that needs review (people cannot report content in release 1) and opens Moderation.
 - **Preconditions.** The administrator is signed in; the content exists.
 - **Inputs and outputs.** Inputs are the record, a typed reason (up to 500 characters), the action (Remove, Restore, Correct) and a confirmation. Outputs are the changed record, a moderation-history record, an activity-log entry and N10 to the owner.
 - **Postconditions.** Removed content is excluded from matching and from every other user’s view; the owner can still sign in and sees why.
 - **Main flow.**
   1. The administrator opens Moderation (SC-A10).
-  2. The administrator searches by organization name, volunteer name or email, or opportunity title; the system lists the matches.
+  2. The administrator searches by organization name, PCC Connect name or email, or opportunity title; the system lists the matches.
   3. The administrator opens one and reviews it. A date of birth and a background-check answer are never shown.
   4. The administrator chooses Remove, Restore or Correct, types the reason and confirms.
   5. The system changes the item, records the action and sends N10 (in-app and email) with the reason.
@@ -1857,7 +1857,7 @@ Priority High · Actor: PCC administrator (the Catalog’s “with moderation pr
 
 #### UC-ADM-06 · Identify Unfilled or Low-Interest Opportunities
 
-Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Catalog UC-ADM-06 (“… Volunteer Needs”) · **Changed by** D3 (setting), D12 (wording) · Requirements FR-19 · Screens SC-A04
+Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Catalog UC-ADM-06 (“… PCC Connect Needs”) · **Changed by** D3 (setting), D12 (wording) · Requirements FR-19 · Screens SC-A04
 
 - **Goal and trigger.** Find active opportunities that nobody has answered, so PCC can help recruit. The administrator opens “Needs attention”.
 - **Preconditions.** The administrator is signed in; opportunity and interest records exist.
@@ -1866,7 +1866,7 @@ Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Ca
 - **Main flow.**
   1. The administrator opens Needs attention (SC-A04).
   2. The system gets the active opportunities and their interest counts.
-  3. It lists those posted at least 10 days ago with no volunteer interest (the same number as the organization banner).
+  3. It lists those posted at least 10 days ago with no PCC Connect interest (the same number as the organization banner).
   4. It shows the details and the “Contact organization” detail.
   5. The administrator reviews the list.
 - **Other flows.**
@@ -1878,10 +1878,10 @@ Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Ca
 
 Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Catalog UC-ADM-07 · **Changed by** D8, D12 · Requirements FR-20 · Screens SC-A05
 
-- **Goal and trigger.** Produce counts and summaries on organizations, volunteers, opportunities, connections and filled roles. The administrator opens Reports.
+- **Goal and trigger.** Produce counts and summaries on organizations, PCC Connects, opportunities, connections and filled roles. The administrator opens Reports.
 - **Preconditions.** The administrator is signed in; records exist.
 - **Inputs and outputs.** Inputs are the report type and a period. The output is the report on screen with the measures defined in FR-20.
-- **Postconditions.** The report is available for review; nothing is stored. Volunteer hours are not reported in release 1 (D8).
+- **Postconditions.** The report is available for review; nothing is stored. PCC Connect hours are not reported in release 1 (D8).
 - **Main flow.**
   1. The administrator opens Reports (SC-A05).
   2. The system lists the report types and offers a period.
@@ -1893,13 +1893,13 @@ Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Ca
   - A2 (exception) Invalid period (end before start): “Choose a start date that is not after the end date.”
   - A3 (failure) Reading or calculation fails: the page reports the failure and never shows incomplete results as complete.
 
-#### UC-ADM-08 · Export Volunteer and Connection Data
+#### UC-ADM-08 · Export PCC Connect and Connection Data
 
 Priority Medium · Actor: PCC administrator · Type: external · \[TEAM DOC\] Catalog UC-ADM-08 · **Changed by** D1, D4, D11b · Requirements FR-21 · Screens SC-A06
 
-- **Goal and trigger.** Export permitted volunteer or connection data as a CSV file for PCC reporting and communication. The administrator opens Export.
+- **Goal and trigger.** Export permitted PCC Connect or connection data as a CSV file for PCC reporting and communication. The administrator opens Export.
 - **Preconditions.** The administrator is signed in; the requested export is permitted.
-- **Inputs and outputs.** Inputs are the category (volunteers or connections) and filters. Outputs are the CSV file and one activity-log entry.
+- **Inputs and outputs.** Inputs are the category (PCC Connects or connections) and filters. Outputs are the CSV file and one activity-log entry.
 - **Postconditions.** An authorized export is made and recorded (who, when, category, filters, row count, never the data).
 - **Main flow.**
   1. The administrator opens Export (SC-A06).
@@ -1967,16 +1967,16 @@ Priority High \[PROPOSED\] · Actor: PCC administrator · Type: external · \[TE
 
 Priority High \[PROPOSED\] · Actor: PCC administrator · Type: external · \[TEAM D11b\] new use case · **Changed by** D11b · Requirements FR-30, FR-31 · Screens SC-A08, A09
 
-- **Goal and trigger.** Permanently erase a person’s details at their request while keeping anonymous history. An organization has pressed Request deletion (the Users list shows “Deletion requested”), or a volunteer has asked PCC to delete the account for them.
+- **Goal and trigger.** Permanently erase a person’s details at their request while keeping anonymous history. An organization has pressed Request deletion (the Users list shows “Deletion requested”), or a PCC Connect has asked PCC to delete the account for them.
 - **Preconditions.** The administrator is signed in. The person has asked, and the administrator has checked outside the system that it was really them. The account is not the administrator’s own and is not an administrator account.
 - **Inputs and outputs.** Inputs are the account, a required note saying how the person asked (up to 500 characters; no names, email addresses or phone numbers) and a ticked confirmation that this cannot be undone. Outputs are the scrubbed account (the erase list in FR-30), notices to the other side without names, and an activity-log entry.
-- **Postconditions.** No personal field from the erase list remains anywhere in the database (AC-30.1). Interest, connection and opportunity rows remain with no person attached, and report totals do not change (AC-30.2). The person cannot sign in, and the original email can register again as a new account (AC-30.3). The other side sees “Former volunteer” or “Former organization”.
+- **Postconditions.** No personal field from the erase list remains anywhere in the database (AC-30.1). Interest, connection and opportunity rows remain with no person attached, and report totals do not change (AC-30.2). The person cannot sign in, and the original email can register again as a new account (AC-30.3). The other side sees “Former PCC Connect” or “Former organization”.
 - **Main flow.**
   1. The administrator opens Users, filters by “Deletion requested” (or searches for the account) and opens it (SC-A09).
   2. The administrator checks that the request is genuine.
   3. The administrator chooses Delete account permanently, types the note, ticks the confirmation and confirms.
-  4. In one database transaction the system erases the personal details, replaces the email with `deleted-<id>@deleted.invalid`, makes the password unusable, removes two-step secrets and backup codes, ends sessions and records the deleted date. For a volunteer, pending interests become *withdrawn* and confirmed connections *ended*. For an organization, all its opportunities are deleted (hidden; descriptions and street addresses cleared; titles and dates kept for counts).
-  5. The system sends N6 (volunteer) or N5 (organization) to the people affected, without any name, and writes the log entry.
+  4. In one database transaction the system erases the personal details, replaces the email with `deleted-<id>@deleted.invalid`, makes the password unusable, removes two-step secrets and backup codes, ends sessions and records the deleted date. For a PCC Connect, pending interests become *withdrawn* and confirmed connections *ended*. For an organization, all its opportunities are deleted (hidden; descriptions and street addresses cleared; titles and dates kept for counts).
+  5. The system sends N6 (PCC Connect) or N5 (organization) to the people affected, without any name, and writes the log entry.
   6. The page shows “Account deleted. The person’s details have been erased.”
 - **Other flows.**
   - A1 (exception) No note or no tick: refused; nothing changes.
@@ -1985,7 +1985,7 @@ Priority High \[PROPOSED\] · Actor: PCC administrator · Type: external · \[TE
   - A4 (alternative) The administrator deactivates instead (UC-ADM-09): reversible, nothing erased.
   - A5 (exception) The account is already deleted: the page says so and changes nothing.
   - A6 (failure) Any part fails: the whole step is undone. The account is unchanged, no notice is sent and the standard failure message appears.
-  - A7 (alternative) A volunteer deletes their own account (UC-VOL-02): the same erase runs without an administrator.
+  - A7 (alternative) A PCC Connect deletes their own account (UC-VOL-02): the same erase runs without an administrator.
 
 #### UC-ADM-12 · Manage Pick-Lists
 
@@ -2090,22 +2090,22 @@ Priority Medium \[PROPOSED\] · Actor: PCC administrator · Type: external · \[
   - A5 (exception) A non-administrator: 403.
   - A6 (failure) The save fails: the standard failure message; the old values stay.
 
-#### UC-ADM-17 · Review Inactive Volunteers
+#### UC-ADM-17 · Review Inactive PCC Connects
 
 Priority Low \[PROPOSED\] · Actor: PCC administrator · Type: external · \[TEAM D11b\] new use case · **Changed by** D11b · Requirements FR-38, FR-31 · Screens SC-A08
 
-- **Goal and trigger.** See which volunteer accounts have not signed in for 24 months, so PCC can decide whether to contact them or deactivate the account. The administrator opens Users and picks the filter “No sign-in for 24 months” with the Volunteer role.
+- **Goal and trigger.** See which PCC Connect accounts have not signed in for 24 months, so PCC can decide whether to contact them or deactivate the account. The administrator opens Users and picks the filter “No sign-in for 24 months” with the PCC Connect role.
 - **Preconditions.** The administrator is signed in.
-- **Inputs and outputs.** The input is the filter. The output is a list of volunteers with name, email, created date and last sign-in.
+- **Inputs and outputs.** The input is the filter. The output is a list of PCC Connects with name, email, created date and last sign-in.
 - **Postconditions.** Nothing is changed or deleted automatically (D11b). Any follow-up is a separate action: contacting the person outside the system, deactivating the account (UC-ADM-09) or, only if the person asks, deleting it (UC-ADM-11).
 - **Main flow.**
   1. The administrator opens Users (SC-A08).
-  2. The administrator picks the Volunteer role and the filter “No sign-in for 24 months”.
-  3. The system lists the volunteers whose last sign-in is more than 24 months ago. An account that never signed in is counted from its created date.
+  2. The administrator picks the PCC Connect role and the filter “No sign-in for 24 months”.
+  3. The system lists the PCC Connects whose last sign-in is more than 24 months ago. An account that never signed in is counted from its created date.
   4. The administrator reviews the list.
 - **Other flows.**
-  - A1 (alternative) Nobody is listed: “No volunteers have been away that long.”
-  - A2 (alternative) A volunteer whose last sign-in was 25 months ago is listed and one from 23 months ago is not (AC-38.3).
+  - A1 (alternative) Nobody is listed: “No PCC Connects have been away that long.”
+  - A2 (alternative) A PCC Connect whose last sign-in was 25 months ago is listed and one from 23 months ago is not (AC-38.3).
   - A3 (exception) A non-administrator: 403.
 
 ### D.9 System use case
@@ -2148,7 +2148,7 @@ The commands that a person runs by hand (`init-db`, `create-admin`, `reset-mfa`,
 
 The tables below list every change of state that is allowed. A change that is not listed is not allowed, and the system refuses it. Section H shows which column and value stores each state, and Section K tests every row.
 
-**Table D-2 · Volunteer account**
+**Table D-2 · PCC Connect account**
 
 | From | Event | To | Notice or effect |
 | --- | --- | --- | --- |
@@ -2157,7 +2157,7 @@ The tables below list every change of state that is allowed. A change that is no
 | Active or Registered | An administrator deactivates the account | Deactivated | The person cannot sign in and leaves matching; nothing is erased. |
 | Deactivated | An administrator reactivates the account | Active | The person can sign in again. |
 | Active | No sign-in for 24 months | Active, listed by the inactive filter | Nothing changes by itself (UC-ADM-17). |
-| Any status except Deleted | The volunteer deletes the account, or an administrator completes a request | Deleted (“Former volunteer”) | Details erased; pending interests withdrawn; connections ended; N6 without a name. |
+| Any status except Deleted | The PCC Connect deletes the account, or an administrator completes a request | Deleted (“Former PCC Connect”) | Details erased; pending interests withdrawn; connections ended; N6 without a name. |
 
 **Table D-3 · Organization account**
 
@@ -2174,45 +2174,45 @@ The tables below list every change of state that is allowed. A change that is no
 | Deactivated | An administrator reactivates the account | The status it had | The account can sign in again. |
 | Any status except Deleted | The organization asks for deletion (password and tick box) | Same status, deletion requested | The request shows in the administrator’s Users list. |
 | Deletion requested | The organization cancels the request | Same status | The request disappears \[PROPOSED\]. |
-| Any status except Deleted | An administrator completes the deletion | Deleted (“Former organization”) | Details erased; opportunities deleted; N5 to the volunteers affected. |
+| Any status except Deleted | An administrator completes the deletion | Deleted (“Former organization”) | Details erased; opportunities deleted; N5 to the PCC Connects affected. |
 
 **Table D-4 · Opportunity**
 
 | From | Event | To | Notice or effect |
 | --- | --- | --- | --- |
-| (none) | An approved organization publishes it | Active | N4 (in the app only) to volunteers who now pass every check. |
-| Active | The organization pauses it | Paused | N5 to volunteers with a pending interest or a connection. |
+| (none) | An approved organization publishes it | Active | N4 (in the app only) to PCC Connects who now pass every check. |
+| Active | The organization pauses it | Paused | N5 to PCC Connects with a pending interest or a connection. |
 | Paused | The organization resumes it | Active | Back in matching. |
 | Active or Paused | The organization marks it filled | Filled | Leaves matching. |
 | Filled | The organization reopens it, while a spot remains and it has not expired | Active | Back in matching. |
 | Active, Paused or Filled | The end date passes (or the end time, for a non-repeating opportunity) | Expired (final) | Leaves matching at once; `send-reminders` records the status. The organization uses Copy as new. |
-| Active or Paused | The organization changes the date, time, place or work mode | Same status | N5 once to each affected volunteer. Confirmed connections stay. |
+| Active or Paused | The organization changes the date, time, place or work mode | Same status | N5 once to each affected PCC Connect. Confirmed connections stay. |
 | Active | Confirmed connections use up every spot | Active, not offered in matching | The page suggests “Mark filled”. |
-| Any status except Deleted | The organization deletes it, after confirming | Deleted | Hidden everywhere, counts kept; N5 to volunteers with a pending interest or a connection; connections end. |
-| Any status except Deleted | An administrator removes it, with a reason | Removed | N10 to the owner; N5 to volunteers with a pending interest or a connection; hidden from every other user. |
+| Any status except Deleted | The organization deletes it, after confirming | Deleted | Hidden everywhere, counts kept; N5 to PCC Connects with a pending interest or a connection; connections end. |
+| Any status except Deleted | An administrator removes it, with a reason | Removed | N10 to the owner; N5 to PCC Connects with a pending interest or a connection; hidden from every other user. |
 | Removed | An administrator restores it, with a reason | The status it had | N10 to the owner. |
 | Any status | Its organization is deactivated | Same status, hidden from matching | Returns when the organization is reactivated. |
 | Any status | Its organization is deleted | Deleted | See Table D-3. |
 
-**Table D-5 · A volunteer and an opportunity (the pair)**
+**Table D-5 · A PCC Connect and an opportunity (the pair)**
 
 | From | Event | To (what the people see) | Notice or effect |
 | --- | --- | --- | --- |
-| No record | The volunteer chooses “I’m interested” | Waiting for organization (the organization sees the volunteer in its review list) | N1 to the organization. |
-| No record | The organization expresses interest in a matched volunteer | Waiting for volunteer (the volunteer sees “The organization is interested in you”) | N2 to the volunteer. |
+| No record | The PCC Connect chooses “I’m interested” | Waiting for organization (the organization sees the PCC Connect in its review list) | N1 to the organization. |
+| No record | The organization expresses interest in a matched PCC Connect | Waiting for PCC Connect (the PCC Connect sees “The organization is interested in you”) | N2 to the PCC Connect. |
 | Waiting for organization | The organization accepts and every check passes | Connected | N3 to both people; contact details become visible (BR-13). |
-| Waiting for volunteer | The volunteer expresses interest and every check passes | Connected | N3 to both people. |
-| Waiting for organization | The organization declines | Not selected this time (the volunteer sees it) | No notice; final (BR-16). |
-| No record or Waiting for volunteer | The volunteer chooses “Not for me” | Never shown again | No notice; final (BR-16). |
-| Waiting for organization | The volunteer withdraws the interest | Not listed on either side | N6 to the organization; final. |
-| Connected | The volunteer withdraws | Ended | N6; the spot is free again; contact details are hidden; reminders stop; final. |
-| Waiting or Connected | The organization deletes the opportunity | Opportunity removed | N5 to the volunteer; a connection ends. |
-| Waiting or Connected | An administrator removes the opportunity | Opportunity removed | N5 to the volunteer; the record is kept so that a restore brings it back \[PROPOSED\]. |
-| Waiting for organization or Waiting for volunteer | The opportunity expires, is marked filled or loses its last spot | Unchanged | Accepting is refused with “This opportunity is no longer available.” or “All spots are taken.” |
+| Waiting for PCC Connect | The PCC Connect expresses interest and every check passes | Connected | N3 to both people. |
+| Waiting for organization | The organization declines | Not selected this time (the PCC Connect sees it) | No notice; final (BR-16). |
+| No record or Waiting for PCC Connect | The PCC Connect chooses “Not for me” | Never shown again | No notice; final (BR-16). |
+| Waiting for organization | The PCC Connect withdraws the interest | Not listed on either side | N6 to the organization; final. |
+| Connected | The PCC Connect withdraws | Ended | N6; the spot is free again; contact details are hidden; reminders stop; final. |
+| Waiting or Connected | The organization deletes the opportunity | Opportunity removed | N5 to the PCC Connect; a connection ends. |
+| Waiting or Connected | An administrator removes the opportunity | Opportunity removed | N5 to the PCC Connect; the record is kept so that a restore brings it back \[PROPOSED\]. |
+| Waiting for organization or Waiting for PCC Connect | The opportunity expires, is marked filled or loses its last spot | Unchanged | Accepting is refused with “This opportunity is no longer available.” or “All spots are taken.” |
 | Connected | The opportunity expires | Connected | No change; reminders stop for dates after the end. |
-| Waiting for organization | An edit means the volunteer no longer passes a check | Hidden from the organization | Returns when the volunteer passes again (FR-04). |
-| Waiting or Connected | An administrator deactivates the volunteer | Hidden from the organization | Returns when the account is reactivated. |
-| Waiting or Connected | The volunteer’s account is deleted | Ended (the organization sees “Former volunteer”) | Pending interest withdrawn, connection ended; N6 without a name. |
+| Waiting for organization | An edit means the PCC Connect no longer passes a check | Hidden from the organization | Returns when the PCC Connect passes again (FR-04). |
+| Waiting or Connected | An administrator deactivates the PCC Connect | Hidden from the organization | Returns when the account is reactivated. |
+| Waiting or Connected | The PCC Connect’s account is deleted | Ended (the organization sees “Former PCC Connect”) | Pending interest withdrawn, connection ended; N6 without a name. |
 
 ## E. Matching Engine
 
@@ -2222,10 +2222,10 @@ This section is the one place where the matching rules are defined. Requirements
 
 ### E.1 What the engine does and when it runs
 
-- **One calculation, two lists.** For one volunteer and one opportunity the engine gives one of four results: *closed* (G5 failed), *excluded* (another gate failed), *undecidable* (the profile lacks something a gate needs) or *eligible with a score*. The volunteer’s list (SC-V02 and SC-V08) is one volunteer against every opportunity; the organization’s list (SC-O03) is one opportunity against every volunteer. A third call checks and scores one pair on its own; it serves the volunteers who have already expressed interest, the check at the moment of a response (FR-12) and the notice N4. All three use the same rules, so a pair has the same score wherever it appears.
-- **Computed when asked.** Nothing is stored in advance and no nightly job exists (AC-10.4, AC-11.6). The engine runs (1) when a volunteer opens Discover or Hidden opportunities; (2) when an organization opens Review volunteers for a posting; (3) when a person expresses interest or accepts, to check the gates again (FR-12) and to store the score of that moment as `match_score_tenths`; and (4) after an active opportunity is saved, to find the volunteers who now pass every gate and create the in-app notice N4 for each one who has no N4 for that opportunity yet. N4 is not sent when a volunteer edits a profile; that volunteer sees new matches the next time they open Discover.
-- **Profile not ready.** If the volunteer’s profile is not ready (FR-06: causes, role types, at least one day, city and ZIP code), the list is empty and the page says “Finish your profile to see more opportunities.”
-- **What the engine may read.** Only the column-limited views `v_match_volunteers` and `v_match_opportunities`, the pick-list links (`profile_terms`, `opportunity_terms`, `terms`), `zip_centroids`, `matching_rules`, and the pairs that already have a response. It never receives an email address, phone number, last name or street address (AC-11.8). The date of birth is passed in for the age check only and is never returned.
+- **One calculation, two lists.** For one PCC Connect and one opportunity the engine gives one of four results: *closed* (G5 failed), *excluded* (another gate failed), *undecidable* (the profile lacks something a gate needs) or *eligible with a score*. The PCC Connect’s list (SC-V02 and SC-V08) is one PCC Connect against every opportunity; the organization’s list (SC-O03) is one opportunity against every PCC Connect. A third call checks and scores one pair on its own; it serves the PCC Connects who have already expressed interest, the check at the moment of a response (FR-12) and the notice N4. All three use the same rules, so a pair has the same score wherever it appears.
+- **Computed when asked.** Nothing is stored in advance and no nightly job exists (AC-10.4, AC-11.6). The engine runs (1) when a PCC Connect opens Discover or Hidden opportunities; (2) when an organization opens Review PCC Connects for a posting; (3) when a person expresses interest or accepts, to check the gates again (FR-12) and to store the score of that moment as `match_score_tenths`; and (4) after an active opportunity is saved, to find the PCC Connects who now pass every gate and create the in-app notice N4 for each one who has no N4 for that opportunity yet. N4 is not sent when a PCC Connect edits a profile; that PCC Connect sees new matches the next time they open Discover.
+- **Profile not ready.** If the PCC Connect’s profile is not ready (FR-06: causes, role types, at least one day, city and ZIP code), the list is empty and the page says “Finish your profile to see more opportunities.”
+- **What the engine may read.** Only the column-limited views `v_match_PCC Connects` and `v_match_opportunities`, the pick-list links (`profile_terms`, `opportunity_terms`, `terms`), `zip_centroids`, `matching_rules`, and the pairs that already have a response. It never receives an email address, phone number, last name or street address (AC-11.8). The date of birth is passed in for the age check only and is never returned.
 - **Turned-off pick-list items are ignored.** An item that PCC has turned off counts as not there: it is not required (G2), not listed (S1) and not matched (S2, S3) (AC-10.6). An opportunity whose role type was turned off scores 0 on S2 for everyone.
 - **Pure functions.** The rules live in one module with no database, web or email code (Section E.9), so they can be tested alone.
 
@@ -2233,15 +2233,15 @@ This section is the one place where the matching rules are defined. Requirements
 
 | Value | Form | Meaning |
 | --- | --- | --- |
-| Days free | `mon` `tue` `wed` `thu` `fri` `sat` `sun` | A volunteer ticks at least one. |
+| Days free | `mon` `tue` `wed` `thu` `fri` `sat` `sun` | A PCC Connect ticks at least one. |
 | Time bands | `morning` `afternoon` `evening`; none ticked means any hour | Morning 6:00 am–12:00 pm, afternoon 12:00–5:00 pm, evening 5:00–9:00 pm, Eastern (AC-10.5). |
-| Commitment | `one_time` `short_term` `ongoing` | A volunteer ticks one or more; an opportunity has exactly one. |
-| Season | `year_round` `school_year` `summer` `specific` | One value on the volunteer’s profile. |
-| Format | `in_person` `remote` `either` | Volunteer. |
-| Travel limit | 5, 10, 25 or 50 | Miles, volunteer. |
+| Commitment | `one_time` `short_term` `ongoing` | A PCC Connect ticks one or more; an opportunity has exactly one. |
+| Season | `year_round` `school_year` `summer` `specific` | One value on the PCC Connect’s profile. |
+| Format | `in_person` `remote` `either` | PCC Connect. |
+| Travel limit | 5, 10, 25 or 50 | Miles, PCC Connect. |
 | Work mode | `on_site` `hybrid` `remote` | Opportunity. |
 | Repeats | `none` `weekly` | Opportunity. |
-| Background-check box | 1 willing, 0 not willing, empty never answered | Volunteer; empty only on profiles made before the question existed. |
+| Background-check box | 1 willing, 0 not willing, empty never answered | PCC Connect; empty only on profiles made before the question existed. |
 | Start and end | Local Eastern clock times, no offset | Opportunity **\[PROPOSED\]**. |
 
 ### E.2 Must-pass checks (G1 to G6)
@@ -2253,25 +2253,25 @@ A gate is a yes-or-no check. A pair that fails a gate is never scored and is sho
 1. **G5 first.** If it fails, the pair is dropped without a trace: not listed and not counted as hidden, whatever the other gates would say. (UC-MAT-01 names G5 fifth; applying it first only means a full, paused or answered opportunity is never shown as hidden, as FR-27 requires.)
 2. **Then G1, G2, G3, G4 and G6.** Each gives pass, fail or cannot be decided.
 3. **Any failure excludes the pair.** The reason shown is the first failed gate in the order G1, G2, G3, G4, G6 (Section E.7). A gate that cannot be decided does not change this **\[PROPOSED\]**.
-4. **Otherwise, if any gate cannot be decided,** the pair is undecidable: nobody sees it, and the volunteer sees “Finish your profile to see more opportunities.” once on the page (BR-04, AC-11.2).
+4. **Otherwise, if any gate cannot be decided,** the pair is undecidable: nobody sees it, and the PCC Connect sees “Finish your profile to see more opportunities.” once on the page (BR-04, AC-11.2).
 5. **Otherwise the pair is eligible** and is scored (Sections E.3 and E.4).
 
 **Table E-2. The six must-pass checks.**
 
 | Gate | Check | Passes when | Cannot be decided when | Source |
 | --- | --- | --- | --- | --- |
-| G1 Age | Old enough on the day it starts | The volunteer’s completed years on the opportunity’s start date are at least its minimum age (18 or more, set by the organization). | The profile has no date of birth (older profiles). | **\[CLIENT\]** minimum age (Customer Requirements 3A); **\[TEAM D5\]** |
+| G1 Age | Old enough on the day it starts | The PCC Connect’s completed years on the opportunity’s start date are at least its minimum age (18 or more, set by the organization). | The profile has no date of birth (older profiles). | **\[CLIENT\]** minimum age (Customer Requirements 3A); **\[TEAM D5\]** |
 | G2 Required items | Holds everything marked required | Every skill, credential, language or physical ability the organization marked required is ticked on the profile. “Nice to have” items never exclude. Credentials are self-declared and have no expiry date; PCC verifies nothing. | Never (nothing ticked means nothing held). | **\[CLIENT\]** required credential; **\[TEAM D5\]** |
-| G3 Background check | Willing, if one is required | The opportunity does not require a background check, or the volunteer ticked “I’m willing to complete a background check if a role requires one”. PCC runs, collects and checks nothing; the organization screens after connecting. | The opportunity requires a check and the profile has no answer (older profiles). | **\[CLIENT\]** required background check; **\[TEAM D5\]** |
-| G4 Availability | Time in common | Both (a) the start date is inside the volunteer’s season, and (b) at least one minute of the first occurrence falls on a day the volunteer ticked and inside a time band the volunteer ticked (no band ticked means any hour). | The volunteer ticked no day. | **\[CLIENT\]** availability conflict; **\[TEAM D6a\]** |
+| G3 Background check | Willing, if one is required | The opportunity does not require a background check, or the PCC Connect ticked “I’m willing to complete a background check if a role requires one”. PCC runs, collects and checks nothing; the organization screens after connecting. | The opportunity requires a check and the profile has no answer (older profiles). | **\[CLIENT\]** required background check; **\[TEAM D5\]** |
+| G4 Availability | Time in common | Both (a) the start date is inside the PCC Connect’s season, and (b) at least one minute of the first occurrence falls on a day the PCC Connect ticked and inside a time band the PCC Connect ticked (no band ticked means any hour). | The PCC Connect ticked no day. | **\[CLIENT\]** availability conflict; **\[TEAM D6a\]** |
 | G5 Open and new | Can still be joined and not yet answered | Open: the opportunity is active, its organization is approved, its expiry date has not passed and a spot is left (spots minus confirmed connections). New (suggestions only): the pair has no response recorded (interested, not interested, declined or withdrawn, whoever started it). | Never. | **\[TEAM D5\]** |
-| G6 Place | Right format and within reach | Remote opportunity: the volunteer’s format is remote or either. On-site or hybrid opportunity: the format is in person or either, and the rounded distance (below) is no more than the travel limit. | On-site or hybrid, and the volunteer’s or the opportunity’s ZIP code is missing from the ZIP table. | **\[TEAM D6b\]** fifth exclusion; confirm with Nichole |
+| G6 Place | Right format and within reach | Remote opportunity: the PCC Connect’s format is remote or either. On-site or hybrid opportunity: the format is in person or either, and the rounded distance (below) is no more than the travel limit. | On-site or hybrid, and the PCC Connect’s or the opportunity’s ZIP code is missing from the ZIP table. | **\[TEAM D6b\]** fifth exclusion; confirm with Nichole |
 
 - **Distance.** Straight-line distance between the centers of the two ZIP codes (haversine formula, Earth radius 3,958.8 miles), rounded half up to one decimal. The rounded number is used everywhere: the travel-limit test, the S6 score and the screens. The same ZIP code twice is 0.0 miles. Hybrid counts as on-site. ZIP centers come from `zip_centroids`, loaded by `flask load-zips` (Section L). The method is **\[TEAM D6b\]**; the radius and the one-decimal rounding are **\[PROPOSED\]**.
 - **Age.** Completed years counted on the start date, not on today’s date. A person who is 20 today but turns 21 before the start date is 21 for that opportunity (G-2); a 21st birthday on the start date itself counts (G-19), and one day later does not (G-20).
 - **Season.** School year means September 1 to May 31; summer means June 1 to August 31; all year and specific dates never block. Only the start date is tested **\[TEAM D6a\]**.
 - **Day and time of day.** Clock times are compared as entered, Eastern, with no daylight-saving adjustment **\[PROPOSED\]**. An event that runs past midnight is cut at midnight and each day is judged on its own day and bands. Only the first occurrence is judged; a weekly opportunity repeats on the same weekday at the same hours, so the first occurrence decides **\[PROPOSED\]**.
-- **Answered.** A pair with any interest record is no longer suggested to either side, whoever started it; Table D-5 shows where it appears instead. When someone expresses interest, accepts or confirms (FR-12), and when the organization’s screen lists a volunteer who has already expressed interest, the engine checks that one pair on its own. The “new” half of G5 is not applied then, because the record being acted on is itself the answer; the “open” half, G1 to G4 and G6 are. A pair that does not pass is not shown and cannot be accepted.
+- **Answered.** A pair with any interest record is no longer suggested to either side, whoever started it; Table D-5 shows where it appears instead. When someone expresses interest, accepts or confirms (FR-12), and when the organization’s screen lists a PCC Connect who has already expressed interest, the engine checks that one pair on its own. The “new” half of G5 is not applied then, because the record being acted on is itself the answer; the “open” half, G1 to G4 and G6 are. A pair that does not pass is not shown and cannot be accepted.
 
 ### E.3 Fit scores (S1 to S6)
 
@@ -2281,18 +2281,18 @@ Every eligible pair gets six fit scores from 0 to 100. A fit is an exact fractio
 
 | Score | Criterion (shown on screen as) | Question | Fit, 0 to 100 | Notes |
 | --- | --- | --- | --- | --- |
-| S1 | `skills` (Skill overlap) | How much of what the organization lists does the volunteer hold? | 100 × (listed items the volunteer ticked) ÷ (items listed). Items listed = required + nice to have. 100 when the opportunity lists none. | Required items are always held here (G2). Skills, credentials, languages and physical abilities are all “items”. A volunteer who ticked none gets 0 when items are listed. |
-| S2 | `role_type` (Role-type willingness) | Is this a kind of help the volunteer accepts? | 100 if the opportunity’s role type is one the volunteer ticked, otherwise 0. |  |
-| S3 | `cause` (Cause interest) | Does it support a cause the volunteer cares about? | 100 if the volunteer and the organization share at least one cause, otherwise 0. | An opportunity has no cause of its own; the organization’s causes are used. |
-| S4 | `schedule` (Schedule availability) | How much of it falls inside the volunteer’s free time? | 100 × (minutes of the first occurrence on the volunteer’s days and inside the volunteer’s time bands) ÷ (minutes from start to end). | No band ticked means any hour. A multi-day event is counted day by day. |
-| S5 | `commitment` (Commitment level) | Does the kind of commitment suit? | 100 if the opportunity’s commitment type is one the volunteer ticked, otherwise 0. |  |
+| S1 | `skills` (Skill overlap) | How much of what the organization lists does the PCC Connect hold? | 100 × (listed items the PCC Connect ticked) ÷ (items listed). Items listed = required + nice to have. 100 when the opportunity lists none. | Required items are always held here (G2). Skills, credentials, languages and physical abilities are all “items”. A PCC Connect who ticked none gets 0 when items are listed. |
+| S2 | `role_type` (Role-type willingness) | Is this a kind of help the PCC Connect accepts? | 100 if the opportunity’s role type is one the PCC Connect ticked, otherwise 0. |  |
+| S3 | `cause` (Cause interest) | Does it support a cause the PCC Connect cares about? | 100 if the PCC Connect and the organization share at least one cause, otherwise 0. | An opportunity has no cause of its own; the organization’s causes are used. |
+| S4 | `schedule` (Schedule availability) | How much of it falls inside the PCC Connect’s free time? | 100 × (minutes of the first occurrence on the PCC Connect’s days and inside the PCC Connect’s time bands) ÷ (minutes from start to end). | No band ticked means any hour. A multi-day event is counted day by day. |
+| S5 | `commitment` (Commitment level) | Does the kind of commitment suit? | 100 if the opportunity’s commitment type is one the PCC Connect ticked, otherwise 0. |  |
 | S6 | `distance` (Distance) | How close is it? | Remote: 100. On-site or hybrid: 100 × (1 − miles ÷ travel limit), using the rounded miles. | 100 at 0.0 miles; 0 at exactly the travel limit. |
 
 Table E-4 and Table E-5 show the schedule and distance fits worked out. Section E.8.2 repeats them as test cases.
 
 **Table E-4. Schedule fit (S4) examples.**
 
-| Case | Opportunity | Volunteer days | Time bands | Minutes inside | Total minutes | Fit |
+| Case | Opportunity | PCC Connect days | Time bands | Minutes inside | Total minutes | Fit |
 | --- | --- | --- | --- | --- | --- | --- |
 | S4-1 | Sat 9:00 am to 1:00 pm | Sat | morning | 180 | 240 | 75.0 |
 | S4-2 | Sat 9:00 am to 1:00 pm | Sat | any time | 240 | 240 | 100.0 |
@@ -2303,7 +2303,7 @@ Table E-4 and Table E-5 show the schedule and distance fits worked out. Section 
 | S4-7 | Wed 4:00 pm to 7:00 pm | Wed | afternoon | 60 | 180 | 33.3 |
 | S4-8 | Wed 4:00 pm to 7:00 pm | Mon | afternoon | 0 | 180 | 0.0, and G4 fails |
 
-In S4-5 the volunteer is free Saturday 6:00 am–5:00 pm (660 minutes) and Sunday 6:00 am–12:00 pm (360 minutes). Friday is not a day the volunteer ticked, so Friday’s 7 hours do not count. The fits in the table are shown to one decimal; the engine keeps the exact fraction (1,020 ÷ 2,580).
+In S4-5 the PCC Connect is free Saturday 6:00 am–5:00 pm (660 minutes) and Sunday 6:00 am–12:00 pm (360 minutes). Friday is not a day the PCC Connect ticked, so Friday’s 7 hours do not count. The fits in the table are shown to one decimal; the engine keeps the exact fraction (1,020 ÷ 2,580).
 
 **Table E-5. Distance fit (S6) examples.**
 
@@ -2352,8 +2352,8 @@ AR-2 to AR-5 sit on the label edges and give the labels required by AC-27.3 (85.
 **Order** **\[TEAM D4b\]**. This is the single rule behind BR-20.
 
 1. **Highest score first.** The order uses the score exactly as displayed (whole tenths), so 82.2 comes before 80.0 and nobody ever sees a lower number above a higher one.
-2. **Volunteer’s list (SC-V02).** Equal scores: the posting created earlier comes first (date and time of `opportunities.created_at`), then the lower opportunity id.
-3. **Organization’s list (SC-O03).** Equal scores: the volunteer who signed up earlier comes first (date and time the account was created), then the lower volunteer id. The matching view `v_match_volunteers` carries the sign-up time for this purpose only (Section H). A volunteer who has already expressed interest is marked and keeps this order.
+2. **PCC Connect’s list (SC-V02).** Equal scores: the posting created earlier comes first (date and time of `opportunities.created_at`), then the lower opportunity id.
+3. **Organization’s list (SC-O03).** Equal scores: the PCC Connect who signed up earlier comes first (date and time the account was created), then the lower PCC Connect id. The matching view `v_match_PCC Connects` carries the sign-up time for this purpose only (Section H). A PCC Connect who has already expressed interest is marked and keeps this order.
 4. **“Score unavailable”.** These pairs follow every scored pair, in the same tie order, as one group (AC-11.5).
 5. **Hidden list (SC-V08).** Earlier posting time first, then the lower opportunity id.
 6. **Explicit sorting.** The code sorts by these keys itself and never relies on the order in which the database returns rows (AC-11.4). In the golden world (Section E.8.3) OP102, OP109 and OP108 all score 73.5, and OP102 and OP109 were posted in the same minute, so that example tests every tie rule.
@@ -2374,13 +2374,13 @@ The cut-offs are settings, not code. No screen edits them in release 1, because 
 
 **Table E-8. Matching output shown to each person.**
 
-| Item | Volunteer (SC-V02, SC-V08) | Organization (SC-O03) |
+| Item | PCC Connect (SC-V02, SC-V08) | Organization (SC-O03) |
 | --- | --- | --- |
 | Score with one decimal, and the fit label | Yes | Yes |
 | Six bars behind “See how the match score is calculated”: each fit with one decimal, each weight as a whole number | Yes | No |
 | Up to three “Why we suggested this” sentences | Yes | No |
-| Distance in miles | Yes, on the card and in the sentences | No; the volunteer’s city only (Table C-1) |
-| Hidden opportunities and the reason for each | Yes | No; an organization is never told that a volunteer was left out, or why |
+| Distance in miles | Yes, on the card and in the sentences | No; the PCC Connect’s city only (Table C-1) |
+| Hidden opportunities and the reason for each | Yes | No; an organization is never told that a PCC Connect was left out, or why |
 | The other side’s date of birth, ZIP code or background-check answer | Never | Never |
 
 - **Bars.** Each fit is rounded half up to one decimal for display only. A reader who multiplies the displayed bars by the displayed weights and divides by 100 gets a number within 0.1 of the displayed score (AC-27.2). The sentence under the bars is the one FR-27 requires.
@@ -2388,7 +2388,7 @@ The cut-offs are settings, not code. No screen edits them in release 1, because 
 
 ### E.6 “Why we suggested this” sentences
 
-Each card on SC-V02 shows up to three sentences taken from the fixed templates in Table E-9 (FR-27, AC-27.1). They are built only from the volunteer’s own choices and the opportunity’s public details, so they never show another person’s data. No sentence is written by a language model or typed by an administrator, and an organization never sees them.
+Each card on SC-V02 shows up to three sentences taken from the fixed templates in Table E-9 (FR-27, AC-27.1). They are built only from the PCC Connect’s own choices and the opportunity’s public details, so they never show another person’s data. No sentence is written by a language model or typed by an administrator, and an organization never sees them.
 
 **How the sentences are chosen.**
 
@@ -2407,40 +2407,40 @@ Each card on SC-V02 shows up to three sentences taken from the fixed templates i
 | S3 cause | It supports a cause you chose: {cause}. | The one shared cause | Fit is 100 and one cause is shared |
 | S3 cause | It supports causes you chose: {cause}, {cause}. | The first two shared causes, alphabetical (capital letters ignored) | Fit is 100 and two or more are shared |
 | S4 schedule | It happens when you are free. | nothing | Fit is 100 |
-| S4 schedule | It happens when you are free for {h} of its {H} hours. | h = hours inside the volunteer’s free time; H = hours from start to end; both in tenths of an hour rounded half up, with “.0” dropped | Fit is above 0 and below 100 |
+| S4 schedule | It happens when you are free for {h} of its {H} hours. | h = hours inside the PCC Connect’s free time; H = hours from start to end; both in tenths of an hour rounded half up, with “.0” dropped | Fit is above 0 and below 100 |
 | S5 commitment | The commitment fits what you chose: {type}. | one-time event, short-term project or ongoing role | Fit is 100 |
 | S6 distance | You can do it remotely. | nothing | The opportunity is remote |
-| S6 distance | It is {miles} miles from you, inside your {limit}-mile limit. | The rounded distance (one decimal) and the volunteer’s travel limit | On-site or hybrid, fit above 0 |
+| S6 distance | It is {miles} miles from you, inside your {limit}-mile limit. | The rounded distance (one decimal) and the PCC Connect’s travel limit | On-site or hybrid, fit above 0 |
 | none | It meets every must-have requirement for you. | nothing | No factor qualifies |
 
 “Skills” in the S1 sentences stands for every listed item: skills, credentials, languages and physical abilities. The worked results are in Section E.8.3.
 
 ### E.7 Hidden opportunities: reasons in plain words
 
-The Hidden opportunities list (SC-V08) and the footer on SC-V02 cover the opportunities that fail G1, G2, G3, G4 or G6 for this volunteer (AC-27.4). Each entry gives the title, the organization and one sentence, for the first failed check in the order G1, G2, G3, G4, G6. Opportunities that are full, paused, expired, from an organization that is not approved, or already answered are not hidden opportunities and are not counted (G5), and neither are pairs that cannot be decided; those produce “Finish your profile to see more opportunities.”
+The Hidden opportunities list (SC-V08) and the footer on SC-V02 cover the opportunities that fail G1, G2, G3, G4 or G6 for this PCC Connect (AC-27.4). Each entry gives the title, the organization and one sentence, for the first failed check in the order G1, G2, G3, G4, G6. Opportunities that are full, paused, expired, from an organization that is not approved, or already answered are not hidden opportunities and are not counted (G5), and neither are pairs that cannot be decided; those produce “Finish your profile to see more opportunities.”
 
 **Table E-10. Hidden-reason sentences.**
 
 | Check | Sentence | Filled in with | Example |
 | --- | --- | --- | --- |
 | G1 | You must be at least {age} to join this one. It starts on {date}. | The opportunity’s minimum age and its start date | You must be at least 21 to join this one. It starts on November 21. |
-| G2 | It needs {items}, which your profile doesn’t list. | The required items the volunteer does not hold, alphabetical (capital letters ignored), each in curly double quotes: one, “A”; two, “A” and “B”; three or more, “A”, “B” and 2 more | It needs “Comfortable with outdoor work”, which your profile doesn’t list. |
-| G3 | It asks for volunteers who are willing to do a background check, and your profile says you are not. | nothing | (same) |
+| G2 | It needs {items}, which your profile doesn’t list. | The required items the PCC Connect does not hold, alphabetical (capital letters ignored), each in curly double quotes: one, “A”; two, “A” and “B”; three or more, “A”, “B” and 2 more | It needs “Comfortable with outdoor work”, which your profile doesn’t list. |
+| G3 | It asks for PCC Connects who are willing to do a background check, and your profile says you are not. | nothing | (same) |
 | G4, season | It starts on {date}, but you are only free in {season}. | The start date; “the school year (September to May)” or “the summer (June to August)” | It starts on November 14, but you are only free in the summer (June to August). |
 | G4, no free day | It happens on {days}, and none of those are days you are free. | The weekdays the event covers, in calendar order, joined by commas and “and” | It happens on Tuesday, and none of those are days you are free. |
 | G4, time of day | It runs {when}, outside the times of day you chose. | One day: “9:00 am to 1:00 pm on Saturday”. Several days: “from Friday 5:00 pm to Sunday 12:00 pm” | It runs 9:00 am to 1:00 pm on Saturday, outside the times of day you chose. |
 | G6, remote only | It is in person, and you chose remote only. | nothing | (same) |
 | G6, in person only | It is remote, and you chose in person only. | nothing | (same) |
-| G6, distance | It is {miles} miles away, farther than the {limit} miles you chose. | The rounded distance and the volunteer’s travel limit | It is 27.6 miles away, farther than the 10 miles you chose. |
+| G6, distance | It is {miles} miles away, farther than the {limit} miles you chose. | The rounded distance and the PCC Connect’s travel limit | It is 27.6 miles away, farther than the 10 miles you chose. |
 
-**Which G4 sentence.** If the start date is outside the volunteer’s season, the season sentence; otherwise, if no day of the event is a day the volunteer ticked, the no-free-day sentence; otherwise the time-of-day sentence.
+**Which G4 sentence.** If the start date is outside the PCC Connect’s season, the season sentence; otherwise, if no day of the event is a day the PCC Connect ticked, the no-free-day sentence; otherwise the time-of-day sentence.
 
 **Writing rules.**
 
 - Dates are written as in “November 21”: month name and day, no year, no ordinal. Times use the 12-hour clock with lowercase am or pm. Miles have one decimal.
 - Apostrophes and quotation marks are the curly characters shown. Item names are written exactly as stored, so “Valid driver's license” keeps its straight apostrophe from the pick-list. Tests compare after the normalization rule in Appendix C.
-- The sentences name the posting’s requirement, never the volunteer’s age, date of birth or any other person’s data.
-- Only the first failed check is shown. A volunteer who fixes it may then see another reason, because every profile change is evaluated again from the start.
+- The sentences name the posting’s requirement, never the PCC Connect’s age, date of birth or any other person’s data.
+- Only the first failed check is shown. A PCC Connect who fixes it may then see another reason, because every profile change is evaluated again from the start.
 - **Footer.** “{n} opportunities are hidden because they don’t meet a must-have requirement. See why” on SC-V02. With n = 1 the footer reads “1 opportunity is hidden because it doesn’t meet a must-have requirement. See why” **\[PROPOSED\]**. The count equals the number of entries on SC-V08. With none, the footer is not shown (AC-27.6).
 
 ### E.8 Worked examples (the golden world)
@@ -2449,7 +2449,7 @@ These examples are the contract for the engine (AC-11.7). They happen in an inve
 
 #### E.8.1 The world
 
-**Table E-11. ZIP codes used by the examples.** The program reads these from `zip_centroids`; ZIP code 00099 is deliberately missing (volunteer Zed).
+**Table E-11. ZIP codes used by the examples.** The program reads these from `zip_centroids`; ZIP code 00099 is deliberately missing (PCC Connect Zed).
 
 | ZIP | Latitude | Longitude | Miles from 00001 | Miles from 00002 |
 | --- | --- | --- | --- | --- |
@@ -2470,7 +2470,7 @@ These examples are the contract for the engine (AC-11.7). They happen in an inve
 | Senior Link | Seniors and aging | 00001 |
 | Coastal Trail Alliance | Environment and shared spaces | 00005 |
 
-**Table E-13. Four fully described volunteers.** Priya is a copy of Maya who signed up five days later, to test the tie rule. Every volunteer ticked “I’m willing to complete a background check if a role requires one”.
+**Table E-13. Four fully described PCC Connects.** Priya is a copy of Maya who signed up five days later, to test the tie rule. Every PCC Connect ticked “I’m willing to complete a background check if a role requires one”.
 
 | Item | Jordan | Maya | Luis | Priya |
 | --- | --- | --- | --- | --- |
@@ -2487,9 +2487,9 @@ These examples are the contract for the engine (AC-11.7). They happen in an inve
 | Role types | Event support; Hands-on labor | Hands-on labor | Event support; Hands-on labor | Hands-on labor |
 | Signed up | 2026-09-02 10:00 | 2026-09-15 14:00 | 2026-08-30 09:00 | 2026-09-20 14:00 |
 
-**Table E-14. Twelve more volunteers.** Each is the “standard volunteer” except for what the last column says. The standard volunteer was born 1999-07-07, lives at ZIP 00002, is free on Saturdays at any hour, ticked the one-time commitment and the season `year_round`, chose the format `either` with a 25-mile limit, is willing to complete a background check, ticked no skills, and chose the cause Hunger and food security and the role type Hands-on labor.
+**Table E-14. Twelve more PCC Connects.** Each is the “standard PCC Connect” except for what the last column says. The standard PCC Connect was born 1999-07-07, lives at ZIP 00002, is free on Saturdays at any hour, ticked the one-time commitment and the season `year_round`, chose the format `either` with a 25-mile limit, is willing to complete a background check, ticked no skills, and chose the cause Hunger and food security and the role type Hands-on labor.
 
-| Name | Signed up | Differs from the standard volunteer by |
+| Name | Signed up | Differs from the standard PCC Connect by |
 | --- | --- | --- |
 | Ana | 2026-09-21 10:00 | nothing, except that an interest record for OP101 already exists |
 | Tom | 2026-09-22 10:00 | no date of birth stored (an older profile) |
@@ -2584,7 +2584,7 @@ OP102, OP109 and OP108 tie at 73.5. OP102 and OP109 were created in the same min
 | OP106 Board Meeting Support | Riverbend Food Pantry | G4 | It happens on Tuesday, and none of those are days you are free. |
 | OP110 Meal Delivery Driver | Senior Link | G2 | It needs “Valid driver's license”, which your profile doesn’t list. |
 
-#### E.8.4 Cases J2 and J3: same volunteer, other weights
+#### E.8.4 Cases J2 and J3: same PCC Connect, other weights
 
 **Table E-20. Jordan’s list with the weights 40 / 20 / 10 / 10 / 10 / 10 (case J2) and with weights that add up to 95 (case J3).** The fits are the same as in Table E-17; only the weights differ. Case J3 uses 30 / 20 / 15 / 15 / 10 / 5.
 
@@ -2602,11 +2602,11 @@ Case J2: OP111 moves to first place (80.0) and OP101 falls to second (77.2). Ski
 
 #### E.8.5 Cases OL1 and OL2: the organization’s side of OP101
 
-Riverbend Food Pantry reviews volunteers for OP101 (Saturday Pantry Sorting, Saturday November 14, 9:00 am to 1:00 pm, ZIP 00002, nice to have: CPR or First Aid certified, and Can lift 25 pounds or more). All sixteen volunteers are evaluated. Ana has already expressed interest.
+Riverbend Food Pantry reviews PCC Connects for OP101 (Saturday Pantry Sorting, Saturday November 14, 9:00 am to 1:00 pm, ZIP 00002, nice to have: CPR or First Aid certified, and Can lift 25 pounds or more). All sixteen PCC Connects are evaluated. Ana has already expressed interest.
 
-**Table E-21. Suggested volunteers for OP101 (case OL1).**
+**Table E-21. Suggested PCC Connects for OP101 (case OL1).**
 
-| # | Volunteer | Signed up | Fits S1 / S2 / S3 / S4 / S5 / S6 | Score | Label |
+| # | PCC Connect | Signed up | Fits S1 / S2 / S3 / S4 / S5 / S6 | Score | Label |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Luis | 2026-08-30 09:00 | 100.0 / 100.0 / 100.0 / 100.0 / 100.0 / 86.2 | 98.6 | Excellent fit |
 | 2 | Jordan | 2026-09-02 10:00 | 50.0 / 100.0 / 100.0 / 100.0 / 100.0 / 72.4 | 82.2 | Good fit |
@@ -2620,9 +2620,9 @@ Riverbend Food Pantry reviews volunteers for OP101 (Saturday Pantry Sorting, Sat
 
 Ties: Maya and Priya (81.25 exactly, shown as 81.3) are ordered by sign-up time; Sam and Ben (70.0) by sign-up time; Dee and Lou (35.0) signed up in the same minute, so the lower id comes first. Luis signed up first of all, but order is by score first. Zoe’s distance fit is 72.4 (6.9 miles of 25).
 
-**Table E-22. Volunteers not in Table E-21, and why.** The organization is not told any of these reasons.
+**Table E-22. PCC Connects not in Table E-21, and why.** The organization is not told any of these reasons.
 
-| Volunteer | Why not suggested |
+| PCC Connect | Why not suggested |
 | --- | --- |
 | Ana | Has already expressed interest, so not suggested again; see Table E-23. |
 | Tom | G1 cannot be decided: no date of birth is stored. |
@@ -2634,7 +2634,7 @@ Ties: Maya and Priya (81.25 exactly, shown as 81.3) are ordered by sign-up time;
 
 **Table E-23. Pairs that already have a record, checked on their own (case OL2).** The “new” half of G5 is not applied.
 
-| Volunteer and record | Result | Score | What the organization sees |
+| PCC Connect and record | Result | Score | What the organization sees |
 | --- | --- | --- | --- |
 | Ana, who expressed interest in OP101 | pass | 70.0 Good fit | Shown on the organization’s screen, marked as interested |
 | Nora, who expressed interest in OP101 and then changed the season to summer | fail G4 | — | Not shown (Table D-5) |
@@ -2643,14 +2643,14 @@ Ties: Maya and Priya (81.25 exactly, shown as 81.3) are ordered by sign-up time;
 
 #### E.8.6 Gate cases and wording cases
 
-**Table E-24. One pair at a time.** The sentence is the one the volunteer would read on the hidden list; for “undecidable” and “closed” results nothing is shown to anyone.
+**Table E-24. One pair at a time.** The sentence is the one the PCC Connect would read on the hidden list; for “undecidable” and “closed” results nothing is shown to anyone.
 
-| Case | Volunteer | Opportunity | Result | Check | Sentence shown |
+| Case | PCC Connect | Opportunity | Result | Check | Sentence shown |
 | --- | --- | --- | --- | --- | --- |
 | G-1 | Sam | OP110 | excluded | G1 | You must be at least 21 to join this one. It starts on November 21. |
 | G-2 | Zoe | OP110 | passes | — | — |
 | G-3 | Jordan | OP104 | excluded | G2 | It needs “Comfortable with outdoor work”, which your profile doesn’t list. |
-| G-4 | Dee | OP111 | excluded | G3 | It asks for volunteers who are willing to do a background check, and your profile says you are not. |
+| G-4 | Dee | OP111 | excluded | G3 | It asks for PCC Connects who are willing to do a background check, and your profile says you are not. |
 | G-5 | Nora | OP101 | excluded | G4 | It starts on November 14, but you are only free in the summer (June to August). |
 | G-6 | Jordan | OP106 | excluded | G4 | It happens on Tuesday, and none of those are days you are free. |
 | G-7 | Evan | OP101 | excluded | G4 | It runs 9:00 am to 1:00 pm on Saturday, outside the times of day you chose. |
@@ -2668,13 +2668,13 @@ Ties: Maya and Priya (81.25 exactly, shown as 81.3) are ordered by sign-up time;
 | G-19 | Zoe (born Nov 21) | OP110 | passes | — | — |
 | G-20 | Zoe (born Nov 22) | OP110 | excluded | G1 | You must be at least 21 to join this one. It starts on November 21. |
 
-Notes. G-2, G-19 and G-20 test the age rule: Zoe is 20 on November 9 and turns 21 on November 15, so Zoe is 21 on the start date and passes; a volunteer born on November 21, 2005 turns 21 on the start date itself and passes; one born a day later is 20 and fails. G-1: Sam also lacks the driver’s license, but the first failed check in the order G1, G2, G3, G4, G6 is the one shown. G-14: Tom’s date of birth is missing (G1 cannot be decided) but OP104 asks for an item Tom does not hold, so G2 fails and the pair is excluded with that sentence; a failed check outranks an undecidable one. G-15 to G-18: a pair that is filled, paused, expired or from an organization that is not approved is closed and is not counted as hidden.
+Notes. G-2, G-19 and G-20 test the age rule: Zoe is 20 on November 9 and turns 21 on November 15, so Zoe is 21 on the start date and passes; a PCC Connect born on November 21, 2005 turns 21 on the start date itself and passes; one born a day later is 20 and fails. G-1: Sam also lacks the driver’s license, but the first failed check in the order G1, G2, G3, G4, G6 is the one shown. G-14: Tom’s date of birth is missing (G1 cannot be decided) but OP104 asks for an item Tom does not hold, so G2 fails and the pair is excluded with that sentence; a failed check outranks an undecidable one. G-15 to G-18: a pair that is filled, paused, expired or from an organization that is not approved is closed and is not counted as hidden.
 
 **Table E-25. Wording cases.**
 
 | Case | Pair | Check | Sentence shown |
 | --- | --- | --- | --- |
-| W-1 | A volunteer free Friday mornings only; an event from Friday 5:00 pm to Sunday 12:00 pm | G4, time of day | It runs from Friday 5:00 pm to Sunday 12:00 pm, outside the times of day you chose. |
+| W-1 | A PCC Connect free Friday mornings only; an event from Friday 5:00 pm to Sunday 12:00 pm | G4, time of day | It runs from Friday 5:00 pm to Sunday 12:00 pm, outside the times of day you chose. |
 | W-2 | Sam; an opportunity that requires Accounting or bookkeeping and CPA | G2, two items | It needs “Accounting or bookkeeping” and “CPA”, which your profile doesn’t list. |
 | W-3 | Sam; an opportunity that requires four items Sam does not hold (Accounting or bookkeeping, CPA, Legal knowledge, Licensed attorney) | G2, four items | It needs “Accounting or bookkeeping”, “CPA” and 2 more, which your profile doesn’t list. |
 
@@ -2712,15 +2712,15 @@ Each matching test in Section K names the case ids it uses in its Inputs column,
 
 | Object and field | Type | Meaning and source |
 | --- | --- | --- |
-| `Volunteer.id` | integer | The volunteer profile id (`v_match_volunteers.volunteer_id`) |
-| `Volunteer.first_name` | text | First name; shown only on the organization’s card |
-| `Volunteer.created_at` | text, `YYYY-MM-DDTHH:MM:SS` | When the account was created; the tie-break of E.5 (Section H adds it to the view) |
-| `Volunteer.birth_date` | date or none | Used for G1 only; none for older profiles |
-| `Volunteer.zip` | text | `zip_code` |
-| `Volunteer.days`, `times`, `commitments` | sets of codes | Table E-1; an empty `times` means any hour |
-| `Volunteer.season`, `fmt`, `travel` | text, text, integer | `seasonality`, `format`, `travel_miles` |
-| `Volunteer.consent` | 1, 0 or none | The background-check box |
-| `Volunteer.skills`, `causes`, `roles` | sets of pick-list names | Active items from `profile_terms` |
+| `PCC Connect.id` | integer | The PCC Connect profile id (`v_match_PCC Connects.PCC Connect_id`) |
+| `PCC Connect.first_name` | text | First name; shown only on the organization’s card |
+| `PCC Connect.created_at` | text, `YYYY-MM-DDTHH:MM:SS` | When the account was created; the tie-break of E.5 (Section H adds it to the view) |
+| `PCC Connect.birth_date` | date or none | Used for G1 only; none for older profiles |
+| `PCC Connect.zip` | text | `zip_code` |
+| `PCC Connect.days`, `times`, `commitments` | sets of codes | Table E-1; an empty `times` means any hour |
+| `PCC Connect.season`, `fmt`, `travel` | text, text, integer | `seasonality`, `format`, `travel_miles` |
+| `PCC Connect.consent` | 1, 0 or none | The background-check box |
+| `PCC Connect.skills`, `causes`, `roles` | sets of pick-list names | Active items from `profile_terms` |
 | `Opportunity.id`, `title`, `org` | integer, text, text | The posting and its organization’s name |
 | `Opportunity.org_causes` | set of names | The organization’s causes (active items) |
 | `Opportunity.role`, `commitment`, `work_mode`, `recurrence` | text | Role type name; Table E-1 codes |
@@ -2745,8 +2745,8 @@ Each matching test in Section K names the case ids it uses in its Inputs column,
 | `weights_valid(w)`, `exact_score(f, w)`, `score_tenths(f, w)` | The checks and arithmetic of E.4; the score is none when the weights are not valid |
 | `reasons(...)` | Up to three sentences (E.6) |
 | `evaluate_pair(v, o, zips, w, today)` | One pair on its own, without the “new” half of G5 |
-| `volunteer_list(v, opps, zips, w, answered, today)` | The ranked cards, the hidden entries and the pairs that need a finished profile |
-| `organization_list(o, vols, zips, w, answered, today)` | The ranked suggestions and the reason each other volunteer is absent |
+| `PCC Connect_list(v, opps, zips, w, answered, today)` | The ranked cards, the hidden entries and the pairs that need a finished profile |
+| `organization_list(o, vols, zips, w, answered, today)` | The ranked suggestions and the reason each other PCC Connect is absent |
 
 The weights are a dictionary with the six criterion names exactly as `matching_rules.criterion` stores them: `skills`, `role_type`, `cause`, `schedule`, `commitment`, `distance`.
 
@@ -2763,10 +2763,10 @@ The weights are a dictionary with the six criterion names exactly as `matching_r
 
 | Moment | Call | Then |
 | --- | --- | --- |
-| Discover (SC-V02) and Hidden opportunities (SC-V08) | `volunteer_list` for the signed-in volunteer against every active, approved, unexpired posting; `answered` holds the postings the volunteer already has a record for | Show the ranked cards, the footer count and, if any pair needs a finished profile, the message of E.2 |
-| Review volunteers (SC-O03) | `organization_list` for the suggestions, and `evaluate_pair` for each volunteer who has expressed interest | Merge in the order of E.5; show only pairs that pass |
+| Discover (SC-V02) and Hidden opportunities (SC-V08) | `PCC Connect_list` for the signed-in PCC Connect against every active, approved, unexpired posting; `answered` holds the postings the PCC Connect already has a record for | Show the ranked cards, the footer count and, if any pair needs a finished profile, the message of E.2 |
+| Review PCC Connects (SC-O03) | `organization_list` for the suggestions, and `evaluate_pair` for each PCC Connect who has expressed interest | Merge in the order of E.5; show only pairs that pass |
 | A person expresses interest, accepts or confirms | `evaluate_pair` on fresh data inside the same database transaction | If the pair does not pass, refuse as FR-12 says; otherwise store `match_score_tenths` with the response |
-| An active posting is saved | `organization_list` for that posting | Create N4 for each listed volunteer who has none for it yet; an error here is logged and never undoes the save |
+| An active posting is saved | `organization_list` for that posting | Create N4 for each listed PCC Connect who has none for it yet; an error here is logged and never undoes the save |
 
 **Checks Codex must run.**
 
@@ -2782,13 +2782,13 @@ Prototype D is the interface the client chose **\[CLIENT\]** **\[TEAM D12\]**. T
 
 ### F.1 How to read this section
 
-- **Prototype D.** It is a clickable picture titled “VOLUNTR Together” (phone and computer layouts, sample data, nothing saved). It has no sign-in, no organization sign-up form and no notifications page. This section keeps its look and layout and adds what is missing. The words on the prototype are not binding; the words in this section are.
+- **Prototype D.** It is a clickable picture titled “PCC Connect Together” (phone and computer layouts, sample data, nothing saved). It has no sign-in, no organization sign-up form and no notifications page. This section keeps its look and layout and adds what is missing. The words on the prototype are not binding; the words in this section are.
 - **Screen entries.** Each entry starts with a line of facts (who can open it, the address, requirements, use cases, whether Prototype D shows it, and the state of the built slice 1). Then come **Shows**, **Actions**, **States and messages**, **Layout** and **Notes**.
 - **Exact text.** Text in curly double quotes, like “Thanks. We’ll tell the organization.”, is the exact text the screen shows; tests compare it (after the curly-quote rule in Appendix C). Text in {braces} is filled in by the system. Text without quotes describes what to show; Codex words it in plain language and follows the word list in Appendix C (BR-17).
-- **Slice 1.** “Built” means the page already exists in the application delivered in slice 1 (sign-up, sign-in, email confirmation, password reset, two-step sign-in, the volunteer profile steps, the organization profile, organization approval, users, pick-lists). “Rework” means it exists but must change to match this section. “New” means it does not exist yet. Codex keeps what is built and tested and changes only what this section says.
+- **Slice 1.** “Built” means the page already exists in the application delivered in slice 1 (sign-up, sign-in, email confirmation, password reset, two-step sign-in, the PCC Connect profile steps, the organization profile, organization approval, users, pick-lists). “Rework” means it exists but must change to match this section. “New” means it does not exist yet. Codex keeps what is built and tested and changes only what this section says.
 - **Server-built pages.** Every page is HTML built on the server (Flask and Jinja2) and every form is an ordinary form post, so every action works with JavaScript turned off. JavaScript is used only for the conveniences in Table F-4, each of which has a plain equivalent. Every action that changes data is a POST with a CSRF token; opening a page never changes anything, except the two email links described in Section I.5. The server enforces every rule; hiding a button is never the only protection (Section C.8).
 - **Standard messages.** “Standard failure” and “standard not-allowed” mean the two messages defined in D.1. A page that does not exist for the person (for example another organization’s opportunity) gives the not-allowed page with status 403, and an address that does not exist gives “Page not found” (404).
-- **Words people see.** The product name comes from Site details (FR-36) and starts as “VOLUNTR”. “Pitt County Cares” is written in full on the header and “PCC” elsewhere.
+- **Words people see.** The product name comes from Site details (FR-36) and starts as “PCC Connect”. “Pitt County Cares” is written in full on the header and “PCC” elsewhere.
 
 ### F.2 Look and feel
 
@@ -2822,20 +2822,20 @@ Every page, public or signed in, is built from the same frame, top to bottom.
 
 1. **Skip link.** First on the page: “Skip to main content”.
 2. **Call PCC bar.** “Prefer to talk to someone? Call PCC: {phone}”, with the phone number as a call link. It shows on every page (AC-39.1), with the number from Site details (FR-36). On a phone it is one line above the header.
-3. **Header.** The product name with “by Pitt County Cares”; the three text-size buttons “A”, “A”, “A” (spoken as “Text size: standard”, “Text size: large”, “Text size: largest”; the current one is marked); then, for a visitor, “Sign in” and “Start sign-up”; for a signed-in person, the bell (volunteers and organizations only) with “Notifications” and the unread count, “Account” and “Sign out”. The text size is kept in a small cookie named `pcc_text` (1, 2 or 3; no personal data), set by a form, so it works without JavaScript and applies to the next page too (AC-39.2).
+3. **Header.** The product name with “by Pitt County Cares”; the three text-size buttons “A”, “A”, “A” (spoken as “Text size: standard”, “Text size: large”, “Text size: largest”; the current one is marked); then, for a visitor, “Sign in” and “Start sign-up”; for a signed-in person, the bell (PCC Connects and organizations only) with “Notifications” and the unread count, “Account” and “Sign out”. The text size is kept in a small cookie named `pcc_text` (1, 2 or 3; no personal data), set by a form, so it works without JavaScript and applies to the next page too (AC-39.2).
 4. **Messages.** Success, information and error messages appear under the header and are announced to screen readers.
 5. **Banners.** “Please confirm your email address. We sent a link to {email}.” with a “Send the link again” button, until the address is confirmed; the organization banners of FR-29 on O01 and O02.
 6. **Main.** The page content, with one `h1`.
 7. **Tab bar (phones).** The signed-in navigation of Table F-2 at the bottom of the screen.
-8. **Footer.** “PCC does not screen or vet volunteers or organizations. Organizations are responsible for their own screening and supervision.”, the links “Terms of use” and “Privacy”, and “Need help? Call PCC at {phone}.”
+8. **Footer.** “PCC does not screen or vet PCC Connects or organizations. Organizations are responsible for their own screening and supervision.”, the links “Terms of use” and “Privacy”, and “Need help? Call PCC at {phone}.”
 
 **Table F-2. Navigation by role.**
 
 | Role | Items, in order | Badge | Phone tab bar |
 | --- | --- | --- | --- |
 | Visitor | “Sign in”, “Start sign-up” in the header; “Register an organization” on the landing, sign-in and sign-up pages | — | None |
-| Volunteer | Home (SC-V01), Discover (V02), Saved (V03), Connections (V04), Profile (V06) | Saved: number of saved items. Home: unread notices | The same five |
-| Organization (approved) | Home (O01), Opportunities (O02), Review volunteers (O03), Post an opportunity (O04), Connections (O06), Organization (O05) | Review volunteers: volunteers who expressed interest and wait for an answer. Home: unread notices | Home, Opportunities, Review, Post, Connections. Organization details are a Home tile and a link on Account |
+| PCC Connect | Home (SC-V01), Discover (V02), Saved (V03), Connections (V04), Profile (V06) | Saved: number of saved items. Home: unread notices | The same five |
+| Organization (approved) | Home (O01), Opportunities (O02), Review PCC Connects (O03), Post an opportunity (O04), Connections (O06), Organization (O05) | Review PCC Connects: PCC Connects who expressed interest and wait for an answer. Home: unread notices | Home, Opportunities, Review, Post, Connections. Organization details are a Home tile and a link on Account |
 | Organization (not approved) | “Waiting for approval” (P12) and Account only | — | None |
 | Administrator | Home (A01), Approvals (A02), Attention (A04), Reports (A05), Matching (A07), Users (A08), Moderation (A10), Pick-lists (A11), Export (A06), Activity log (A12), Backups (A13), Site details (A14) | Approvals: organizations waiting | Home, Approvals, Attention, Reports, More (goes to the tool list on Home) |
 
@@ -2864,7 +2864,7 @@ The client asked for pages that older users can read and that work on phones **\
 | UI-10 | **No surprises.** No pop-up boxes (every confirmation is a page), no automatic refresh, no moving or flashing content, and animation respects the “reduce motion” setting. A session ends only after 12 hours and sign-in returns the person to the page. | Review; TC-UI |
 | UI-11 | **Forms on phones.** Fields use the right keyboard (email, number pad for ZIP and phone, date) and the right autofill hint (name, email, telephone, postal code, new or current password). Pasting into any field is allowed. Text fields are at least 18 px so phones do not zoom. | Manual check on a phone |
 | UI-12 | **Phone layout.** No sideways scrolling at 320 px in portrait or landscape; the Call PCC number dials when tapped; the tab bar never covers a button. | Manual check |
-| UI-13 | **Screen readers.** Messages are announced; the logo has the text “{organization name} logo”; initials in place of a logo are hidden from screen readers; the Discover counter is text (“Opportunity 1 of 6”); the “A A A” buttons say what they do and which is current. | A pass with a screen reader (VoiceOver or NVDA) on sign-up, Discover and Review volunteers |
+| UI-13 | **Screen readers.** Messages are announced; the logo has the text “{organization name} logo”; initials in place of a logo are hidden from screen readers; the Discover counter is text (“Opportunity 1 of 6”); the “A A A” buttons say what they do and which is current. | A pass with a screen reader (VoiceOver or NVDA) on sign-up, Discover and Review PCC Connects |
 | UI-14 | **A way without the screen.** Every page shows the Call PCC bar. PCC can sit with a person and enter the sign-up form with them; there is no separate phone sign-up in release 1 (Table F-12, item 3). | Review |
 | UI-15 | **No JavaScript needed.** With scripts turned off every form can be submitted and every page read. | Run the main journeys with scripts off |
 | UI-16 | **Automated scan.** An accessibility scan reports no serious or critical problems on any screen at 320 px and 1280 px. | Section K, TC-UI |
@@ -2879,7 +2879,7 @@ These parts appear on several screens. Each screen entry names the part and adds
 | --- | --- | --- |
 | Call PCC bar | Every page | F.3. |
 | Text-size buttons | Header | F.3. A small form per button; no JavaScript. |
-| Bell | Header (volunteers, organizations) | The word “Notifications” and the unread count in a badge; links to S01. A count of zero shows no badge. |
+| Bell | Header (PCC Connects, organizations) | The word “Notifications” and the unread count in a badge; links to S01. A count of zero shows no badge. |
 | Message | Under the header | Success (green), information (blue) or error (red) box with the message in words. |
 | Error summary | Top of a form that came back with problems | UI-06. |
 | Confirm page | Withdraw, delete, remove, reject, permanent deletion | A page, never a pop-up. The heading says what will happen. If it cannot be undone it says “This cannot be undone.” The main button is red and named for the action (“Withdraw from this opportunity”); beside it is a “Cancel” link that changes nothing. Opening the page changes nothing; pressing the button is the POST. |
@@ -2908,26 +2908,26 @@ These parts appear on several screens. Each screen entry names the part and adds
 | SC-P05 | Two-step code | After a correct password | `/account/mfa/verify` | FR-23 | Part | Built |
 | SC-P06 | Forgot password | Visitor | `/account/forgot` | FR-22 | No | Built |
 | SC-P07 | Reset password | Visitor with a link | `/account/reset/{token}` | FR-22 | No | Built |
-| SC-P08 | Volunteer sign-up wizard (6 steps) | Visitor, then volunteer | `/account/signup/volunteer` (step 1); `/volunteer/profile/like`, `willing`, `can`, `when` (steps 2 to 5); `/volunteer/profile/review` (step 6) | FR-06, FR-10, FR-22 | Yes | Rework |
+| SC-P08 | PCC Connect sign-up wizard (6 steps) | Visitor, then PCC Connect | `/account/signup/PCC Connect` (step 1); `/PCC Connect/profile/like`, `willing`, `can`, `when` (steps 2 to 5); `/PCC Connect/profile/review` (step 6) | FR-06, FR-10, FR-22 | Yes | Rework |
 | SC-P09 | Organization sign-up | Visitor | `/account/signup/organization` | FR-01, FR-22 | No | Rework |
 | SC-P10 | Check your email | Newly registered person | `/account/check-email` | FR-01, FR-06, FR-22 | No | New |
 | SC-P11 | Email confirmed or link problem | Anyone with a link | `/account/verify/{token}` | FR-22, FR-31 | No | Built |
 | SC-P12 | Waiting for PCC approval | Organization not yet approved | `/organization` | FR-01, FR-16 | No | Rework |
-| SC-S01 | Notifications | Volunteer, organization | `/notifications` | FR-25 | No | New |
+| SC-S01 | Notifications | PCC Connect, organization | `/notifications` | FR-25 | No | New |
 | SC-S02 | Account | Any signed-in person | `/account/settings` and its sub-pages | FR-22, FR-23, FR-26, FR-30 | No | Rework |
 | SC-S03 | Two-step set-up | Organization, administrator | `/account/mfa/setup` | FR-23 | Part | Built |
 | SC-S04 | Error pages | Anyone | any address | FR-39 | No | Rework |
-| SC-V01 | Home | Volunteer | `/volunteer` | FR-08 | Yes | Rework |
-| SC-V02 | Discover | Volunteer | `/volunteer/discover?n={k}` | FR-08, FR-09, FR-12, FR-27 | Yes | New |
-| SC-V03 | Saved | Volunteer | `/volunteer/saved` | FR-09 | Yes | New |
-| SC-V04 | Connections | Volunteer | `/volunteer/connections` | FR-12, FR-14, FR-24 | Yes | New |
-| SC-V05 | Connection detail | Volunteer | `/volunteer/connections/{interest_id}` | FR-14, FR-24 | Yes | New |
-| SC-V06 | Profile | Volunteer | `/volunteer/profile` | FR-07 | Yes | New |
-| SC-V07 | Edit profile | Volunteer | `/volunteer/profile/{about\|like\|willing\|can\|when}` | FR-07, FR-10 | No | Rework |
-| SC-V08 | Hidden opportunities | Volunteer | `/volunteer/hidden` | FR-27 | Part | New |
+| SC-V01 | Home | PCC Connect | `/PCC Connect` | FR-08 | Yes | Rework |
+| SC-V02 | Discover | PCC Connect | `/PCC Connect/discover?n={k}` | FR-08, FR-09, FR-12, FR-27 | Yes | New |
+| SC-V03 | Saved | PCC Connect | `/PCC Connect/saved` | FR-09 | Yes | New |
+| SC-V04 | Connections | PCC Connect | `/PCC Connect/connections` | FR-12, FR-14, FR-24 | Yes | New |
+| SC-V05 | Connection detail | PCC Connect | `/PCC Connect/connections/{interest_id}` | FR-14, FR-24 | Yes | New |
+| SC-V06 | Profile | PCC Connect | `/PCC Connect/profile` | FR-07 | Yes | New |
+| SC-V07 | Edit profile | PCC Connect | `/PCC Connect/profile/{about\|like\|willing\|can\|when}` | FR-07, FR-10 | No | Rework |
+| SC-V08 | Hidden opportunities | PCC Connect | `/PCC Connect/hidden` | FR-27 | Part | New |
 | SC-O01 | Home | Approved organization | `/organization` | FR-04, FR-29 | Yes | Rework |
 | SC-O02 | Opportunities | Approved organization | `/organization/opportunities` | FR-04, FR-28, FR-29 | Yes | New |
-| SC-O03 | Review volunteers | Approved organization | `/organization/review?opportunity={id}` | FR-05, FR-12 | Yes | New |
+| SC-O03 | Review PCC Connects | Approved organization | `/organization/review?opportunity={id}` | FR-05, FR-12 | Yes | New |
 | SC-O04 | Post, edit or copy an opportunity | Approved organization | `/organization/opportunities/new`, `/{id}/edit`, `/{id}/copy` | FR-03, FR-04, FR-28 | Yes | New |
 | SC-O05 | Organization details | Organization | `/organization/profile` | FR-02 | Yes | Rework |
 | SC-O06 | Connections | Approved organization | `/organization/connections` and `/{interest_id}` | FR-14 | No | New |
@@ -2947,8 +2947,8 @@ These parts appear on several screens. Each screen entry names the part and adds
 | SC-A14 | Site details | Administrator | `/admin/site` | FR-36 | No | New |
 | SC-A15 | Invite an administrator | Administrator | `/admin/users/new-admin` | FR-31 | No | Rework |
 
-- **Addresses are fixed.** Where slice 1 already has an address it is kept so the 96 built tests keep working; the new addresses follow the same pattern (`/volunteer/…`, `/organization/…`, `/admin/…`, `/account/…`). A trailing slash is ignored.
-- **Home by role.** After sign-in a volunteer goes to `/volunteer`, an organization to `/organization` (O01 or P12 depending on its status) and an administrator to `/admin`.
+- **Addresses are fixed.** Where slice 1 already has an address it is kept so the 96 built tests keep working; the new addresses follow the same pattern (`/PCC Connect/…`, `/organization/…`, `/admin/…`, `/account/…`). A trailing slash is ignored.
+- **Home by role.** After sign-in a PCC Connect goes to `/PCC Connect`, an organization to `/organization` (O01 or P12 depending on its status) and an administrator to `/admin`.
 
 ### F.7 Public screens
 
@@ -2956,7 +2956,7 @@ These parts appear on several screens. Each screen entry names the part and adds
 
 Who: anyone (a signed-in person is sent to their own Home) · Address: `/` · FR-39 · UC-VOL-01, UC-ORG-01 · Prototype D: yes · Slice 1: rework
 
-- **Shows.** The small heading “PITT COUNTY CARES · VOLUNTR”; the page heading “Find volunteer work in Pitt County that fits your skills and your schedule”; the sentence “Tell us what you care about, what you’re good at and when you’re free. We’ll match you with local organizations that need exactly that.”; the main button “Start sign-up” with “About 10 minutes · Free · 18 and older” beside it; the five steps (1 About you: name, email and date of birth. 2 What you like to do: causes you care about. 3 What you’re willing to do: kinds of roles you would accept. 4 What you can do: skills, credentials and languages. 5 When you’re free: days, times and how far you’ll travel); three promise cards (“Your contact details stay private”, “Matches, not a long list” with “You’ll see the opportunities that fit you best first, and why.”, and “Change anything later”); a box “Representing a nonprofit? Organizations register separately and are approved by PCC before posting opportunities.” with the button “Register an organization”; the line “Already have an account? Sign in”; and “Prefer to talk to someone first? Call PCC at {phone}.”. The five steps and the promise come from FR-39.
+- **Shows.** The small heading “PITT COUNTY CARES · PCC Connect”; the page heading “Find PCC Connect work in Pitt County that fits your skills and your schedule”; the sentence “Tell us what you care about, what you’re good at and when you’re free. We’ll match you with local organizations that need exactly that.”; the main button “Start sign-up” with “About 10 minutes · Free · 18 and older” beside it; the five steps (1 About you: name, email and date of birth. 2 What you like to do: causes you care about. 3 What you’re willing to do: kinds of roles you would accept. 4 What you can do: skills, credentials and languages. 5 When you’re free: days, times and how far you’ll travel); three promise cards (“Your contact details stay private”, “Matches, not a long list” with “You’ll see the opportunities that fit you best first, and why.”, and “Change anything later”); a box “Representing a nonprofit? Organizations register separately and are approved by PCC before posting opportunities.” with the button “Register an organization”; the line “Already have an account? Sign in”; and “Prefer to talk to someone first? Call PCC at {phone}.”. The five steps and the promise come from FR-39.
 - **Actions.** “Start sign-up” opens SC-P08 step 1. “Register an organization” opens SC-P09. “Sign in” opens SC-P04.
 - **States and messages.** One state. The product name in the heading follows Site details.
 - **Layout.** Phone: one column, full-width buttons. Computer: the text and buttons on the left, the five steps on the right.
@@ -2966,7 +2966,7 @@ Who: anyone (a signed-in person is sent to their own Home) · Address: `/` · FR
 
 Who: anyone · Address: `/terms`, `/privacy` · FR-39 · UC-VOL-01, UC-ORG-01 · Prototype D: part (one pop-up) · Slice 1: rework
 
-- **Shows.** Plain-language pages with the text of Appendix D and the date of the version. They say, in the first lines: “Your contact details stay private until you and an organization both agree to connect. PCC does not screen, vet or supervise volunteers or organizations. Organizations are responsible for their own screening. Volunteers must be 18 or older.” The privacy page also lists what each person sees (Table C-1), how long records are kept (FR-38), the backup period, the two small cookies (sign-in session and text size), and that PCC may use volunteers’ details for its own reporting and communication (FR-21).
+- **Shows.** Plain-language pages with the text of Appendix D and the date of the version. They say, in the first lines: “Your contact details stay private until you and an organization both agree to connect. PCC does not screen, vet or supervise PCC Connects or organizations. Organizations are responsible for their own screening. PCC Connects must be 18 or older.” The privacy page also lists what each person sees (Table C-1), how long records are kept (FR-38), the backup period, the two small cookies (sign-in session and text size), and that PCC may use PCC Connects’ details for its own reporting and communication (FR-21).
 - **Actions.** A link back to where the person came from, and the other page.
 - **States and messages.** One state. The pages carry the label “Draft for PCC review” until PCC and its adviser approve the text (Section M).
 - **Layout.** One narrow column. Headings divide the text; no pop-up.
@@ -2974,9 +2974,9 @@ Who: anyone · Address: `/terms`, `/privacy` · FR-39 · UC-VOL-01, UC-ORG-01 ·
 
 #### SC-P04 · Sign in
 
-Who: visitor · Address: `/account/login` · FR-22 · UC-ACC-01 · Prototype D: no (its “Sign in” link only opens a sample volunteer) · Slice 1: built
+Who: visitor · Address: `/account/login` · FR-22 · UC-ACC-01 · Prototype D: no (its “Sign in” link only opens a sample PCC Connect) · Slice 1: built
 
-- **Shows.** The heading “Sign in”; the fields “Email address” and “Password” (both required) with “Show password”; the button “Sign in”; the links “Forgot your password?”, “Create a volunteer account” and “Register your organization”.
+- **Shows.** The heading “Sign in”; the fields “Email address” and “Password” (both required) with “Show password”; the button “Sign in”; the links “Forgot your password?”, “Create a PCC Connect account” and “Register your organization”.
 - **Actions.** Submit checks the throttle, the credentials and that the account is active, then starts the second step if one applies (SC-P05) or the session. The person goes to the page they asked for (only a page on this site, AC-22.9) or to their own Home.
 - **States and messages.** Wrong email or password, and a deactivated or deleted account, give the same message: “That email and password don’t match. Check them and try again.” Too many attempts: “Too many sign-in attempts. Please wait 15 minutes, or reset your password.” After a reset: “Your password is changed. Sign in with the new password.” A person who is already signed in is sent to their Home.
 - **Layout.** One narrow column on every size.
@@ -2990,7 +2990,7 @@ Who: a person with a correct password whose account has two-step sign-in · Addr
 - **Actions.** A good code starts the session. A backup code works once.
 - **States and messages.** “That code didn’t work. Check the time on your phone and try again.” After six wrong codes in 15 minutes the step is locked for 15 minutes with “Too many tries. Please wait 15 minutes.” **\[PROPOSED\]** wording.
 - **Layout.** One narrow column. The field asks the phone for a one-time code.
-- **Notes.** A volunteer who opens this address gets “Page not found” (AC-23.5).
+- **Notes.** A PCC Connect who opens this address gets “Page not found” (AC-23.5).
 
 #### SC-P06 · Forgot password
 
@@ -3011,13 +3011,13 @@ Who: visitor with a link · Address: `/account/reset/{token}` · FR-22 · UC-ACC
 - **Layout.** One narrow column.
 - **Notes.** The link in an administrator invitation (UC-ADM-09) opens this same page with the heading “Choose your password” and, after saving, goes straight to two-step set-up (SC-S03).
 
-#### SC-P08 · Volunteer sign-up wizard
+#### SC-P08 · PCC Connect sign-up wizard
 
-Who: visitor, then the new volunteer · Address: step 1 `/account/signup/volunteer`; steps 2 to 5 `/volunteer/profile/like`, `willing`, `can`, `when`; step 6 `/volunteer/profile/review` · FR-06, FR-10, FR-22 · UC-VOL-01 · Prototype D: yes · Slice 1: rework (steps 2 to 5 built; step 1 lacks phone, city and ZIP; step 6 and the side panel are new)
+Who: visitor, then the new PCC Connect · Address: step 1 `/account/signup/PCC Connect`; steps 2 to 5 `/PCC Connect/profile/like`, `willing`, `can`, `when`; step 6 `/PCC Connect/profile/review` · FR-06, FR-10, FR-22 · UC-VOL-01 · Prototype D: yes · Slice 1: rework (steps 2 to 5 built; step 1 lacks phone, city and ZIP; step 6 and the side panel are new)
 
 - **Shows.** The step indicator (Table F-4), one step at a time, the buttons “Back” and “Continue”, and on a computer the side panel “Your preferences so far” (on a phone the same content sits in a closed disclosure of that name). The panel lists what is saved so far under About you (first name and city), Causes, Roles you’d accept, Skills, Free times, and Commitment and format. It never shows the date of birth, email or phone. Table F-6 gives the fields.
 - **Actions.** “Continue” checks the step and saves it. The account exists from the end of step 1, so a person can stop and come back after signing in; the wizard then opens at the first incomplete step (AC-06.7). “Back” shows the saved answers of the earlier step. Step 6 ends with “Create my profile”.
-- **States and messages.** Exact messages: under 18, “VOLUNTR is open to people 18 and older right now. Please come back when you turn 18.” (nothing stored, AC-06.1); email already used, “An account with that email already exists. Try signing in, or reset your password.”; unknown ZIP, “We couldn’t find that ZIP code. Check it or call PCC.”; too many sign-ups, “Too many sign-ups from this connection. Please try again later.”; terms box not ticked, “Please confirm that you are 18 or older and agree to the terms.”. Contact details typed into a note are refused: “Take out the email address, phone number or link. Organizations get your contact details after you connect.” Other missing or invalid fields show a plain message next to the field (UI-06).
+- **States and messages.** Exact messages: under 18, “PCC Connect is open to people 18 and older right now. Please come back when you turn 18.” (nothing stored, AC-06.1); email already used, “An account with that email already exists. Try signing in, or reset your password.”; unknown ZIP, “We couldn’t find that ZIP code. Check it or call PCC.”; too many sign-ups, “Too many sign-ups from this connection. Please try again later.”; terms box not ticked, “Please confirm that you are 18 or older and agree to the terms.”. Contact details typed into a note are refused: “Take out the email address, phone number or link. Organizations get your contact details after you connect.” Other missing or invalid fields show a plain message next to the field (UI-06).
 - **Layout.** Phone: one column, the choice groups one per line, “Continue” full width. Computer: the form in a 38 rem column with the side panel to its right.
 - **Notes.** Choices are real checkboxes and radio buttons drawn as chips, so a keyboard and a screen reader work. The lists come from the pick-lists that PCC maintains (Appendix B): the prototype’s 8 causes and 14 skills were samples.
 
@@ -3025,7 +3025,7 @@ Who: visitor, then the new volunteer · Address: step 1 `/account/signup/volunte
 
 | Step | Page heading | Fields | Checks |
 | --- | --- | --- | --- |
-| 1 | About you | First name (required, up to 60); Last name (required, up to 60); Email address (required); Mobile phone (optional; help “Shared only after you connect with an organization.”); Date of birth (required; help “Volunteers must be 18 or older.”); City (required, up to 80); ZIP code (required; help “Used to find opportunities near you. Organizations see only your city.”); Password (required; rules as SC-P07); one box: “I agree to the terms of use and privacy notice. I am 18 or older. I understand PCC does not screen or vet volunteers or organizations.” | Age at least 18 today (AC-06.2); email new; ZIP code in the ZIP list; terms box ticked; password rules. On success: account and profile created, session started, confirmation link sent (valid 3 days). |
+| 1 | About you | First name (required, up to 60); Last name (required, up to 60); Email address (required); Mobile phone (optional; help “Shared only after you connect with an organization.”); Date of birth (required; help “PCC Connects must be 18 or older.”); City (required, up to 80); ZIP code (required; help “Used to find opportunities near you. Organizations see only your city.”); Password (required; rules as SC-P07); one box: “I agree to the terms of use and privacy notice. I am 18 or older. I understand PCC does not screen or vet PCC Connects or organizations.” | Age at least 18 today (AC-06.2); email new; ZIP code in the ZIP list; terms box ticked; password rules. On success: account and profile created, session started, confirmation link sent (valid 3 days). |
 | 2 | What you like to do | Causes: “Pick the causes you care about most. Choose as many as you like.” (at least one) | “Choose at least one cause.” |
 | 3 | What you’re willing to do | Role types: “Which kinds of roles would you accept?” (at least one); box “I’m willing to complete a background check if a role requires one” | “Choose at least one kind of role.” The box is saved as yes when ticked and no when not (AC-06.9). |
 | 4 | What you can do | Skills, credentials, languages and physical abilities from the pick-list, grouped under Professional, Credentials, Languages, Physical and Hands-on (all optional); “Anything else about your credentials? (optional, up to 300 characters)” | Only active items accepted (AC-10.2); note follows BR-18. |
@@ -3036,7 +3036,7 @@ Who: visitor, then the new volunteer · Address: step 1 `/account/signup/volunte
 
 Who: visitor · Address: `/account/signup/organization` · FR-01, FR-22 · UC-ORG-01 · Prototype D: no (the landing button only shows a message) · Slice 1: rework (phone and the verification text are missing)
 
-- **Shows.** One page in four groups. *About your organization:* Organization name (up to 120), Mission (up to 1,000; help “Volunteers will read this. Please don’t include email addresses, phone numbers or web links.”), Cause areas (choice group, at least one), City, ZIP code, Website (optional), Logo (optional; help “PNG, JPG or WebP, 1 MB or less.”). *Contact person:* First name, Last name, Email address (“This is also how you sign in.”), Phone. *Help PCC check you:* “How can PCC verify you? (optional)”, up to 500 characters, with the help “For example, a link to your website or the name of someone at PCC who knows you. Please don’t paste documents.” *Sign-in:* Password (rules as SC-P07). One box: “I agree to the terms of use and privacy notice. I understand PCC does not screen or vet volunteers or organizations.”; the button “Register my organization”.
+- **Shows.** One page in four groups. *About your organization:* Organization name (up to 120), Mission (up to 1,000; help “PCC Connects will read this. Please don’t include email addresses, phone numbers or web links.”), Cause areas (choice group, at least one), City, ZIP code, Website (optional), Logo (optional; help “PNG, JPG or WebP, 1 MB or less.”). *Contact person:* First name, Last name, Email address (“This is also how you sign in.”), Phone. *Help PCC check you:* “How can PCC verify you? (optional)”, up to 500 characters, with the help “For example, a link to your website or the name of someone at PCC who knows you. Please don’t paste documents.” *Sign-in:* Password (rules as SC-P07). One box: “I agree to the terms of use and privacy notice. I understand PCC does not screen or vet PCC Connects or organizations.”; the button “Register my organization”.
 - **Actions.** Submit checks every field (FR-01), creates the account and a *pending* profile, sends the confirmation link and opens SC-P10.
 - **States and messages.** Email already used: “An account with that email already exists. Try signing in, or reset your password.” Same name and ZIP code as a pending or approved organization: “An organization with that name and ZIP code is already registered. Sign in, or call PCC at {phone}.” **\[PROPOSED\]** wording. Bad logo: “Choose a PNG, JPG or WebP image of 1 MB or less.” Too many sign-ups: “Too many sign-ups from this connection. Please try again later.”
 - **Layout.** One narrow column; the groups are separate cards.
@@ -3046,7 +3046,7 @@ Who: visitor · Address: `/account/signup/organization` · FR-01, FR-22 · UC-OR
 
 Who: a person who just registered · Address: `/account/check-email` · FR-01, FR-06, FR-22 · UC-VOL-01, UC-ORG-01, UC-ACC-01 · Prototype D: no · Slice 1: new (slice 1 shows a banner instead)
 
-- **Shows.** The heading “Check your email”; “We sent a link to {email}. Open it within 3 days to confirm your address.”; the button “Send the link again”; “Wrong address? Call PCC at {phone}.”. A volunteer also sees the button “Go to my Home” and the sentence “You can look around now. You can answer opportunities once your email is confirmed.” An organization also sees “PCC will review your registration. You will get an email when it is decided.”
+- **Shows.** The heading “Check your email”; “We sent a link to {email}. Open it within 3 days to confirm your address.”; the button “Send the link again”; “Wrong address? Call PCC at {phone}.”. A PCC Connect also sees the button “Go to my Home” and the sentence “You can look around now. You can answer opportunities once your email is confirmed.” An organization also sees “PCC will review your registration. You will get an email when it is decided.”
 - **Actions.** “Send the link again” sends a new link; the old one stops working.
 - **States and messages.** A second request within a minute: “Please wait a minute before asking for another.” If the email cannot be sent: “We couldn’t send the email right now. Please try again in a few minutes, or call PCC.” If the address is already confirmed the page sends the person to their Home.
 - **Layout.** One narrow column.
@@ -3073,10 +3073,10 @@ Who: an organization that is *pending* or *rejected* · Address: `/organization`
 
 #### SC-S01 · Notifications
 
-Who: volunteer, organization · Address: `/notifications` · FR-25, FR-13 · UC-ACC-05 · Prototype D: no · Slice 1: new
+Who: PCC Connect, organization · Address: `/notifications` · FR-25, FR-13 · UC-ACC-05 · Prototype D: no · Slice 1: new
 
 - **Shows.** The heading “Notifications”; the person’s own notices, newest first, 20 to a page. Each row has a short title, one line of text, the date and time, and the word “New” for an unread notice (bold type as well). The button “Mark all as read”. A pager (Table F-4). Notices hold no contact details and no score (BR-14).
-- **Actions.** Opening a notice marks it read and goes to the page it is about: N1 to the organization’s Review volunteers (SC-O03) for that opportunity; N2 and N3 to the connection (SC-V05 or SC-O06); N4 to Discover (SC-V02); N5 to the connection or Connections list; N6 to the organization’s Connections (SC-O06); N7 to the connection; N8 to SC-O01 or SC-P12; N9 to Opportunities (SC-O02); N10 to the profile, organization details or opportunity that was changed. “Mark all as read” sets the unread count to zero.
+- **Actions.** Opening a notice marks it read and goes to the page it is about: N1 to the organization’s Review PCC Connects (SC-O03) for that opportunity; N2 and N3 to the connection (SC-V05 or SC-O06); N4 to Discover (SC-V02); N5 to the connection or Connections list; N6 to the organization’s Connections (SC-O06); N7 to the connection; N8 to SC-O01 or SC-P12; N9 to Opportunities (SC-O02); N10 to the profile, organization details or opportunity that was changed. “Mark all as read” sets the unread count to zero.
 - **States and messages.** No notices: “You have no notifications.” If the item a notice is about is gone, the opened page says “That item is no longer available.” **\[PROPOSED\]**. If marking as read fails the page still opens and the mark is made on the next visit. Another person’s notice is refused with the standard not-allowed page (AC-25.5).
 - **Layout.** A single list of cards on every size.
 - **Notes.** The wording of each notice is in Appendix C. Administrators have no notices (F.3).
@@ -3085,9 +3085,9 @@ Who: volunteer, organization · Address: `/notifications` · FR-25, FR-13 · UC-
 
 Who: any signed-in person · Address: `/account/settings`, `/account/settings/details`, `/account/settings/password`, `/account/mfa`, `/account/delete` · FR-22, FR-23, FR-26, FR-30 · UC-ACC-04, UC-ACC-02, UC-VOL-02, UC-ORG-02 · Prototype D: no · Slice 1: rework (the reminders box and the organization’s deletion request are new)
 
-- **Shows.** The heading “Your account”; the email with the chip “Confirmed” or “Not confirmed”; the name; the account type (“Volunteer”, “Organization” or “PCC administrator”). Then: “Change your name or phone number” (volunteers: first name, last name and phone; others: name only); “Change your password” (current password, new password twice); the box “Email me reminders”, ticked at the start, with the help “Reminders about commitments coming up and opportunities that are ending. You will still see them in Notifications.”; “Two-step sign-in” with its state (organizations: on or off; administrators: required; volunteers: not shown); for a volunteer “Delete my account”, for an organization “Request deletion”; and the line “To change your sign-in email, call PCC.” with the phone number. There is no field for the sign-in email (AC-26.4).
-- **Actions.** Each part has its own small form. Deleting asks for the password and a ticked box on a confirm page: “I understand this erases my details and cannot be undone.” (volunteer) or “I understand PCC will erase my organization’s details and its opportunities.” (organization).
-- **States and messages.** “Your details are saved.”; “Your password is changed.” (every other session ends); a wrong current password or deletion password: “That password isn’t right.”; an organization’s request: “Deletion requested. PCC will complete it and email you.”; a volunteer’s deletion ends with a goodbye page, “Your account is deleted. Your details have been erased. Thank you for volunteering.” **\[PROPOSED\]**. Invalid details save nothing and the fields are marked. Standard failure if a save fails.
+- **Shows.** The heading “Your account”; the email with the chip “Confirmed” or “Not confirmed”; the name; the account type (“PCC Connect”, “Organization” or “PCC administrator”). Then: “Change your name or phone number” (PCC Connects: first name, last name and phone; others: name only); “Change your password” (current password, new password twice); the box “Email me reminders”, ticked at the start, with the help “Reminders about commitments coming up and opportunities that are ending. You will still see them in Notifications.”; “Two-step sign-in” with its state (organizations: on or off; administrators: required; PCC Connects: not shown); for a PCC Connect “Delete my account”, for an organization “Request deletion”; and the line “To change your sign-in email, call PCC.” with the phone number. There is no field for the sign-in email (AC-26.4).
+- **Actions.** Each part has its own small form. Deleting asks for the password and a ticked box on a confirm page: “I understand this erases my details and cannot be undone.” (PCC Connect) or “I understand PCC will erase my organization’s details and its opportunities.” (organization).
+- **States and messages.** “Your details are saved.”; “Your password is changed.” (every other session ends); a wrong current password or deletion password: “That password isn’t right.”; an organization’s request: “Deletion requested. PCC will complete it and email you.”; a PCC Connect’s deletion ends with a goodbye page, “Your account is deleted. Your details have been erased. Thank you for PCC Connecting.” **\[PROPOSED\]**. Invalid details save nothing and the fields are marked. Standard failure if a save fails.
 - **Layout.** One narrow column of cards.
 
 #### SC-S03 · Two-step set-up
@@ -3119,11 +3119,11 @@ Who: anyone · Address: any · FR-39 · all use cases (the failure flows) · Pro
 | 413 (upload too big) | That file is too big | “Choose a picture of 1 MB or less.” |
 | 500 | Something went wrong | “Something went wrong on our side. Nothing was changed. Please try again, or call PCC at {phone}.” |
 
-### F.9 Volunteer screens
+### F.9 PCC Connect screens
 
 #### SC-V01 · Home
 
-Who: volunteer · Address: `/volunteer` · FR-06, FR-08, FR-09, FR-25 · UC-VOL-01, UC-VOL-03 · Prototype D: yes · Slice 1: rework (the profile steps list is built)
+Who: PCC Connect · Address: `/PCC Connect` · FR-06, FR-08, FR-09, FR-25 · UC-VOL-01, UC-VOL-03 · Prototype D: yes · Slice 1: rework (the profile steps list is built)
 
 - **Shows.** “Good morning, {first name}” (“afternoon” from 12:00 pm, “evening” from 5:00 pm, Eastern time) and “What would you like to do today?”. Up to three of the newest unread notices under “What’s new” with “See all notifications”. Four tiles: “Find opportunities” (“{n} for you”, “Your best matches first, one at a time, with the reasons we picked each one”); “Look at what I saved” (“{n} saved”, “Opportunities you set aside for later”); “See my connections” (“{a} waiting for an answer, {b} connected”); “Update what I can do and when” (“Your causes, skills and free times”). If the profile is not ready, a card above the tiles, “Finish your profile”, lists the steps with the finished ones marked in words and says “Finish your profile to see more opportunities.”
 - **Actions.** Each tile opens SC-V02, SC-V03, SC-V04 and SC-V06; each step opens its page.
@@ -3133,7 +3133,7 @@ Who: volunteer · Address: `/volunteer` · FR-06, FR-08, FR-09, FR-25 · UC-VOL-
 
 #### SC-V02 · Discover
 
-Who: volunteer · Address: `/volunteer/discover?n={k}` · FR-08, FR-09, FR-11, FR-12, FR-27 · UC-VOL-03, UC-VOL-04, UC-VOL-05, UC-VOL-08, UC-VOL-09, UC-CON-01 · Prototype D: yes · Slice 1: new
+Who: PCC Connect · Address: `/PCC Connect/discover?n={k}` · FR-08, FR-09, FR-11, FR-12, FR-27 · UC-VOL-03, UC-VOL-04, UC-VOL-05, UC-VOL-08, UC-VOL-09, UC-CON-01 · Prototype D: yes · Slice 1: new
 
 - **Shows.** The heading “Opportunities for you” and “Ranked by how well they fit your profile”; the counter “Opportunity {k} of {N}” with the links “Previous opportunity” and “Next opportunity”; and one card, the {k}th of the ranked list of Section E.5 (Table F-8). {N} counts the cards in the list: the scored ones, then the ones with “Score unavailable”. Below the card, when there are hidden opportunities, the footer of E.7 with the link “See why” (SC-V08).
 - **Actions.** *I’m interested*, *Not for me* and *Save for later* post to the server (FR-08, FR-09), which checks the pair again (FR-12). Afterwards the page shows the same position, which now holds the next card, or the one before if the last was answered. “Previous” and “Next” only look; they record nothing (UC-VOL-03).
@@ -3161,7 +3161,7 @@ Who: volunteer · Address: `/volunteer/discover?n={k}` · FR-08, FR-09, FR-11, F
 
 #### SC-V03 · Saved
 
-Who: volunteer · Address: `/volunteer/saved` · FR-09 · UC-VOL-05 · Prototype D: yes · Slice 1: new
+Who: PCC Connect · Address: `/PCC Connect/saved` · FR-09 · UC-VOL-05 · Prototype D: yes · Slice 1: new
 
 - **Shows.** The heading “Saved for later”. One card per saved opportunity: organization, title, when, where, the availability chip (“Open”, “Paused”, “Filled”, “Expired”, “Removed” or “No longer a match”) and, for an open item, the current score with its fit label (or “Score unavailable”). An item that is not open shows its chip instead of a score (AC-09.4).
 - **Actions.** “Remove” on every card. “I’m interested” only on an open item that still passes every check (UC-VOL-05 A5); it works as on Discover.
@@ -3171,28 +3171,28 @@ Who: volunteer · Address: `/volunteer/saved` · FR-09 · UC-VOL-05 · Prototype
 
 #### SC-V04 · Connections
 
-Who: volunteer · Address: `/volunteer/connections` · FR-12, FR-14, FR-24 · UC-VOL-06, UC-VOL-07 · Prototype D: yes · Slice 1: new
+Who: PCC Connect · Address: `/PCC Connect/connections` · FR-12, FR-14, FR-24 · UC-VOL-06, UC-VOL-07 · Prototype D: yes · Slice 1: new
 
-- **Shows.** The heading “Your connections” and “A connection is made when you express interest and the organization accepts.”. One card for each interest the volunteer started and for each confirmed connection: organization, opportunity title, when, the state chip and one line from Table F-9. Organization-started interests that wait for the volunteer are on Discover, not here.
+- **Shows.** The heading “Your connections” and “A connection is made when you express interest and the organization accepts.”. One card for each interest the PCC Connect started and for each confirmed connection: organization, opportunity title, when, the state chip and one line from Table F-9. Organization-started interests that wait for the PCC Connect are on Discover, not here.
 - **Actions.** Each card opens SC-V05. “Withdraw my interest” is on a waiting card.
 - **States and messages.** Empty: “No connections yet. Opportunities you are interested in will appear here.” The withdrawal messages are on SC-V05.
 - **Layout.** A list of cards; confirmed connections first, then the waiting ones, then the others, each group newest first **\[PROPOSED\]**.
 
-**Table F-9. Connection states on the volunteer’s pages.**
+**Table F-9. Connection states on the PCC Connect’s pages.**
 
-| Chip | Meaning | What the volunteer sees | Buttons |
+| Chip | Meaning | What the PCC Connect sees | Buttons |
 | --- | --- | --- | --- |
-| Waiting for organization | The volunteer expressed interest; the organization has not answered | “Contact details appear here once the organization accepts.” | “Withdraw my interest” |
+| Waiting for organization | The PCC Connect expressed interest; the organization has not answered | “Contact details appear here once the organization accepts.” | “Withdraw my interest” |
 | Connected | Both expressed interest and a connection was confirmed | The organization’s contact person (name, email, phone), website, the street address only if it is shared, and “What happens next” | “Withdraw from this opportunity” |
 | Not selected this time | The organization declined | “Not selected this time.” and a link to Discover. No details | None |
-| Ended | The volunteer withdrew (an interest or a connection) | “You withdrew from this opportunity.” No details | None |
+| Ended | The PCC Connect withdrew (an interest or a connection) | “You withdrew from this opportunity.” No details | None |
 | Opportunity removed | The opportunity was deleted or removed, which ended the connection | “This opportunity was removed.” No details | None |
 
 A connection to an account that has been deleted shows “Former organization” in place of the name and no details (AC-14.5).
 
 #### SC-V05 · Connection detail
 
-Who: volunteer · Address: `/volunteer/connections/{interest_id}` · FR-14, FR-24 · UC-VOL-06, UC-VOL-07, UC-CON-04 · Prototype D: yes · Slice 1: new
+Who: PCC Connect · Address: `/PCC Connect/connections/{interest_id}` · FR-14, FR-24 · UC-VOL-06, UC-VOL-07, UC-CON-04 · Prototype D: yes · Slice 1: new
 
 - **Shows.** A link “All connections”. Connected: a green box “Connected {date}. Contact details are now shared with both of you.”; the contact panel (Table C-1) with Contact person, Email, Phone, Website and Address (“Not needed for this opportunity” when the organization did not share one); the opportunity details; “What happens next”. Waiting: “Waiting for the organization. Contact details appear here once the organization accepts.” with the opportunity details. Other states: the chip and line of Table F-9.
 - **Actions.** “Withdraw my interest” or “Withdraw from this opportunity” opens a confirm page: the heading “Withdraw from {title}?”, the text “This is final. You will not be able to express interest in this opportunity again, and {organization name} will be told. Your details will no longer be shared.”, the red button “Withdraw from this opportunity” (for a waiting interest “Withdraw my interest”) and “Cancel”.
@@ -3202,9 +3202,9 @@ Who: volunteer · Address: `/volunteer/connections/{interest_id}` · FR-14, FR-2
 
 #### SC-V06 · Profile
 
-Who: volunteer · Address: `/volunteer/profile` · FR-07 · UC-VOL-02 · Prototype D: yes · Slice 1: new (slice 1 shows the same facts on Home)
+Who: PCC Connect · Address: `/PCC Connect/profile` · FR-07 · UC-VOL-02 · Prototype D: yes · Slice 1: new (slice 1 shows the same facts on Home)
 
-- **Shows.** The volunteer’s name, city and travel limit (“within {n} miles”); the completeness ring with the words “Profile {p}% complete”; the sentence “Organizations see only your first name, skills, interests, availability and city until you both agree to connect.”; then five sections, each with an “Edit” link: **About you** (city, ZIP code, and the volunteer’s own date of birth, which no one else can see; email and phone with a link to Account), **What you like to do** (causes), **What you’re willing to do** (role types and “Willing to complete a background check: Yes or No”), **What you can do** (items grouped as in the pick-list, and the note), **When you’re available** (days and times, commitment, format, travel distance, season, and the note). A link “Your account” (SC-S02) for name, phone, password and deletion. The prototype’s “Preview new-volunteer sign-up” demo button is not built.
+- **Shows.** The PCC Connect’s name, city and travel limit (“within {n} miles”); the completeness ring with the words “Profile {p}% complete”; the sentence “Organizations see only your first name, skills, interests, availability and city until you both agree to connect.”; then five sections, each with an “Edit” link: **About you** (city, ZIP code, and the PCC Connect’s own date of birth, which no one else can see; email and phone with a link to Account), **What you like to do** (causes), **What you’re willing to do** (role types and “Willing to complete a background check: Yes or No”), **What you can do** (items grouped as in the pick-list, and the note), **When you’re available** (days and times, commitment, format, travel distance, season, and the note). A link “Your account” (SC-S02) for name, phone, password and deletion. The prototype’s “Preview new-PCC Connect sign-up” demo button is not built.
 - **Actions.** Each “Edit” opens SC-V07 at that section.
 - **States and messages.** An empty section says what is missing, for example “No causes chosen yet”, with the Edit link.
 - **Layout.** Cards stacked; on a computer the ring and the privacy sentence sit in a side card.
@@ -3212,17 +3212,17 @@ Who: volunteer · Address: `/volunteer/profile` · FR-07 · UC-VOL-02 · Prototy
 
 #### SC-V07 · Edit profile
 
-Who: volunteer · Address: `/volunteer/profile/{about|like|willing|can|when}` · FR-07, FR-10 · UC-VOL-02 · Prototype D: no · Slice 1: rework (four sections built; “about” is new)
+Who: PCC Connect · Address: `/PCC Connect/profile/{about|like|willing|can|when}` · FR-07, FR-10 · UC-VOL-02 · Prototype D: no · Slice 1: rework (four sections built; “about” is new)
 
 - **Shows.** One section of the profile with the saved answers filled in, using the fields of Table F-6 (steps 2 to 5), and for “about”: Date of birth, City and ZIP code. The buttons are “Save” and “Cancel” (the wizard’s “Continue” and “Back” only appear during sign-up). There is no step indicator.
 - **Actions.** “Save” checks the section as in sign-up, saves it and returns to SC-V06. The next request for results uses the new answers (AC-07.2).
-- **States and messages.** “Your profile is saved.” A date of birth that makes the person younger than 18 is refused with “You must be 18 or older to use VOLUNTR. Check the date you entered.” **\[PROPOSED\]**; the log records that the date was corrected, never the date (FR-07). Unknown ZIP code: the sign-up message. Standard failure when a save fails.
+- **States and messages.** “Your profile is saved.” A date of birth that makes the person younger than 18 is refused with “You must be 18 or older to use PCC Connect. Check the date you entered.” **\[PROPOSED\]**; the log records that the date was corrected, never the date (FR-07). Unknown ZIP code: the sign-up message. Standard failure when a save fails.
 - **Layout.** As the wizard, without the side panel.
 - **Notes.** Name and phone are edited in Account so each fact has one place. The sign-up steps and these pages are the same forms in two modes.
 
 #### SC-V08 · Hidden opportunities
 
-Who: volunteer · Address: `/volunteer/hidden` · FR-27 · UC-VOL-09 · Prototype D: part (a pop-up) · Slice 1: new
+Who: PCC Connect · Address: `/PCC Connect/hidden` · FR-27 · UC-VOL-09 · Prototype D: part (a pop-up) · Slice 1: new
 
 - **Shows.** The heading “Hidden opportunities” and “These don’t meet a must-have requirement, so they never appear as matches.”. One entry for each hidden opportunity: its title, the organization, and one sentence for the first failed check (Table E-10). The list is in the order of E.5 item 5 and has as many entries as the footer on SC-V02 counts. A link “Back to opportunities”.
 - **Actions.** Where the reason can be changed, a link “Change my answers” opens the section of SC-V07 that holds it: a missing required item opens “What you can do”, the background check opens “What you’re willing to do”, and time, season, format and distance open “When you’re available”. A minimum-age reason has no link.
@@ -3238,9 +3238,9 @@ All organization screens except SC-O05 and SC-P12 need an *approved* organizatio
 
 Who: approved organization · Address: `/organization` · FR-04, FR-05, FR-25, FR-29 · UC-ORG-04, UC-CON-07 · Prototype D: yes · Slice 1: rework
 
-- **Shows.** “Welcome, {organization name}” and “What would you like to do today?”. The no-interest banner of FR-29 for each active opportunity that qualifies (up to three; then “and {m} more” linking to SC-O02): “{Title} has had no interest in {n} days. Try changing the time or description, or call PCC and we’ll help you recruit.” Up to three of the newest unread notices under “What’s new” (this is where an ending-soon reminder, N9, shows). Five tiles: “See who wants to help” (“{n} waiting”, “Volunteers who asked to help, and strong matches”); “Post an opportunity” (“About 3 minutes”); “Update my opportunities” (“{n} active”, “Pause, mark as filled, or change when an opportunity ends”); “See my connections” (“{n} connected”); “Update our organization’s details” (“Mission, contact person, logo and website”).
+- **Shows.** “Welcome, {organization name}” and “What would you like to do today?”. The no-interest banner of FR-29 for each active opportunity that qualifies (up to three; then “and {m} more” linking to SC-O02): “{Title} has had no interest in {n} days. Try changing the time or description, or call PCC and we’ll help you recruit.” Up to three of the newest unread notices under “What’s new” (this is where an ending-soon reminder, N9, shows). Five tiles: “See who wants to help” (“{n} waiting”, “PCC Connects who asked to help, and strong matches”); “Post an opportunity” (“About 3 minutes”); “Update my opportunities” (“{n} active”, “Pause, mark as filled, or change when an opportunity ends”); “See my connections” (“{n} connected”); “Update our organization’s details” (“Mission, contact person, logo and website”).
 - **Actions.** Tiles open SC-O03, SC-O04, SC-O02, SC-O06 and SC-O05.
-- **States and messages.** The email banner until the address is confirmed. Waiting volunteers are the volunteers who expressed interest in an active opportunity and have not been answered.
+- **States and messages.** The email banner until the address is confirmed. Waiting PCC Connects are the PCC Connects who expressed interest in an active opportunity and have not been answered.
 - **Layout.** Phone: banners, then tiles stacked. Computer: tiles in two columns.
 - **Notes.** The prototype’s 21-day banner is replaced by the single “no interest” setting of 10 days that the administrator’s list also uses (FR-19, FR-29).
 
@@ -3249,32 +3249,32 @@ Who: approved organization · Address: `/organization` · FR-04, FR-05, FR-25, F
 Who: approved organization · Address: `/organization/opportunities` · FR-04, FR-28, FR-29 · UC-ORG-04, UC-ORG-06 · Prototype D: yes (called “Postings”) · Slice 1: new
 
 - **Shows.** The heading “Your opportunities”; the main button “Post an opportunity”; the banners of SC-O01; filter links “All”, “Active”, “Paused”, “Filled” and “Expired” (the current one marked). One card for each opportunity: title, status chip, when, “Listed until {date}”, a progress bar with the words “{c} of {spots} filled · {i} interested”, and when no spot remains “All spots are taken. You may want to mark it filled.”
-- **Actions.** By status (FR-04): **Active:** “Review volunteers” (with the number waiting), “Edit”, “Pause”, “Mark filled”. **Paused:** “Resume”, “Edit”, “Mark filled”. **Filled:** “Reopen” (only while a spot remains and it has not expired). **Expired:** none of these. Every card also has a closed disclosure “More actions” with “Change end date” (opens the edit page at that field), “Copy as new” and “Delete”. Delete opens a confirm page: “Delete {title}?”, “This hides the opportunity everywhere. Volunteers who are interested or connected will be told. This cannot be undone.” and the red button “Delete this opportunity”.
+- **Actions.** By status (FR-04): **Active:** “Review PCC Connects” (with the number waiting), “Edit”, “Pause”, “Mark filled”. **Paused:** “Resume”, “Edit”, “Mark filled”. **Filled:** “Reopen” (only while a spot remains and it has not expired). **Expired:** none of these. Every card also has a closed disclosure “More actions” with “Change end date” (opens the edit page at that field), “Copy as new” and “Delete”. Delete opens a confirm page: “Delete {title}?”, “This hides the opportunity everywhere. PCC Connects who are interested or connected will be told. This cannot be undone.” and the red button “Delete this opportunity”.
 - **States and messages.** After an action: “{Title} is paused.”, “{Title} is active again.”, “{Title} is marked filled.”, “{Title} is deleted.”. A status change that is not allowed: “This opportunity is {status}, so that action isn’t available.” and the status does not change. Empty: “You haven’t posted an opportunity yet.” with the main button. Standard failure when a change cannot be saved.
 - **Layout.** Phone: cards stacked, buttons wrap, “More actions” at the bottom of each card. Computer: the same, wider.
 - **Notes.** The prototype had no Edit and no Delete; both are required by FR-04. Its “Repost” becomes “Copy as new” (FR-28). Another organization’s opportunity gives the standard not-allowed page.
 
-#### SC-O03 · Review volunteers
+#### SC-O03 · Review PCC Connects
 
 Who: approved organization · Address: `/organization/review?opportunity={id}` · FR-05, FR-11, FR-12 · UC-ORG-05, UC-CON-01, UC-CON-02, UC-MAT-01, UC-MAT-02 · Prototype D: yes (called “Review”) · Slice 1: new
 
-- **Shows.** The heading “Review volunteers”; a small form with the field “Opportunity” (a list of the organization’s active opportunities, starting with the one that has the most volunteers waiting) and the button “Show”; the sentence “You’ll see full names and contact details only after you accept someone who expressed interest.”; the count “{a} volunteers asked to help · {b} suggested”; and one card for each volunteer in the single list of Section E.5 (Table F-10): volunteers who expressed interest and still pass every check, and suggested volunteers, in score order, with “Score unavailable” volunteers last.
-- **Actions.** On a volunteer who expressed interest: “Accept and connect” and “Decline”. On a suggested volunteer: “Express interest”. “Decline” opens a confirm page: “Decline {first name}?”, “This is final for this opportunity. {first name} will not be told, and will not be shown this opportunity again.” (BR-16), with the red button “Decline” and “Cancel”.
-- **States and messages.** After “Express interest”: “Thanks. We’ll tell {first name}.” After “Accept and connect” (the connection exists): “You’re connected with {first name}. Their contact details are on your Connections page.” Refusals: “This opportunity is no longer available.”, “All spots are taken.”, “Confirm your email first.”, “This volunteer is no longer available for this opportunity.” (nothing is recorded). No volunteers: “No volunteers match yet. We will tell you when one does.” An opportunity that is not active: the page says “This opportunity is {status}, so volunteers can’t be reviewed for it.” **\[PROPOSED\]**. Standard failure when a save fails.
+- **Shows.** The heading “Review PCC Connects”; a small form with the field “Opportunity” (a list of the organization’s active opportunities, starting with the one that has the most PCC Connects waiting) and the button “Show”; the sentence “You’ll see full names and contact details only after you accept someone who expressed interest.”; the count “{a} PCC Connects asked to help · {b} suggested”; and one card for each PCC Connect in the single list of Section E.5 (Table F-10): PCC Connects who expressed interest and still pass every check, and suggested PCC Connects, in score order, with “Score unavailable” PCC Connects last.
+- **Actions.** On a PCC Connect who expressed interest: “Accept and connect” and “Decline”. On a suggested PCC Connect: “Express interest”. “Decline” opens a confirm page: “Decline {first name}?”, “This is final for this opportunity. {first name} will not be told, and will not be shown this opportunity again.” (BR-16), with the red button “Decline” and “Cancel”.
+- **States and messages.** After “Express interest”: “Thanks. We’ll tell {first name}.” After “Accept and connect” (the connection exists): “You’re connected with {first name}. Their contact details are on your Connections page.” Refusals: “This opportunity is no longer available.”, “All spots are taken.”, “Confirm your email first.”, “This PCC Connect is no longer available for this opportunity.” (nothing is recorded). No PCC Connects: “No PCC Connects match yet. We will tell you when one does.” An opportunity that is not active: the page says “This opportunity is {status}, so PCC Connects can’t be reviewed for it.” **\[PROPOSED\]**. Standard failure when a save fails.
 - **Layout.** Phone: cards stacked, the buttons full width. Computer: a single column of wide cards.
-- **Notes.** An organization never sees the bars, the “Why” sentences, a distance or the hidden list (Table E-8). A volunteer who no longer passes the checks drops out of the list, and their pending interest is hidden from the organization until they pass again (FR-04).
+- **Notes.** An organization never sees the bars, the “Why” sentences, a distance or the hidden list (Table E-8). A PCC Connect who no longer passes the checks drops out of the list, and their pending interest is hidden from the organization until they pass again (FR-04).
 
-**Table F-10. The volunteer card on Review volunteers.**
+**Table F-10. The PCC Connect card on Review PCC Connects.**
 
 | Part | What it shows | Rule |
 | --- | --- | --- |
 | Name | The first name only, with a round badge holding the first letter (hidden from screen readers) | Table C-1 |
-| Area | The volunteer’s city only (for example “Greenville”) | Never the ZIP code, street, or distance |
+| Area | The PCC Connect’s city only (for example “Greenville”) | Never the ZIP code, street, or distance |
 | Score | The score with one decimal in the ring and the fit label; “Score unavailable” when so | E.5 |
-| Skills and credentials | The items the volunteer holds, up to 8, then “+ {n} more” in a closed disclosure | — |
+| Skills and credentials | The items the PCC Connect holds, up to 8, then “+ {n} more” in a closed disclosure | — |
 | Causes and role types | Words, as chips | — |
 | Free times | Days, times of day and season in words, for example “Tuesday and Thursday evenings, all year” | — |
-| Commitment | The commitment types the volunteer accepts | — |
+| Commitment | The commitment types the PCC Connect accepts | — |
 | Notes | The credentials note and the availability note, when given, headed “Their note” | They hold no contact details (BR-18) |
 | Tag | “Interested in this opportunity” or “Suggested match” | One of the two |
 | Buttons | “Decline” and “Accept and connect”, or “Express interest” | By tag |
@@ -3285,9 +3285,9 @@ The card never shows the last name, email, phone, street address, ZIP code, date
 
 Who: approved organization · Address: `/organization/opportunities/new`, `/organization/opportunities/{id}/edit`, `/organization/opportunities/{id}/copy` · FR-03, FR-04, FR-10, FR-28 · UC-ORG-03, UC-ORG-04, UC-ORG-06 · Prototype D: yes (called “Post”) · Slice 1: new
 
-- **Shows.** The heading “Post an opportunity” (editing: “Edit {title}”; copying: “Copy of {title}”) and “About 3 minutes. Every field helps us match the right people.”, then these groups. *What is it?* Title (required, 120); Kind of help (one role type, required); “What will volunteers do?” (required, up to 1,000 characters, with the help “Two or three sentences. Please don’t include email addresses, phone numbers or web links.”); Skills and credentials: every item of the pick-list in its group, each with a choice “Not needed”, “Nice to have” or “Required” (at most 20 marked). *When?* Commitment (One-time event, Short-term project, Ongoing role); Date; Start time; End time; Repeat (“Does not repeat” or “Every week until the end date”). *Where?* Work mode (On-site, Hybrid, Remote); City; ZIP code (required unless Remote); Street address (optional) with the box “Share address after connecting”. *Who?* Volunteers needed (1 to 999); Minimum age (18 to 99, starts at 18); the box “Background check required”. *How long is it listed?* “Remove this opportunity on” (a date) with the help “Expired opportunities drop out of matching automatically.” A line “The cause areas come from your organization details: {causes}.” with a link to SC-O05. The buttons are “Post opportunity” (new and copy), “Save changes” (edit) and “Cancel”.
-- **Actions.** Posting checks every field (FR-03), saves the opportunity as *active* and shows “Your opportunity is published.” with the links “View my opportunities” and “Review volunteers”, then creates N4 for volunteers who newly pass the checks (E.1). Saving an edit confirms “Your changes are saved.” When the date, time, place or work mode changed, volunteers who are interested or connected are told (N5).
-- **States and messages.** Next to each field: AC-03.2, AC-03.4 and AC-03.7 problems in plain words. Title or description with an email address, phone number or link: “Take out the email address, phone number or link. Volunteers get your contact details after you connect.” A second press of the button creates one opportunity (AC-03.9). An opportunity that is not active or paused cannot be edited: “This opportunity is {status}, so that action isn’t available.” Standard failure when a save fails; then no “published” message appears. An edit form carries the warning “If you change the date, time, place or work mode, volunteers who are interested or connected will be told.” A copy opens with the note “The date and times are blank. Everything else was copied.”
+- **Shows.** The heading “Post an opportunity” (editing: “Edit {title}”; copying: “Copy of {title}”) and “About 3 minutes. Every field helps us match the right people.”, then these groups. *What is it?* Title (required, 120); Kind of help (one role type, required); “What will PCC Connects do?” (required, up to 1,000 characters, with the help “Two or three sentences. Please don’t include email addresses, phone numbers or web links.”); Skills and credentials: every item of the pick-list in its group, each with a choice “Not needed”, “Nice to have” or “Required” (at most 20 marked). *When?* Commitment (One-time event, Short-term project, Ongoing role); Date; Start time; End time; Repeat (“Does not repeat” or “Every week until the end date”). *Where?* Work mode (On-site, Hybrid, Remote); City; ZIP code (required unless Remote); Street address (optional) with the box “Share address after connecting”. *Who?* PCC Connects needed (1 to 999); Minimum age (18 to 99, starts at 18); the box “Background check required”. *How long is it listed?* “Remove this opportunity on” (a date) with the help “Expired opportunities drop out of matching automatically.” A line “The cause areas come from your organization details: {causes}.” with a link to SC-O05. The buttons are “Post opportunity” (new and copy), “Save changes” (edit) and “Cancel”.
+- **Actions.** Posting checks every field (FR-03), saves the opportunity as *active* and shows “Your opportunity is published.” with the links “View my opportunities” and “Review PCC Connects”, then creates N4 for PCC Connects who newly pass the checks (E.1). Saving an edit confirms “Your changes are saved.” When the date, time, place or work mode changed, PCC Connects who are interested or connected are told (N5).
+- **States and messages.** Next to each field: AC-03.2, AC-03.4 and AC-03.7 problems in plain words. Title or description with an email address, phone number or link: “Take out the email address, phone number or link. PCC Connects get your contact details after you connect.” A second press of the button creates one opportunity (AC-03.9). An opportunity that is not active or paused cannot be edited: “This opportunity is {status}, so that action isn’t available.” Standard failure when a save fails; then no “published” message appears. An edit form carries the warning “If you change the date, time, place or work mode, PCC Connects who are interested or connected will be told.” A copy opens with the note “The date and times are blank. Everything else was copied.”
 - **Layout.** Phone: one column, each group a card, the buttons at the end. Computer: the same in a 38 rem column.
 - **Notes.** Skills are chosen with a menu per item, not with the prototype’s tap-twice chips, so keyboard and screen readers work (Table F-12, item 12). The form carries a hidden one-time key so a double submit creates one opportunity **\[PROPOSED\]**.
 
@@ -3295,7 +3295,7 @@ Who: approved organization · Address: `/organization/opportunities/new`, `/orga
 
 Who: organization (any status) · Address: `/organization/profile` · FR-02, FR-23 · UC-ORG-02 · Prototype D: yes · Slice 1: rework (phone and the deletion request are new)
 
-- **Shows.** The organization’s name with its status chip. The fields of SC-P09 (name, mission, cause areas, city, ZIP code, website, logo, contact person, phone, “How can PCC verify you?”), filled in. The sign-in email is shown as text only, with “To change your sign-in email, call PCC.” (AC-02.7). A preview line “Volunteers see: Approved by PCC — a basic approval, not an endorsement” for an approved organization. A card “Two-step sign-in” (“Optional for organizations”, state On or Off, link to SC-S03). A section “Request deletion”.
+- **Shows.** The organization’s name with its status chip. The fields of SC-P09 (name, mission, cause areas, city, ZIP code, website, logo, contact person, phone, “How can PCC verify you?”), filled in. The sign-in email is shown as text only, with “To change your sign-in email, call PCC.” (AC-02.7). A preview line “PCC Connects see: Approved by PCC — a basic approval, not an endorsement” for an approved organization. A card “Two-step sign-in” (“Optional for organizations”, state On or Off, link to SC-S03). A section “Request deletion”.
 - **Actions.** “Save changes”. “Request deletion” opens a confirm page that asks for the password and a ticked box; afterwards the page shows the chip “Deletion requested” and the button “Cancel deletion request”.
 - **States and messages.** “Your organization profile is saved.”; a mission with a contact detail or link is refused (AC-02.3); “Deletion requested. PCC will complete it and email you.” Another organization’s page gives the standard not-allowed page (AC-02.1). Edits after approval do not need a new approval; the administrator can correct or remove content (FR-18) **\[PROPOSED\]**.
 - **Layout.** One narrow column of cards.
@@ -3304,9 +3304,9 @@ Who: organization (any status) · Address: `/organization/profile` · FR-02, FR-
 
 Who: approved organization · Address: `/organization/connections`, `/organization/connections/{interest_id}` · FR-14 · UC-CON-04, UC-CON-02 · Prototype D: no (the prototype has nowhere to see released contact details) · Slice 1: new
 
-- **Shows.** The heading “Your connections” and a field “Opportunity” (all, or one) with the button “Show”. One card for each pair: the volunteer (first name until connected, full name once connected), the opportunity title and the state chip. Chips: “Waiting for volunteer” (the organization expressed interest), “Connected”, “Declined” (the organization declined; first name only, no details), “Ended” (the volunteer withdrew; first name only), “Opportunity removed”. The detail page of a connected pair shows the contact panel (full name, email, phone if given, nothing else, Table C-1), the volunteer’s profile facts as on the Review card, the opportunity details and “What happens next”. A deleted volunteer shows “Former volunteer” and no details (AC-14.5).
-- **Actions.** Open a card. There is no button to end a connection; only the volunteer can withdraw (Section M).
-- **States and messages.** Empty: “No connections yet. When you and a volunteer both agree, they will appear here.” **\[PROPOSED\]**. Someone else’s pair gives the standard not-allowed page (AC-14.3).
+- **Shows.** The heading “Your connections” and a field “Opportunity” (all, or one) with the button “Show”. One card for each pair: the PCC Connect (first name until connected, full name once connected), the opportunity title and the state chip. Chips: “Waiting for PCC Connect” (the organization expressed interest), “Connected”, “Declined” (the organization declined; first name only, no details), “Ended” (the PCC Connect withdrew; first name only), “Opportunity removed”. The detail page of a connected pair shows the contact panel (full name, email, phone if given, nothing else, Table C-1), the PCC Connect’s profile facts as on the Review card, the opportunity details and “What happens next”. A deleted PCC Connect shows “Former PCC Connect” and no details (AC-14.5).
+- **Actions.** Open a card. There is no button to end a connection; only the PCC Connect can withdraw (Section M).
+- **States and messages.** Empty: “No connections yet. When you and a PCC Connect both agree, they will appear here.” **\[PROPOSED\]**. Someone else’s pair gives the standard not-allowed page (AC-14.3).
 - **Layout.** A list of cards; on a computer the detail page puts the contact panel and the next steps side by side.
 - **Notes.** When a connection ends, the details disappear from this page at once (AC-14.4).
 
@@ -3373,7 +3373,7 @@ Who: administrator · Address: `/admin/attention` · FR-19 · UC-ADM-06 · Proto
 
 Who: administrator · Address: `/admin/reports` · FR-20 · UC-ADM-07 · Prototype D: yes · Slice 1: new
 
-- **Shows.** The heading “Reports”; a form with the field “Report” (Organizations, Volunteers, Opportunities, Connections, Filled roles; Organizations at the start), “Start date” and “End date” (the last 30 days at the start) and the button “Show report”; then the measures of the chosen report from FR-20 as large numbers with plain labels (for Filled roles, “{c} of {s} spots filled ({p}%)” with the percentage never above 100%). For Filled roles a table by cause (posted, filled) with the sentence “An opportunity counts under each cause of its organization.” and a bar chart of the same numbers drawn on the server as an inline picture; the table is the full information and the picture says so in its text. A link “Export data” to SC-A06.
+- **Shows.** The heading “Reports”; a form with the field “Report” (Organizations, PCC Connects, Opportunities, Connections, Filled roles; Organizations at the start), “Start date” and “End date” (the last 30 days at the start) and the button “Show report”; then the measures of the chosen report from FR-20 as large numbers with plain labels (for Filled roles, “{c} of {s} spots filled ({p}%)” with the percentage never above 100%). For Filled roles a table by cause (posted, filled) with the sentence “An opportunity counts under each cause of its organization.” and a bar chart of the same numbers drawn on the server as an inline picture; the table is the full information and the picture says so in its text. A link “Export data” to SC-A06.
 - **Actions.** “Show report” builds the report for the period (Eastern time, both dates included).
 - **States and messages.** Empty: “No records in this period.” A bad period (start after end, end in the future, or longer than five years): “Choose a valid period: the start can’t be after the end, the end can’t be in the future, and the period can’t be longer than five years.” **\[PROPOSED\]**. If the calculation fails: “We couldn’t work out the report. Nothing is shown. Please try again.” and no numbers (AC-20.5). Hours are not reported (D8).
 - **Layout.** Phone: the form, then the numbers stacked, then the table. Computer: numbers in a row of four.
@@ -3383,7 +3383,7 @@ Who: administrator · Address: `/admin/reports` · FR-20 · UC-ADM-07 · Prototy
 
 Who: administrator · Address: `/admin/export` · FR-21 · UC-ADM-08 · Prototype D: part (two buttons on Reports) · Slice 1: new
 
-- **Shows.** The heading “Export data”. Two cards. **Volunteers (CSV):** sign-up from and to dates and a status (Active, Deactivated, All); the columns listed in words (first name, last name, email, phone, city, causes, role types, skills, availability summary, sign-up date, status). **Connections (CSV):** from and to dates for the connection date and a status (Connected, Ended, All); the columns (opportunity, organization, volunteer name, date connected, status). The sentence “Never exported: date of birth or age, the background-check answer, street address, passwords or any secret.” Each card has the button “Review export”.
+- **Shows.** The heading “Export data”. Two cards. **PCC Connects (CSV):** sign-up from and to dates and a status (Active, Deactivated, All); the columns listed in words (first name, last name, email, phone, city, causes, role types, skills, availability summary, sign-up date, status). **Connections (CSV):** from and to dates for the connection date and a status (Connected, Ended, All); the columns (opportunity, organization, PCC Connect name, date connected, status). The sentence “Never exported: date of birth or age, the background-check answer, street address, passwords or any secret.” Each card has the button “Review export”.
 - **Actions.** “Review export” opens a confirm page that lists the columns, the number of rows and “This file holds personal data. Keep it private and delete it when you are done.”, with the buttons “Download CSV” and “Cancel”. Only “Download CSV” produces the file (UTF-8, header row, cells starting with = + - or @ made safe, FR-21) and writes the activity-log entry (who, when, category, filters, row count; never the data).
 - **States and messages.** A filter that matches nothing: “No records match.” and no file. A request for another column (for example by editing the address) is refused. If the file cannot be built: the page reports the failure and offers no partial file (AC-21.7).
 - **Layout.** Two cards stacked on a phone, side by side on a computer.
@@ -3392,7 +3392,7 @@ Who: administrator · Address: `/admin/export` · FR-21 · UC-ADM-08 · Prototyp
 
 Who: administrator · Address: `/admin/matching` · FR-17 · UC-ADM-04 · Prototype D: yes · Slice 1: new
 
-- **Shows.** The heading “Matching weights” and “Transparent, rules-based scoring. Adjust how much each factor counts.”; six whole-number fields from 0 to 100, in this order with a one-line help each: “Skill overlap” (how much of the skills an opportunity lists the volunteer holds), “Role-type willingness” (whether the volunteer accepts this kind of help), “Cause interest” (whether it supports a cause the volunteer cares about), “Schedule availability” (how much of it falls in the volunteer’s free time), “Commitment level” (whether the kind of commitment suits), “Distance” (how close it is); the running total “Total {n} / 100”; the line “The starting weights were 30, 20, 15, 15, 10 and 10. A weight of 0 turns that factor off.”; and the box “Always excluded, regardless of weights: under the minimum age, a required credential or skill not held, a background check the volunteer will not do, no time in common, and a place or work mode the volunteer ruled out (too far, in person when they chose remote only, or remote when they chose in person only).” The button is “Save weights”. A link “See changes in the activity log”.
+- **Shows.** The heading “Matching weights” and “Transparent, rules-based scoring. Adjust how much each factor counts.”; six whole-number fields from 0 to 100, in this order with a one-line help each: “Skill overlap” (how much of the skills an opportunity lists the PCC Connect holds), “Role-type willingness” (whether the PCC Connect accepts this kind of help), “Cause interest” (whether it supports a cause the PCC Connect cares about), “Schedule availability” (how much of it falls in the PCC Connect’s free time), “Commitment level” (whether the kind of commitment suits), “Distance” (how close it is); the running total “Total {n} / 100”; the line “The starting weights were 30, 20, 15, 15, 10 and 10. A weight of 0 turns that factor off.”; and the box “Always excluded, regardless of weights: under the minimum age, a required credential or skill not held, a background check the PCC Connect will not do, no time in common, and a place or work mode the PCC Connect ruled out (too far, in person when they chose remote only, or remote when they chose in person only).” The button is “Save weights”. A link “See changes in the activity log”.
 - **Actions.** “Save weights” saves all six together or none (BR-19) and writes the old and new values to the activity log.
 - **States and messages.** “Weights saved. They apply from the next results.”; a total other than 100: “The six weights must add up to 100. They add up to {n}.” (nothing changes); a value that is empty, below 0, above 100 or not whole: “Each weight must be a whole number from 0 to 100.” **\[PROPOSED\]**. Standard failure when the save fails.
 - **Layout.** One narrow column; a script keeps the total up to date as the numbers change, and the server checks it again.
@@ -3402,27 +3402,27 @@ Who: administrator · Address: `/admin/matching` · FR-17 · UC-ADM-04 · Protot
 
 Who: administrator · Address: `/admin/users` · FR-31, FR-38 · UC-ADM-09, UC-ADM-11, UC-ADM-17 · Prototype D: no (added) · Slice 1: rework (slice 1 lists users with Deactivate and Reactivate; search, filters and the review lists are new)
 
-- **Shows.** The heading “Users”; a search box (name or email); a role filter (All roles, Volunteer, Organization, Administrator); a status filter (All, Active, Deactivated, Deletion requested, No sign-in for 24 months); the button “Search” and the link “Invite an administrator” (SC-A15). A list, newest first, 25 per page **\[PROPOSED\]**, one row each: name, email, role, a status word, created date, last sign-in (“Never” if none). A deleted account shows “Former volunteer” or “Former organization” and the status “Deleted”, and is listed only under “All” **\[PROPOSED\]**. No date of birth and no background-check answer appears (AC-31.1).
+- **Shows.** The heading “Users”; a search box (name or email); a role filter (All roles, PCC Connect, Organization, Administrator); a status filter (All, Active, Deactivated, Deletion requested, No sign-in for 24 months); the button “Search” and the link “Invite an administrator” (SC-A15). A list, newest first, 25 per page **\[PROPOSED\]**, one row each: name, email, role, a status word, created date, last sign-in (“Never” if none). A deleted account shows “Former PCC Connect” or “Former organization” and the status “Deleted”, and is listed only under “All” **\[PROPOSED\]**. No date of birth and no background-check answer appears (AC-31.1).
 - **Actions.** The name opens SC-A09. The filters change the list only.
-- **States and messages.** No match: “No users match.” With the role Volunteer and the status “No sign-in for 24 months” and nobody listed: “No volunteers have been away that long.” The review list changes nothing and deletes no one (AC-38.3). An account that never signed in is counted from its created date.
+- **States and messages.** No match: “No users match.” With the role PCC Connect and the status “No sign-in for 24 months” and nobody listed: “No PCC Connects have been away that long.” The review list changes nothing and deletes no one (AC-38.3). An account that never signed in is counted from its created date.
 - **Layout.** Phone: each user is a card with the name, role and status on top. Computer: a table with the six columns.
 
 #### SC-A09 · User detail
 
 Who: administrator · Address: `/admin/users/{uid}` (with the sub-pages `/deactivate`, `/reactivate`, `/reset-two-step`, `/email` and `/delete`) · FR-30, FR-31 · UC-ADM-09, UC-ADM-10, UC-ADM-11 · Prototype D: no (added) · Slice 1: rework (slice 1 has deactivate and reset two-step as buttons on the list; the detail page, the email change and permanent deletion are new)
 
-- **Shows.** Name, email, role, status, created date, last sign-in; for an organization and an administrator, whether two-step sign-in is on; for an organization, its approval status with a link to SC-A03 and, if it asked, “Deletion requested on {date}”; for a volunteer, a link to its profile in SC-A10 (Moderation). If a sign-in email change is waiting: “A sign-in email change is waiting for the person to confirm it. It lapses on {date}.” (the new address is not shown). Never a password, a two-step secret, a date of birth or a background-check answer (AC-31.8).
+- **Shows.** Name, email, role, status, created date, last sign-in; for an organization and an administrator, whether two-step sign-in is on; for an organization, its approval status with a link to SC-A03 and, if it asked, “Deletion requested on {date}”; for a PCC Connect, a link to its profile in SC-A10 (Moderation). If a sign-in email change is waiting: “A sign-in email change is waiting for the person to confirm it. It lapses on {date}.” (the new address is not shown). Never a password, a two-step secret, a date of birth or a background-check answer (AC-31.8).
 - **Actions.** *Deactivate* and *Reactivate* (confirm page, nothing erased). *Reset two-step sign-in* (organizations and administrators who have it; confirm page; ends the person’s sessions, AC-23.7). *Change sign-in email*: a form with “New sign-in email” and “Note: how did you check who is asking?” (up to 500 characters, no email address or phone number), then a confirm page; the system emails a link to the new address and nothing else changes until it is opened (UC-ADM-10). *Delete account permanently*: a form with “Note: how did the person ask?” (up to 500 characters, no names, email addresses or phone numbers) and a tick “I understand this cannot be undone”, then a confirm page that lists what is erased and what is kept (FR-30). Each action writes the activity log with ids and roles, and the note where one is required.
 - **States and messages.** “{Name} is deactivated.”, “{Name} is active again.”, “Two-step sign-in was reset for {name}.”, “We emailed a confirmation link to the new address. The old address still works until it is confirmed.”, “Account deleted. The person’s details have been erased.” Own account: “You can’t do that to your own account.” (the buttons Deactivate, Reset two-step and Delete are not shown for it, and the email change is refused, AC-31.2, AC-23.8, AC-30.7). Email change without a note: “Tell us how you checked who is asking.” The new address already used or pending for an account: “That email is already in use.” A deletion without a note: “Tell us how the person asked.”; without the tick: “Tick the box to confirm that this cannot be undone.” A note containing an email address or phone number: “Take out any email address or phone number. The note is kept in the activity log.” (all four **\[PROPOSED\]**). The account is already deleted: “This account has already been deleted.” and nothing changes. The invitation or confirmation email cannot be sent: “We couldn’t send that email. Nothing was changed.” Any other failure: the standard failure message.
 - **Layout.** One column; actions are grouped under a heading “Actions”, with Delete last under the heading “Delete permanently”.
-- **Notes.** Delete is not offered for an administrator account; an administrator who leaves PCC is deactivated instead **\[PROPOSED\]**. Deleting is offered for a volunteer or organization account whether or not the person asked through the site.
+- **Notes.** Delete is not offered for an administrator account; an administrator who leaves PCC is deactivated instead **\[PROPOSED\]**. Deleting is offered for a PCC Connect or organization account whether or not the person asked through the site.
 
 #### SC-A10 · Moderation
 
-Who: administrator · Address: `/admin/moderation` (review page `/admin/moderation/{kind}/{id}`, kind = organization, volunteer or opportunity) · FR-18 · UC-ADM-05 · Prototype D: part (the prototype has a “Reported content” list, which is not built) · Slice 1: new
+Who: administrator · Address: `/admin/moderation` (review page `/admin/moderation/{kind}/{id}`, kind = organization, PCC Connect or opportunity) · FR-18 · UC-ADM-05 · Prototype D: part (the prototype has a “Reported content” list, which is not built) · Slice 1: new
 
-- **Shows.** The heading “Moderation” and “Find something to review. People can’t report content in this release, so you will notice it yourself.” **\[PROPOSED\]**; one search box “Organization name, volunteer name or email, or opportunity title”. Results grouped as Organizations, Volunteers and Opportunities, each with a status word (Visible or Removed) and “Review”. The *review page* shows the item as other users see it (a volunteer’s profile without date of birth or background-check answer), its status, and a history list: date, administrator, action, reason and the *names of the fields changed* (never their values).
-- **Actions.** On the review page: a choice of *Remove*, *Restore* or *Correct* (Restore is offered only on a removed item and Remove only on a visible one); for *Correct*, the text fields of the item become editable (a volunteer’s credentials note and availability note; an organization’s mission and website; an opportunity’s title and description **\[PROPOSED\]**); the field “Reason (the owner will read it)”, up to 500 characters; the button “Review change”, which opens a confirm page that names the action, the item and who will be told, with “Confirm {action}” and “Cancel”. Confirming saves the change, writes a moderation record and an activity-log entry, and sends N10 (in-app and email) with the reason.
+- **Shows.** The heading “Moderation” and “Find something to review. People can’t report content in this release, so you will notice it yourself.” **\[PROPOSED\]**; one search box “Organization name, PCC Connect name or email, or opportunity title”. Results grouped as Organizations, PCC Connects and Opportunities, each with a status word (Visible or Removed) and “Review”. The *review page* shows the item as other users see it (a PCC Connect’s profile without date of birth or background-check answer), its status, and a history list: date, administrator, action, reason and the *names of the fields changed* (never their values).
+- **Actions.** On the review page: a choice of *Remove*, *Restore* or *Correct* (Restore is offered only on a removed item and Remove only on a visible one); for *Correct*, the text fields of the item become editable (a PCC Connect’s credentials note and availability note; an organization’s mission and website; an opportunity’s title and description **\[PROPOSED\]**); the field “Reason (the owner will read it)”, up to 500 characters; the button “Review change”, which opens a confirm page that names the action, the item and who will be told, with “Confirm {action}” and “Cancel”. Confirming saves the change, writes a moderation record and an activity-log entry, and sends N10 (in-app and email) with the reason.
 - **States and messages.** “{Item} was removed.”, “{Item} was restored.”, “{Item} was corrected.” No match: “No matches found.” **\[PROPOSED\]**. No reason: “Write a reason the owner will read.” **\[PROPOSED\]**. The item is already removed: the page shows “This item is already removed.” with its status and changes nothing (AC-18.6). Cancel leaves everything unchanged (AC-18.7). If the change cannot be saved the last saved state stays and no notice is sent (AC-18.9). A *Correct* that leaves a text field breaking BR-18 is refused with the message that field uses elsewhere.
 - **Layout.** One column.
 - **Notes.** The owner can still sign in and sees why the item is hidden (FR-18). Moderation pages never show a date of birth or a background-check answer (AC-18.10).
@@ -3490,7 +3490,7 @@ Prototype D is the selected interface \[TEAM D12\]. Where an approved decision, 
 | 5 | Season and travel as free text; travel as a slider; Format with two choices | Season as a structured choice; travel as one of 5, 10, 25 or 50 miles; Format gains “Either” | \[TEAM D6a, D6b\] |
 | 6 | Chips that look like buttons | Real checkboxes and radio buttons that work without JavaScript | F.4 (UI-01 to UI-16) |
 | 7 | A whole-number score; a toast on “Not for me”; a footer under hidden items | A score to one decimal; reworded toast and footer; answered and expired items are never shown | \[TEAM D4b\] E.6, E.7 |
-| 8 | “need”; “Verified by PCC”; “Messages”; “Postings”; “Ask for volunteers” | “opportunity”; “Approved by PCC — a basic approval, not an endorsement”; Messages removed; “Opportunities”; “Post an opportunity” | \[TEAM D1\] for Messages; the other words **\[PROPOSED\]** (PCC does not screen anyone) |
+| 8 | “need”; “Verified by PCC”; “Messages”; “Postings”; “Ask for PCC Connects” | “opportunity”; “Approved by PCC — a basic approval, not an endorsement”; Messages removed; “Opportunities”; “Post an opportunity” | \[TEAM D1\] for Messages; the other words **\[PROPOSED\]** (PCC does not screen anyone) |
 | 9 | A chat on each connection | No chat. “Withdraw” and “What happens next” added; an organization Connections page added | \[TEAM D1\] FR-14, FR-24 |
 | 10 | Profile without date of birth or Account link; a demo helper | Date of birth (private) and an Account link added; the demo helper dropped; “profile complete” defined | \[TEAM D5\] minimum age; FR-26 |
 | 11 | An organization banner after 21 days | One banner using the single “no interest” setting (10 days at the start) | \[TEAM D10\] FR-19, FR-29 |
@@ -3559,10 +3559,10 @@ The language is Python 3.13 **\[TEAM DOC\]** (the physical DFD), or the newest 3
 | `app/mailer.py` | `send_email()` with the four modes of G.6 | Built, extend | 5.5 |
 | `app/main.py` | `/`, `/terms`, `/privacy`, `/healthz`, `/dev/outbox` | Built, extend | — |
 | `app/auth.py` | Sign-up, sign-in, verify, reset, settings, two-step, own-account deletion | Built, extend | 1.0, 2.0 |
-| `app/profiles.py` | Volunteer wizard and profile, organization profile and logos | Built, extend | 1.0, 2.0 |
+| `app/profiles.py` | PCC Connect wizard and profile, organization profile and logos | Built, extend | 1.0, 2.0 |
 | `app/admin.py` | Administrator blueprint: approvals, users, pick-lists, and the new screens SC-A04 to SC-A15 | Built, extend | 6.0 |
 | `app/opportunities.py` | Organization blueprint for opportunities (SC-O02, O03, O04, O06) | New | 3.0, 5.1 |
-| `app/volunteer.py` | Volunteer blueprint (SC-V01 to V05, V08) | New | 4.0, 5.1 |
+| `app/PCC Connect.py` | PCC Connect blueprint (SC-V01 to V05, V08) | New | 4.0, 5.1 |
 | `app/matching.py` | Pure rules of Section E | New | 4.3, 4.4, 4.5 |
 | `app/match_data.py` | Loads the inputs of Table E-27 with a fixed number of queries | New | 4.1, 4.2 |
 | `app/connections.py` | Express interest, decline, accept, withdraw, create and end a connection, release contact details | New | 5.1 to 5.4 |
@@ -3585,11 +3585,11 @@ Screens have the addresses of Table F-5. The addresses below receive form posts 
 
 | Who | Address | Does |
 | --- | --- | --- |
-| Volunteer | `/volunteer/opportunities/{id}/interest`, `/not-for-me`, `/save`, `/unsave` | I’m interested; Not for me; Save for later; remove from Saved |
-| Volunteer | `/volunteer/connections/{interest_id}/withdraw` (GET shows the confirm page) | Withdraw |
+| PCC Connect | `/PCC Connect/opportunities/{id}/interest`, `/not-for-me`, `/save`, `/unsave` | I’m interested; Not for me; Save for later; remove from Saved |
+| PCC Connect | `/PCC Connect/connections/{interest_id}/withdraw` (GET shows the confirm page) | Withdraw |
 | Organization | `/organization/opportunities/new`, `/{id}/edit`, `/{id}/copy` | Post, save changes, copy as new |
 | Organization | `/organization/opportunities/{id}/pause`, `/resume`, `/filled`, `/reopen`, `/delete` (GET `/delete` shows the confirm page) | Status changes of FR-04 |
-| Organization | `/organization/review/{opportunity_id}/{volunteer_id}/interest`, `/accept`, `/decline` | Express interest in a suggested volunteer; accept or decline one who asked |
+| Organization | `/organization/review/{opportunity_id}/{PCC Connect_id}/interest`, `/accept`, `/decline` | Express interest in a suggested PCC Connect; accept or decline one who asked |
 | Either | `/notifications/{id}` (GET) and `/notifications/read-all` | Open a notice and mark it read; mark all read |
 | Administrator | `/admin/organizations/{uid}/review` | Approve, reject, ask for information |
 | Administrator | `/admin/matching`, `/admin/site`, `/admin/terms/add`, `/admin/terms/{id}`, `/admin/terms/{id}/up`, `/down` | Save weights; save site details; pick-list changes |
@@ -3651,7 +3651,7 @@ Codex builds in this order. Each step ends with its tests passing before the nex
 | 2 | `textcheck.py`, the pick-list changes (descriptions, order, categories, “at least one stays on”), and the audit change to identifiers only | TC-SEC text-check tests and TC-ADM pick-list tests pass |
 | 3 | `matching.py` and the golden tests (E.9), before any screen uses them | “ALL ASSERTIONS PASSED”; the 500-pair comparison agrees; no `round(` in the file |
 | 4 | Organization side: registration changes, SC-P12, SC-O01, O02, O04, O05 and the opportunity states of Table D-4 | TC-ORG tests pass |
-| 5 | `match_data.py` and the volunteer screens SC-V01 to V03, V06 to V08, and SC-O03 | TC-MAT and TC-VOL tests pass, including the screen check of E.9 |
+| 5 | `match_data.py` and the PCC Connect screens SC-V01 to V03, V06 to V08, and SC-O03 | TC-MAT and TC-VOL tests pass, including the screen check of E.9 |
 | 6 | `connections.py`, SC-V04, V05, O06: interest, decline, accept, withdraw, contact release | TC-CON tests pass, including the race for the last spot |
 | 7 | `notify.py`, SC-S01, the bell, N1 to N10, email modes | TC-NOT tests pass |
 | 8 | Administrator tools: weights, users and detail, invitations, moderation, reports, export, activity log, backups, site details, system status | TC-ADM tests pass |
@@ -3691,18 +3691,18 @@ This section defines every table, column, key, rule, view and migration. It star
 
 | Table | Data store | Migration | Holds |
 | --- | --- | --- | --- |
-| `users` | D1, D2, D8 | 1, 3 | Every account: volunteer, organization or administrator |
+| `users` | D1, D2, D8 | 1, 3 | Every account: PCC Connect, organization or administrator |
 | `backup_codes` | D8 | 1 | One-time two-step recovery codes (hashed) |
 | `attempts` | D8 | 1 | Recent failed sign-ins and other rate-limited actions |
 | `audit_log` | D8 | 1 | The activity log |
 | `invitations` | D8 | 3 | Pending administrator invitations (new) |
 | `terms` | D6 | 1 | The three pick-lists: causes, role types, skills |
-| `profile_terms` | D1, D2 | 1 | The items a volunteer or organization picked |
-| `volunteer_profiles` | D1 | 1, 2, 3 | What a volunteer entered |
+| `profile_terms` | D1, D2 | 1 | The items a PCC Connect or organization picked |
+| `PCC Connect_profiles` | D1 | 1, 2, 3 | What a PCC Connect entered |
 | `organization_profiles` | D2 | 1, 3 | What an organization entered, and PCC’s decision |
 | `opportunities` | D3 | 2 | The opportunities |
 | `opportunity_terms` | D3 | 2 | Skills and credentials an opportunity lists, required or nice to have |
-| `interests` | D4 | 2 | One row per volunteer and opportunity pair that has an answer |
+| `interests` | D4 | 2 | One row per PCC Connect and opportunity pair that has an answer |
 | `connections` | D4 | 2 | One row per confirmed interest |
 | `saved_opportunities` | D4 | 2 | “Save for later” |
 | `notifications` | D7 | 2 | In-app notices and emails, one row per channel |
@@ -3711,23 +3711,23 @@ This section defines every table, column, key, rule, view and migration. It star
 | `moderation_actions` | D8 | 3 | Remove, restore and correct history (new) |
 | `job_runs` | D8 | 3 | One row per run of a scheduled command (new) |
 | `site_settings` | D8 | 3 | PCC phone, PCC email, product name and the other settings of Appendix A (new) |
-| `v_match_volunteers`, `v_match_opportunities` | D1, D3 | 3 | Column-limited views for the matching engine |
-| `v_volunteer_cards` | D1 | 3 | Column-limited view for the organization’s review list (new) |
+| `v_match_PCC Connects`, `v_match_opportunities` | D1, D3 | 3 | Column-limited views for the matching engine |
+| `v_PCC Connect_cards` | D1 | 3 | Column-limited view for the organization’s review list (new) |
 
-The data stores are those of the logical DFD \[TEAM DOC\] (D1 Volunteer Profiles, D2 Organizations and Members, D3 Volunteer Opportunities, D4 Interests and Connections, D5 Matching Rules and Weights, D6 Reference Data, D7 Notifications, D8 PCC Administrators) plus **D9 Backup files**, which this specification adds (FR-35). Table H-12 gives the full map.
+The data stores are those of the logical DFD \[TEAM DOC\] (D1 PCC Connect Profiles, D2 Organizations and Members, D3 PCC Connect Opportunities, D4 Interests and Connections, D5 Matching Rules and Weights, D6 Reference Data, D7 Notifications, D8 PCC Administrators) plus **D9 Backup files**, which this specification adds (FR-35). Table H-12 gives the full map.
 
 ### H.3 Tables and columns
 
 #### `users`
 
-One row per account. A volunteer’s or organization’s row stays after deletion, scrubbed (H.10).
+One row per account. A PCC Connect’s or organization’s row stays after deletion, scrubbed (H.10).
 
 | Column | Type and rules | Meaning |
 | --- | --- | --- |
-| `id` | INTEGER PRIMARY KEY | Account id; also the volunteer id and the organization id |
+| `id` | INTEGER PRIMARY KEY | Account id; also the PCC Connect id and the organization id |
 | `email` | TEXT NOT NULL UNIQUE COLLATE NOCASE | Sign-in email. After deletion `deleted-<id>@deleted.invalid` |
 | `password_hash` | TEXT NOT NULL | scrypt hash. After deletion the value `!`, which matches no password |
-| `role` | TEXT NOT NULL CHECK (role IN ('volunteer','organization','admin')) |  |
+| `role` | TEXT NOT NULL CHECK (role IN ('PCC Connect','organization','admin')) |  |
 | `first_name`, `last_name` | TEXT NOT NULL DEFAULT '' | Empty after deletion |
 | `email_verified_at` | TEXT | Set when the email link is opened |
 | `age_confirmed_at` | TEXT | Set when the 18 or older check passed |
@@ -3786,14 +3786,14 @@ Unchanged from migration 1.
 | `terms.description` | TEXT NOT NULL DEFAULT '' | Help text on forms |
 | `terms.is_active` | INTEGER NOT NULL DEFAULT 1 | 0 = turned off; ignored by matching (AC-10.6) |
 | `terms.sort` | INTEGER NOT NULL DEFAULT 0 | Display order |
-| `profile_terms.user_id` | INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE | The volunteer or organization |
+| `profile_terms.user_id` | INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE | The PCC Connect or organization |
 | `profile_terms.term_id` | INTEGER NOT NULL REFERENCES terms(id) | Part of the primary key with `user_id` |
 
 `UNIQUE (kind, category, name)` is built. An item is never deleted, so `profile_terms` rows never lose their term.
 
-#### `volunteer_profiles`
+#### `PCC Connect_profiles`
 
-Keyed by the account. `v_match_volunteers` and `v_volunteer_cards` expose only part of it.
+Keyed by the account. `v_match_PCC Connects` and `v_PCC Connect_cards` expose only part of it.
 
 | Column | Type and rules | Meaning |
 | --- | --- | --- |
@@ -3857,7 +3857,7 @@ Created by migration 2 in the form below (no site has run the team’s earlier d
 | `street_address` | TEXT NOT NULL DEFAULT '' | Never shown before a connection (BR-13) |
 | `share_address` | INTEGER NOT NULL DEFAULT 0 CHECK (share\_address IN (0,1)) | “Share address after connecting” |
 | `work_mode` | TEXT NOT NULL DEFAULT 'on\_site' CHECK (work\_mode IN ('on\_site','hybrid','remote')) | Replaces the draft’s `remote_ok` (D6b) |
-| `spots` | INTEGER NOT NULL DEFAULT 1 CHECK (spots BETWEEN 1 AND 999) | Volunteers needed |
+| `spots` | INTEGER NOT NULL DEFAULT 1 CHECK (spots BETWEEN 1 AND 999) | PCC Connects needed |
 | `min_age` | INTEGER NOT NULL DEFAULT 18 CHECK (min\_age BETWEEN 18 AND 99) |  |
 | `background_check` | INTEGER NOT NULL DEFAULT 0 CHECK (background\_check IN (0,1)) |  |
 | `expires_on` | TEXT | “Remove this opportunity on”. May be empty, except that a weekly repeat needs it, because it is the last day of the series: `CHECK (recurrence = 'none' OR expires_on IS NOT NULL)` **\[PROPOSED\]** |
@@ -3875,23 +3875,23 @@ Spots remaining is not stored: it is `spots` minus the number of *confirmed* con
 
 #### `interests`
 
-One row for each volunteer and opportunity pair that has an answer. The pair has at most one row, so it can be answered once (rule G5, “new”).
+One row for each PCC Connect and opportunity pair that has an answer. The pair has at most one row, so it can be answered once (rule G5, “new”).
 
 | Column | Type and rules | Meaning |
 | --- | --- | --- |
 | `id` | INTEGER PRIMARY KEY |  |
-| `volunteer_id` | INTEGER NOT NULL REFERENCES volunteer\_profiles(user\_id) ON DELETE CASCADE |  |
-| `opportunity_id` | INTEGER NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE | `UNIQUE (volunteer_id, opportunity_id)` |
-| `initiated_by` | TEXT NOT NULL CHECK (initiated\_by IN ('volunteer','organization')) | Who answered first |
+| `PCC Connect_id` | INTEGER NOT NULL REFERENCES PCC Connect\_profiles(user\_id) ON DELETE CASCADE |  |
+| `opportunity_id` | INTEGER NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE | `UNIQUE (PCC Connect_id, opportunity_id)` |
+| `initiated_by` | TEXT NOT NULL CHECK (initiated\_by IN ('PCC Connect','organization')) | Who answered first |
 | `response` | TEXT NOT NULL CHECK (response IN ('interested','declined')) | The first party’s answer. “Not for me” on a new pair is `declined` |
 | `match_score_tenths` | INTEGER CHECK (match\_score\_tenths BETWEEN 0 AND 1000) | The score at the moment of the response in tenths (824 is 82.4); empty when the score was unavailable (E.5). Replaces the draft’s `match_score` |
 | `submitted_at` | TEXT NOT NULL |  |
-| `decision_status` | TEXT NOT NULL DEFAULT 'pending' CHECK (decision\_status IN ('pending','accepted','declined','withdrawn')) | The other party’s decision; `withdrawn` is the volunteer taking the interest back (FR-24) |
+| `decision_status` | TEXT NOT NULL DEFAULT 'pending' CHECK (decision\_status IN ('pending','accepted','declined','withdrawn')) | The other party’s decision; `withdrawn` is the PCC Connect taking the interest back (FR-24) |
 | `decision_at` | TEXT | Empty exactly while *pending* |
-| `decided_by` | INTEGER REFERENCES users(id) ON DELETE SET NULL | The organization’s login, only when the volunteer asked first |
+| `decided_by` | INTEGER REFERENCES users(id) ON DELETE SET NULL | The organization’s login, only when the PCC Connect asked first |
 | `withdrawn_at` | TEXT | Set exactly when the status is `withdrawn` |
 
-Row checks: `CHECK (decided_by IS NULL OR initiated_by = 'volunteer')`; `CHECK ((decision_status = 'pending') = (decision_at IS NULL))`; `CHECK ((decision_status = 'withdrawn') = (withdrawn_at IS NOT NULL))`; `CHECK (response = 'interested' OR decision_status = 'declined')`. Table H-7 shows how each state of Table D-5 is stored.
+Row checks: `CHECK (decided_by IS NULL OR initiated_by = 'PCC Connect')`; `CHECK ((decision_status = 'pending') = (decision_at IS NULL))`; `CHECK ((decision_status = 'withdrawn') = (withdrawn_at IS NOT NULL))`; `CHECK (response = 'interested' OR decision_status = 'declined')`. Table H-7 shows how each state of Table D-5 is stored.
 
 #### `connections`
 
@@ -3905,7 +3905,7 @@ Row checks: `CHECK (decided_by IS NULL OR initiated_by = 'volunteer')`; `CHECK (
 
 #### `saved_opportunities`
 
-`volunteer_id` INTEGER NOT NULL REFERENCES volunteer\_profiles(user\_id) ON DELETE CASCADE; `opportunity_id` INTEGER NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE; `saved_at` TEXT NOT NULL; primary key (`volunteer_id`, `opportunity_id`). A saved opportunity is removed when the volunteer answers it (F.9).
+`PCC Connect_id` INTEGER NOT NULL REFERENCES PCC Connect\_profiles(user\_id) ON DELETE CASCADE; `opportunity_id` INTEGER NOT NULL REFERENCES opportunities(id) ON DELETE CASCADE; `saved_at` TEXT NOT NULL; primary key (`PCC Connect_id`, `opportunity_id`). A saved opportunity is removed when the PCC Connect answers it (F.9).
 
 #### `notifications`
 
@@ -3917,7 +3917,7 @@ One row for each notice and channel: an in-app row and, where FR-13 says so, an 
 | `user_id` | INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE | The recipient |
 | `opportunity_id` | INTEGER REFERENCES opportunities(id) ON DELETE SET NULL | What the notice is about |
 | `connection_id` | INTEGER REFERENCES connections(id) ON DELETE SET NULL |  |
-| `type` | TEXT NOT NULL CHECK (type IN ('interest\_received','organization\_interested','connection\_confirmed','new\_match','opportunity\_changed','volunteer\_withdrew','commitment\_reminder','approval\_decision','ending\_soon','admin\_action')) | N1 to N10 in that order (Table H-8 gives the pairing). Replaces the draft’s four types |
+| `type` | TEXT NOT NULL CHECK (type IN ('interest\_received','organization\_interested','connection\_confirmed','new\_match','opportunity\_changed','PCC Connect\_withdrew','commitment\_reminder','approval\_decision','ending\_soon','admin\_action')) | N1 to N10 in that order (Table H-8 gives the pairing). Replaces the draft’s four types |
 | `channel` | TEXT NOT NULL CHECK (channel IN ('email','in\_app')) |  |
 | `delivery_status` | TEXT NOT NULL DEFAULT 'pending' CHECK (delivery\_status IN ('pending','sent','failed','skipped')) | `skipped` is new (FR-13) |
 | `subject` | TEXT NOT NULL DEFAULT '' | Short title (the email subject; the notice title) |
@@ -3942,8 +3942,8 @@ One row for each notice and channel: an in-app row and, where FR-13 says so, an 
 | `id` | INTEGER PRIMARY KEY |  |
 | `at` | TEXT NOT NULL |  |
 | `admin_id` | INTEGER REFERENCES users(id) ON DELETE SET NULL |  |
-| `target_type` | TEXT NOT NULL CHECK (target\_type IN ('organization','volunteer','opportunity')) |  |
-| `target_id` | INTEGER NOT NULL | The organization or volunteer account id, or the opportunity id |
+| `target_type` | TEXT NOT NULL CHECK (target\_type IN ('organization','PCC Connect','opportunity')) |  |
+| `target_id` | INTEGER NOT NULL | The organization or PCC Connect account id, or the opportunity id |
 | `action` | TEXT NOT NULL CHECK (action IN ('remove','restore','correct')) |  |
 | `fields` | TEXT NOT NULL DEFAULT '' | For *correct*: the names of the fields changed, comma separated; never their values |
 | `reason` | TEXT NOT NULL | Up to 500 characters; the owner is shown it (N10). After the owner’s account is deleted: `Erased with the account.` |
@@ -3965,7 +3965,7 @@ One row for each notice and channel: an in-app row and, where FR-13 says so, an 
 | `backup_codes.user_id` | `users.id` | CASCADE | No |
 | `profile_terms.user_id` | `users.id` | CASCADE | No |
 | `profile_terms.term_id` | `terms.id` | No action | No |
-| `volunteer_profiles.user_id` | `users.id` | CASCADE | No |
+| `PCC Connect_profiles.user_id` | `users.id` | CASCADE | No |
 | `organization_profiles.user_id` | `users.id` | CASCADE | No |
 | `organization_profiles.reviewed_by` | `users.id` | SET NULL | Yes |
 | `opportunities.organization_id` | `organization_profiles.user_id` | CASCADE | No |
@@ -3973,11 +3973,11 @@ One row for each notice and channel: an in-app row and, where FR-13 says so, an 
 | `opportunities.role_term_id` | `terms.id` | No action | No |
 | `opportunity_terms.opportunity_id` | `opportunities.id` | CASCADE | No |
 | `opportunity_terms.term_id` | `terms.id` | No action | No |
-| `interests.volunteer_id` | `volunteer_profiles.user_id` | CASCADE | No |
+| `interests.PCC Connect_id` | `PCC Connect_profiles.user_id` | CASCADE | No |
 | `interests.opportunity_id` | `opportunities.id` | CASCADE | No |
 | `interests.decided_by` | `users.id` | SET NULL | Yes |
 | `connections.interest_id` | `interests.id` | CASCADE | No |
-| `saved_opportunities.volunteer_id` | `volunteer_profiles.user_id` | CASCADE | No |
+| `saved_opportunities.PCC Connect_id` | `PCC Connect_profiles.user_id` | CASCADE | No |
 | `saved_opportunities.opportunity_id` | `opportunities.id` | CASCADE | No |
 | `notifications.user_id` | `users.id` | CASCADE | No |
 | `notifications.opportunity_id` | `opportunities.id` | SET NULL | Yes |
@@ -3987,9 +3987,9 @@ One row for each notice and channel: an in-app row and, where FR-13 says so, an 
 | `moderation_actions.admin_id` | `users.id` | SET NULL | Yes |
 | `site_settings.updated_by` | `users.id` | SET NULL | Yes |
 
-**Not foreign keys, on purpose.** `audit_log.actor_id` (the history must outlive any account). The `zip_code` of `volunteer_profiles`, `organization_profiles` and `opportunities` points softly at `zip_centroids.zip_code`; the application checks it when saving. `moderation_actions.target_id` points at a different table for each `target_type`.
+**Not foreign keys, on purpose.** `audit_log.actor_id` (the history must outlive any account). The `zip_code` of `PCC Connect_profiles`, `organization_profiles` and `opportunities` points softly at `zip_centroids.zip_code`; the application checks it when saving. `moderation_actions.target_id` points at a different table for each `target_type`.
 
-The application never deletes a row of `users`, `volunteer_profiles`, `organization_profiles`, `opportunities`, `interests` or `connections`: accounts are scrubbed and opportunities marked deleted (H.10). The CASCADE rules are a safety net for tests and for resetting a demo database.
+The application never deletes a row of `users`, `PCC Connect_profiles`, `organization_profiles`, `opportunities`, `interests` or `connections`: accounts are scrubbed and opportunities marked deleted (H.10). The CASCADE rules are a safety net for tests and for resetting a demo database.
 
 ### H.5 Indexes and uniqueness
 
@@ -4008,8 +4008,8 @@ The application never deletes a row of `users`, `volunteer_profiles`, `organizat
 | `ix_opp_org` | `opportunities (organization_id, deleted_at)` | An organization’s opportunities |
 | `ux_opp_submit_key` | Unique on `opportunities (submit_key)` where it is not empty | Double submit (AC-03.9) |
 | `ix_oppterms_term` | `opportunity_terms (term_id)` | Required-skill lookups |
-| `ix_int_opp` | `interests (opportunity_id, decision_status)` | Interested volunteers, answered pairs |
-| `ix_int_vol` | `interests (volunteer_id, decision_status)` **\[PROPOSED\]** | A volunteer’s answered pairs and Connections |
+| `ix_int_opp` | `interests (opportunity_id, decision_status)` | Interested PCC Connects, answered pairs |
+| `ix_int_vol` | `interests (PCC Connect_id, decision_status)` **\[PROPOSED\]** | A PCC Connect’s answered pairs and Connections |
 | `ix_saved_opp` | `saved_opportunities (opportunity_id)` | Clean-up when an opportunity goes |
 | `ix_notif_user` | `notifications (user_id, read_at)` | The bell and the notices page |
 | `ix_notif_status` | `notifications (delivery_status, created_at)` | Pending and failed emails |
@@ -4019,17 +4019,17 @@ The application never deletes a row of `users`, `volunteer_profiles`, `organizat
 
 ### H.6 Views
 
-Matching and the organization’s review list read volunteers and opportunities only through these views (AC-11.8). A view is the only place where the “hidden”, “deleted” and “deactivated” filters are written, so no screen can forget them.
+Matching and the organization’s review list read PCC Connects and opportunities only through these views (AC-11.8). A view is the only place where the “hidden”, “deleted” and “deactivated” filters are written, so no screen can forget them.
 
 **Table H-4. The three views.**
 
 | View | Columns | Rows included | Read by |
 | --- | --- | --- | --- |
-| `v_match_volunteers` | `volunteer_id` (users.id), `first_name`, `created_at` (of the account), `birth_date`, `city`, `zip_code`, `days`, `times`, `commitments`, `seasonality`, `format`, `travel_miles`, `background_check_consent`, `email_confirmed` (1 when the email link was opened) | Role *volunteer*; `is_active` = 1; not deleted; `volunteer_profiles.is_hidden` = 0. The loader adds the condition `email_confirmed` = 1 when it builds an organization’s list | `match_data.py` only |
+| `v_match_PCC Connects` | `PCC Connect_id` (users.id), `first_name`, `created_at` (of the account), `birth_date`, `city`, `zip_code`, `days`, `times`, `commitments`, `seasonality`, `format`, `travel_miles`, `background_check_consent`, `email_confirmed` (1 when the email link was opened) | Role *PCC Connect*; `is_active` = 1; not deleted; `PCC Connect_profiles.is_hidden` = 0. The loader adds the condition `email_confirmed` = 1 when it builds an organization’s list | `match_data.py` only |
 | `v_match_opportunities` | `opportunity_id`, `organization_id`, `org_name`, `org_city`, `org_mission`, `org_logo`, `org_approved` (1 when the status is *approved*), `title`, `description`, `role_term_id`, `role_name`, `commitment`, `start_at`, `end_at`, `recurrence`, `city`, `zip_code`, `work_mode`, `spots`, `spots_left` (spots minus confirmed connections), `min_age`, `background_check`, `expires_on`, `status`, `created_at` | Not deleted; `is_hidden` = 0; its organization active, not deleted and not hidden | `match_data.py` only |
-| `v_volunteer_cards` | `volunteer_id`, `first_name`, `city`, `credentials_note`, `availability_note`, `days`, `times`, `commitments`, `seasonality`, `created_at`, `email_confirmed` | The same rows as `v_match_volunteers` | The review list SC-O03 only, for volunteers who have not connected **\[PROPOSED\]** |
+| `v_PCC Connect_cards` | `PCC Connect_id`, `first_name`, `city`, `credentials_note`, `availability_note`, `days`, `times`, `commitments`, `seasonality`, `created_at`, `email_confirmed` | The same rows as `v_match_PCC Connects` | The review list SC-O03 only, for PCC Connects who have not connected **\[PROPOSED\]** |
 
-The views leave out, on purpose: email, phone, last name, password and sign-in columns, street address, share-address box, the creator’s id, the organization’s contact person, email, phone and website, and the date of birth for `v_volunteer_cards`. `birth_date` is in `v_match_volunteers` for the age check and is never returned by `matching.py` (E.1). `v_volunteer_cards` exists because the review list must show the two notes, which matching does not need; without it the notes would force a second route into the full profile table.
+The views leave out, on purpose: email, phone, last name, password and sign-in columns, street address, share-address box, the creator’s id, the organization’s contact person, email, phone and website, and the date of birth for `v_PCC Connect_cards`. `birth_date` is in `v_match_PCC Connects` for the age check and is never returned by `matching.py` (E.1). `v_PCC Connect_cards` exists because the review list must show the two notes, which matching does not need; without it the notes would force a second route into the full profile table.
 
 ### H.7 Rules the application enforces across rows
 
@@ -4048,7 +4048,7 @@ A column check cannot express these, so the code does, in the named place, and S
 | 7 | At most 20 skills and credentials per opportunity | `opportunities.py` |
 | 8 | No sign-in email equals another account’s email or pending email (AC-31.4) | `accounts.py` |
 | 9 | An administrator cannot deactivate, reset, change the email of, or delete their own account, and an administrator account cannot be deleted (AC-23.8, AC-30.7) | `accounts.py` |
-| 10 | Free text another person reads before a connection is contact-free (BR-18): a volunteer’s `credentials_note` and `availability_note`, an opportunity’s `title` and `description`, an organization’s `mission` | `textcheck.py`, before every save, including an administrator’s *Correct* |
+| 10 | Free text another person reads before a connection is contact-free (BR-18): a PCC Connect’s `credentials_note` and `availability_note`, an opportunity’s `title` and `description`, an organization’s `mission` | `textcheck.py`, before every save, including an administrator’s *Correct* |
 | 11 | The date of birth is checked once for 18 or older; under 18 nothing is saved (FR-06) | `profiles.py`, `auth.py` |
 | 12 | A status changes only as Tables D-2 to D-5 allow (R4) | The service function for that row |
 
@@ -4060,9 +4060,9 @@ The schema is versioned with `PRAGMA user_version`. A migration is one SQL strin
 
 | No. | Status | Contents |
 | --- | --- | --- |
-| 1 | Built (slice 1) | `users`, `backup_codes`, `attempts`, `audit_log`, `terms`, `profile_terms`, `volunteer_profiles`, `organization_profiles` |
-| 2 | New | `ALTER TABLE volunteer_profiles` adds `birth_date` and `background_check_consent`. Creates `opportunities`, `opportunity_terms`, `interests`, `connections`, `saved_opportunities`, `notifications`, `matching_rules` (and inserts its six rows) and `zip_centroids`, each in the form of H.3, with their indexes from H.5 |
-| 3 | New | `ALTER TABLE users` adds `pending_email`, `pending_email_at`, `deleted_at`, `email_reminders`, `terms_accepted_at`. `ALTER TABLE organization_profiles` adds `verification_note`, `info_requested_at`, `info_received_at`, `deletion_requested_at`, `is_hidden`, `name_key`. `ALTER TABLE volunteer_profiles` adds `is_hidden`. Creates `moderation_actions`, `job_runs`, `invitations` and `site_settings` (and inserts the rows of Appendix A). Creates the three views and the remaining indexes of H.5. One data step: the `detail` of old `audit_log` rows whose actions stored a name or email (`org_approved`, `org_rejected`, `mfa_reset`, `user_activated`, `user_deactivated`, `admin_invited`) is set to empty, so the log keeps identifiers only. After migration 3 the code fills `name_key` for existing organizations |
+| 1 | Built (slice 1) | `users`, `backup_codes`, `attempts`, `audit_log`, `terms`, `profile_terms`, `PCC Connect_profiles`, `organization_profiles` |
+| 2 | New | `ALTER TABLE PCC Connect_profiles` adds `birth_date` and `background_check_consent`. Creates `opportunities`, `opportunity_terms`, `interests`, `connections`, `saved_opportunities`, `notifications`, `matching_rules` (and inserts its six rows) and `zip_centroids`, each in the form of H.3, with their indexes from H.5 |
+| 3 | New | `ALTER TABLE users` adds `pending_email`, `pending_email_at`, `deleted_at`, `email_reminders`, `terms_accepted_at`. `ALTER TABLE organization_profiles` adds `verification_note`, `info_requested_at`, `info_received_at`, `deletion_requested_at`, `is_hidden`, `name_key`. `ALTER TABLE PCC Connect_profiles` adds `is_hidden`. Creates `moderation_actions`, `job_runs`, `invitations` and `site_settings` (and inserts the rows of Appendix A). Creates the three views and the remaining indexes of H.5. One data step: the `detail` of old `audit_log` rows whose actions stored a name or email (`org_approved`, `org_rejected`, `mfa_reset`, `user_activated`, `user_deactivated`, `admin_invited`) is set to empty, so the log keeps identifiers only. After migration 3 the code fills `name_key` for existing organizations |
 
 The views are created in migration 3 because they read columns that migration 3 adds. The team’s earlier `migration_2.sql` is replaced by migrations 2 and 3 above; H.12 lists every difference.
 
@@ -4072,8 +4072,8 @@ The views are created in migration 3 because they read columns that migration 3 
 
 | State | Stored as |
 | --- | --- |
-| Volunteer, registered, email not confirmed | `users.email_verified_at` empty, `is_active` 1, `deleted_at` empty |
-| Volunteer, active | `email_verified_at` set, `is_active` 1, `deleted_at` empty |
+| PCC Connect, registered, email not confirmed | `users.email_verified_at` empty, `is_active` 1, `deleted_at` empty |
+| PCC Connect, active | `email_verified_at` set, `is_active` 1, `deleted_at` empty |
 | Account deactivated | `is_active` 0, `deleted_at` empty |
 | Account deleted | `deleted_at` set, `is_active` 0 |
 | Organization, pending | `organization_profiles.status` = *pending* |
@@ -4085,14 +4085,14 @@ The views are created in migration 3 because they read columns that migration 3 
 | Opportunity active, paused, filled, expired | `opportunities.status` |
 | Opportunity deleted | `deleted_at` set (status unchanged) |
 | Opportunity hidden because its organization is deactivated, deleted or removed | Derived by the views (H.6) |
-| Pair: Waiting for organization | `interests`: `initiated_by` *volunteer*, `response` *interested*, `decision_status` *pending*; no connection |
-| Pair: Waiting for volunteer | `initiated_by` *organization*, `response` *interested*, `decision_status` *pending*; no connection |
+| Pair: Waiting for organization | `interests`: `initiated_by` *PCC Connect*, `response` *interested*, `decision_status` *pending*; no connection |
+| Pair: Waiting for PCC Connect | `initiated_by` *organization*, `response` *interested*, `decision_status` *pending*; no connection |
 | Pair: Connected | `response` *interested*, `decision_status` *accepted*; a `connections` row with `status` *confirmed* (either side may have asked first) |
-| Pair: Not selected this time | `initiated_by` *volunteer*, `decision_status` *declined*, `decided_by` the organization’s login |
-| Pair: Not for me, a new pair | `initiated_by` *volunteer*, `response` *declined*, `decision_status` *declined* |
+| Pair: Not selected this time | `initiated_by` *PCC Connect*, `decision_status` *declined*, `decided_by` the organization’s login |
+| Pair: Not for me, a new pair | `initiated_by` *PCC Connect*, `response` *declined*, `decision_status` *declined* |
 | Pair: Not for me, after the organization asked | `initiated_by` *organization*, `response` *interested*, `decision_status` *declined* |
 | Pair: withdrawn before a connection | `decision_status` *withdrawn*, `withdrawn_at` set; no connection |
-| Pair: Ended (withdrawn after a connection, or the account was deleted) | `decision_status` *withdrawn* where the volunteer took it back, otherwise unchanged; the connection has `status` *ended* and `ended_at` set |
+| Pair: Ended (withdrawn after a connection, or the account was deleted) | `decision_status` *withdrawn* where the PCC Connect took it back, otherwise unchanged; the connection has `status` *ended* and `ended_at` set |
 | Pair: Opportunity removed | Derived: the opportunity has `deleted_at` or `is_hidden`; a connection to a deleted opportunity is *ended* |
 
 **Table H-8. Notice types and their duplicate keys.** The full `dedupe_key` is `<channel>:<type>:<user_id>:<event>`, with the channel `in_app` or `email`.
@@ -4100,11 +4100,11 @@ The views are created in migration 3 because they read columns that migration 3 
 | No. | `type` | Recipient (`user_id`) | Channels | Event part of the key |
 | --- | --- | --- | --- | --- |
 | N1 | `interest_received` | The organization | In-app, email | `opp<id>:vol<id>` |
-| N2 | `organization_interested` | The volunteer | In-app, email | `opp<id>` |
+| N2 | `organization_interested` | The PCC Connect | In-app, email | `opp<id>` |
 | N3 | `connection_confirmed` | Each of the two parties | In-app, email | `conn<id>` |
-| N4 | `new_match` | The volunteer | In-app | `opp<id>` |
-| N5 | `opportunity_changed` | Each volunteer with a pending interest or a connection | In-app, email | `opp<id>:<time of the change>` |
-| N6 | `volunteer_withdrew` | The organization | In-app, email | `int<id>` |
+| N4 | `new_match` | The PCC Connect | In-app | `opp<id>` |
+| N5 | `opportunity_changed` | Each PCC Connect with a pending interest or a connection | In-app, email | `opp<id>:<time of the change>` |
+| N6 | `PCC Connect_withdrew` | The organization | In-app, email | `int<id>` |
 | N7 | `commitment_reminder` | Each of the two parties | In-app, email unless reminders are off | `conn<id>:<date of the occurrence>` |
 | N8 | `approval_decision` | The organization | In-app, email | `org<id>:<time of the decision>` |
 | N9 | `ending_soon` | The organization | In-app, email unless reminders are off | `opp<id>:<end date>` |
@@ -4116,7 +4116,7 @@ The views are created in migration 3 because they read columns that migration 3 
 | --- | --- | --- | --- |
 | `org_approved`, `org_rejected`, `org_info_requested` | Approved, Rejected, or Asked for information (an organization) | `org:<id>` | Empty |
 | `weights_changed` | Changed the matching weights | `matching` | The old and new six numbers |
-| `content_removed`, `content_restored`, `content_corrected` | Removed, Restored or Corrected content | `organization:<id>`, `volunteer:<id>` or `opportunity:<id>` | The moderation record id |
+| `content_removed`, `content_restored`, `content_corrected` | Removed, Restored or Corrected content | `organization:<id>`, `PCC Connect:<id>` or `opportunity:<id>` | The moderation record id |
 | `user_deactivated`, `user_activated` | Deactivated or Reactivated an account | `user:<id>` | Empty |
 | `mfa_reset` | Reset two-step sign-in | `user:<id>` | Empty |
 | `email_change_requested`, `email_change_confirmed` | Asked for, or completed, a sign-in email change | `user:<id>` | The administrator’s note (requested only) |
@@ -4125,7 +4125,7 @@ The views are created in migration 3 because they read columns that migration 3 
 | `admin_invited`, `admin_invite_accepted` | Invited, or accepted an invitation as, an administrator | `invitation:<id>` or `user:<id>` | Empty |
 | `term_added`, `term_updated` | Added or changed a pick-list item | `<kind>:<id>` | The names of the fields changed, never their values |
 | `site_details_changed` | Changed the site details | `site` | The names of the fields changed |
-| `export_volunteers`, `export_connections` | Exported data | `export` | The filters used and the number of rows |
+| `export_PCC Connects`, `export_connections` | Exported data | `export` | The filters used and the number of rows |
 | `backup_downloaded` | Downloaded a backup | `backup` | The file name |
 | `password_changed`, `password_reset`, `mfa_enabled`, `mfa_disabled`, `mfa_codes_regenerated` | Sign-in security events | `user:<id>` (the person’s own) | Empty |
 
@@ -4135,11 +4135,11 @@ Deleting an account erases the person’s details in place and keeps anonymous h
 
 **Table H-10. What a deletion does.**
 
-| Table | Volunteer account deleted | Organization account deleted |
+| Table | PCC Connect account deleted | Organization account deleted |
 | --- | --- | --- |
 | `users` | Names emptied; `email` becomes `deleted-<id>@deleted.invalid`; `password_hash` becomes `!`; `email_verified_at`, `last_login_at`, the `totp_` columns and `pending_email` cleared; `is_active` 0; `deleted_at` set; `session_version` raised. Kept: `id`, `role`, `created_at`, `age_confirmed_at`, `terms_accepted_at`, `email_reminders` | The same |
 | `backup_codes` | Rows removed | Rows removed |
-| `volunteer_profiles` | `phone`, `city`, `zip_code` and both notes emptied; the three lists set to `[]`; `birth_date` and the background-check answer cleared; season, format and travel reset to their defaults; the row stays | Not applicable |
+| `PCC Connect_profiles` | `phone`, `city`, `zip_code` and both notes emptied; the three lists set to `[]`; `birth_date` and the background-check answer cleared; season, format and travel reset to their defaults; the row stays | Not applicable |
 | `organization_profiles` | Not applicable | `name` becomes `Former organization`; mission, city, ZIP code, contact person, email, phone, website, `review_note`, `verification_note` and `name_key` emptied; the logo file is removed from disk and `logo_filename` emptied; `status` and `deletion_requested_at` kept |
 | `profile_terms`, `saved_opportunities` | Rows removed | `profile_terms` rows removed |
 | `notifications` | The person’s own rows removed | The organization’s own rows removed |
@@ -4149,7 +4149,7 @@ Deleting an account erases the person’s details in place and keeps anonymous h
 | `moderation_actions` | `reason` becomes `Erased with the account.` where the person is the target | The same, for the organization and its opportunities |
 | `audit_log` | Kept; it holds identifiers only | Kept |
 
-The other side is told without names: N6 for a volunteer (to each organization with a pending interest or connection), N5 for an organization (to each volunteer with a pending interest or connection) (FR-30). A volunteer deleting their own account runs the same steps with no administrator. When an organization deletes one opportunity, only that opportunity is marked deleted, its connections end, its saved rows are removed, and N5 goes out (Table D-4).
+The other side is told without names: N6 for a PCC Connect (to each organization with a pending interest or connection), N5 for an organization (to each PCC Connect with a pending interest or connection) (FR-30). A PCC Connect deleting their own account runs the same steps with no administrator. When an organization deletes one opportunity, only that opportunity is marked deleted, its connections end, its saved rows are removed, and N5 goes out (Table D-4).
 
 **Table H-11. How long data is kept.** These periods are proposals for PCC’s board **\[PROPOSED\]** (D11b); the privacy notice states them (Appendix D).
 
@@ -4159,7 +4159,7 @@ The other side is told without names: N6 for a volunteer (to each organization w
 | Activity log | 3 years | `purge-old` |
 | Sign-in attempt records | 1 day | `purge-old` |
 | Administrator invitations | Until used or expired; an expired row is removed after 1 day | The use of the link; `purge-old` |
-| Accounts, interests, connections, opportunities | Without limit, but personal details are erased on deletion. A volunteer with no sign-in for 24 months is only listed for review | Deletion (Table H-10); nothing is automatic |
+| Accounts, interests, connections, opportunities | Without limit, but personal details are erased on deletion. A PCC Connect with no sign-in for 24 months is only listed for review | Deletion (Table H-10); nothing is automatic |
 | Run records (`job_runs`) | Without limit (a few kilobytes a day) **\[PROPOSED\]** | — |
 | Backups | The 14 newest and the first of each of the 3 most recent months; downloaded copies are deleted by PCC after 3 months | `backup` command; PCC |
 | Logo files | While the organization keeps them | Replacement; organization deletion |
@@ -4170,9 +4170,9 @@ The other side is told without names: N6 for a volunteer (to each organization w
 
 | Store | Name | Tables and files |
 | --- | --- | --- |
-| D1 | Volunteer Profiles | `volunteer_profiles`, `profile_terms` and `users` (role *volunteer*); view `v_volunteer_cards` |
+| D1 | PCC Connect Profiles | `PCC Connect_profiles`, `profile_terms` and `users` (role *PCC Connect*); view `v_PCC Connect_cards` |
 | D2 | Organizations and Members | `organization_profiles`, `profile_terms` and `users` (role *organization*); logo files in `UPLOAD_DIR` |
-| D3 | Volunteer Opportunities | `opportunities`, `opportunity_terms` |
+| D3 | PCC Connect Opportunities | `opportunities`, `opportunity_terms` |
 | D4 | Interests and Connections | `interests`, `connections`, `saved_opportunities` |
 | D5 | Matching Rules and Weights | `matching_rules` |
 | D6 | Reference Data | `terms`, `zip_centroids` |
@@ -4198,8 +4198,8 @@ The team’s physical ERD and `migration_2.sql` of November 7 are the baseline. 
 | 8 | No hidden, deleted or double-submit columns | Adds `is_hidden`, `deleted_at`, `submit_key`; more row checks | \[TEAM D11\] FR-18, FR-04, AC-03.9 |
 | 9 | `users` as built | Adds `pending_email`, `pending_email_at`, `deleted_at`, `email_reminders`, `terms_accepted_at` | \[TEAM D10, D11a, D11b\] |
 | 10 | `organization_profiles` as built | Adds `verification_note`, `info_requested_at`, `info_received_at`, `deletion_requested_at`, `is_hidden`, `name_key` | \[TEAM D11\] FR-01, FR-16 |
-| 11 | `volunteer_profiles` allows any text in `seasonality`, `format` and any `travel_miles` | Adds `is_hidden`; checks on those three columns | \[TEAM D6a, D6b\] |
-| 12 | 16 tables, 2 views | 20 tables, 3 views: adds `moderation_actions`, `job_runs`, `site_settings`, `invitations` and `v_volunteer_cards` | \[TEAM D11a, D13\] |
+| 11 | `PCC Connect_profiles` allows any text in `seasonality`, `format` and any `travel_miles` | Adds `is_hidden`; checks on those three columns | \[TEAM D6a, D6b\] |
+| 12 | 16 tables, 2 views | 20 tables, 3 views: adds `moderation_actions`, `job_runs`, `site_settings`, `invitations` and `v_PCC Connect_cards` | \[TEAM D11a, D13\] |
 | 13 | Views omit `created_at`, `work_mode` and organization details | Added, with `email_confirmed`; views are made in migration 3 | E.5 tie-break; FR-05; G6 |
 | 14 | `matching_rules.is_active` used | Kept, always 1 and not read; a weight of 0 turns a factor off | **\[PROPOSED\]** |
 | 15 | Deleting a user cascades and removes history (open decision 21) | Scrub in place; the CASCADE rules remain only as a safety net | \[TEAM D11b\] |
@@ -4209,7 +4209,7 @@ The team’s physical ERD and `migration_2.sql` of November 7 are the baseline. 
 
 ## I. Security and privacy
 
-This section says how VOLUNTR protects people and their information. It carries out NFR-02 (privacy), NFR-03 (data security) and NFR-06 (age) and the rules BR-03, BR-08, BR-13, BR-14 and BR-18. Section J turns each of those into something that can be measured, and Section K tests every control named here (Table I-8 lists the tests).
+This section says how PCC Connect protects people and their information. It carries out NFR-02 (privacy), NFR-03 (data security) and NFR-06 (age) and the rules BR-03, BR-08, BR-13, BR-14 and BR-18. Section J turns each of those into something that can be measured, and Section K tests every control named here (Table I-8 lists the tests).
 
 Five rules apply everywhere.
 
@@ -4221,11 +4221,11 @@ Five rules apply everywhere.
 
 ### I.1 Roles and what each may do
 
-There are four kinds of visitor: a **visitor** who is not signed in, a **volunteer**, an **organization** (waiting for approval, rejected, or approved) and an **administrator**. The role is stored on the account and read by the server at every request; it is never taken from the browser. Administrators are created only by invitation or by the `create-admin` command (FR-31, Section L.3); nobody can become an administrator by editing a form.
+There are four kinds of visitor: a **visitor** who is not signed in, a **PCC Connect**, an **organization** (waiting for approval, rejected, or approved) and an **administrator**. The role is stored on the account and read by the server at every request; it is never taken from the browser. Administrators are created only by invitation or by the `create-admin` command (FR-31, Section L.3); nobody can become an administrator by editing a form.
 
 **Table I-1. Who may do what.**
 
-| What the person does | Visitor | Volunteer | Organization waiting or rejected | Organization approved | Administrator |
+| What the person does | Visitor | PCC Connect | Organization waiting or rejected | Organization approved | Administrator |
 | --- | --- | --- | --- | --- | --- |
 | Open the public pages (start page, help, terms, privacy notice, sign-in, sign-up) | Yes | Yes | Yes | Yes | Yes |
 | Register | Yes | — | — | — | Only by invitation |
@@ -4235,7 +4235,7 @@ There are four kinds of visitor: a **visitor** who is not signed in, a **volunte
 | Post, edit, pause, fill, copy or delete opportunities | — | — | No (BR-02) | Own only | — |
 | Hide, restore, correct or remove another person’s content | — | — | — | — | Yes (FR-18) |
 | See ranked opportunities and the reasons | — | Own list | — | — | — |
-| See the eligible volunteers for an opportunity | — | — | — | Own opportunities only | — |
+| See the eligible PCC Connects for an opportunity | — | — | — | Own opportunities only | — |
 | Express interest, decline, withdraw | — | Yes | — | Yes, for own opportunities | — |
 | See the other side’s contact details | — | Confirmed connections only | — | Confirmed connections only | No contact-release screen exists for administrators |
 | See another account’s name, sign-in email and status | — | — | — | — | Yes (SC-A08, SC-A09); never a password, a two-step secret, a date of birth or a background-check answer |
@@ -4249,8 +4249,8 @@ There are four kinds of visitor: a **visitor** who is not signed in, a **volunte
 **Rules that go with the table.**
 
 - **Wrong role.** A signed-in person who opens a page for another role gets the 403 page (Table F-7) and nothing is changed. A visitor who opens a signed-in page is sent to sign-in and, after signing in, to the page they asked for, if their role allows it.
-- **Own rows only.** Every service function that reads or changes a row checks that the row belongs to the person: an organization owns its opportunities and the interests on them; a volunteer owns their profile, saved opportunities, notices and interests; the two sides of a connection share that one connection. The person’s id comes from the session, never from the form or the address.
-- **Someone else’s item is forbidden; a hidden item is not found.** An opportunity, interest, connection, notice or profile that belongs to somebody else shows the 403 page “You don’t have access to that page.” (AC-02.1, AC-04.5, AC-05.6, AC-14.3, AC-24.8, AC-25.5, AC-28.3). An item that is hidden, removed or deleted, or that belongs to an organization that is not approved, shows the 404 page, as does an address that does not exist, so a volunteer cannot learn that a hidden item exists. Ids are plain whole numbers, so a 403 does tell a stranger that the id exists; the page shows nothing else, and this is accepted.
+- **Own rows only.** Every service function that reads or changes a row checks that the row belongs to the person: an organization owns its opportunities and the interests on them; a PCC Connect owns their profile, saved opportunities, notices and interests; the two sides of a connection share that one connection. The person’s id comes from the session, never from the form or the address.
+- **Someone else’s item is forbidden; a hidden item is not found.** An opportunity, interest, connection, notice or profile that belongs to somebody else shows the 403 page “You don’t have access to that page.” (AC-02.1, AC-04.5, AC-05.6, AC-14.3, AC-24.8, AC-25.5, AC-28.3). An item that is hidden, removed or deleted, or that belongs to an organization that is not approved, shows the 404 page, as does an address that does not exist, so a PCC Connect cannot learn that a hidden item exists. Ids are plain whole numbers, so a 403 does tell a stranger that the id exists; the page shows nothing else, and this is accepted.
 - **State checks.** A waiting, rejected, deactivated or deleted organization cannot publish (BR-02); a deactivated or deleted account cannot sign in (AC-22.4); an unconfirmed email address cannot express interest **\[PROPOSED\]** (FR-06).
 - **Administrators cannot act on themselves.** An administrator cannot deactivate, reset, change the email of or delete their own account, and an administrator account cannot be deleted (Table H-5, rule 9). A second administrator should always exist (AC-31.7).
 - **Nobody impersonates.** There is no “sign in as” feature. An administrator who needs to see what a person sees asks the person, or reads the screen descriptions in Section F.
@@ -4293,7 +4293,7 @@ Table C-1 says who sees what. This subsection says how the code makes it true. S
 
 | Layer | What it does | Rule |
 | --- | --- | --- |
-| 1. Column-limited views | Matching and the organization’s volunteer list read only `v_match_volunteers`, `v_match_opportunities` and `v_volunteer_cards`, which have no email, phone, last name, street address or password columns (Table H-4). The date of birth is in `v_match_volunteers` only for the age check and is never returned by `matching.py` | G.3, R2, AC-11.8 |
+| 1. Column-limited views | Matching and the organization’s PCC Connect list read only `v_match_PCC Connects`, `v_match_opportunities` and `v_PCC Connect_cards`, which have no email, phone, last name, street address or password columns (Table H-4). The date of birth is in `v_match_PCC Connects` only for the age check and is never returned by `matching.py` | G.3, R2, AC-11.8 |
 | 2. One function releases contact details | `connections.contact_for(interest_id, viewer_id)` returns the other side’s contact details only when the connection is *confirmed* and the viewer is one of its two parties. No other code reads the email, phone, last name or street address of another person for display | R3, BR-08 |
 | 3. View models | A route passes a template a small dictionary built by a service function with exactly the fields in Table C-1. A template never receives a user or profile row, so it cannot show a field it was not given | BR-13 |
 | 4. Allow-listed notices | `notify.py` builds every notice and email from a short list of values: first name, organization name, opportunity title, date, time and a sign-in link. A template cannot name any other field | BR-14, Appendix C |
@@ -4311,14 +4311,14 @@ Table C-1 says who sees what. This subsection says how the code makes it true. S
 
 | Data | Who can see it | Why it is kept | How long |
 | --- | --- | --- | --- |
-| Volunteer first name, city and the profile picks (skills, causes, roles, availability, notes, commitment types) | The volunteer; organizations for volunteers who are eligible for one of their opportunities; administrators in Moderation | Matching and the organization’s list | Until the account is deleted |
-| Volunteer last name, email, phone | The volunteer; administrators see name and email (and phone in the volunteer export); an organization only after a confirmed connection | Sign-in, contact after a connection | Until deletion |
-| Volunteer ZIP code | The volunteer; the matching engine | Distance (G6) | Until deletion; never shown to organizations |
-| Volunteer date of birth | Nobody | Age check; minimum age (G1) | Until deletion (cleared then) |
-| Volunteer background-check answer | Nobody (matching only) | Opportunities that require a check (G3) | Until deletion (cleared then) |
-| Organization name, mission, city, logo, causes | Volunteers who can see its opportunities; administrators | Showing the organization | Until deletion |
-| Organization contact person, email, phone, website, street address | Administrators during review; the matched volunteer only after a confirmed connection (address only if the box was ticked) | Contact after a connection | Until deletion |
-| Interests and connections | The two sides; administrators as counts and, in the connections export, volunteer name, organization and dates | Running the service; reports | Kept without personal details after a deletion |
+| PCC Connect first name, city and the profile picks (skills, causes, roles, availability, notes, commitment types) | The PCC Connect; organizations for PCC Connects who are eligible for one of their opportunities; administrators in Moderation | Matching and the organization’s list | Until the account is deleted |
+| PCC Connect last name, email, phone | The PCC Connect; administrators see name and email (and phone in the PCC Connect export); an organization only after a confirmed connection | Sign-in, contact after a connection | Until deletion |
+| PCC Connect ZIP code | The PCC Connect; the matching engine | Distance (G6) | Until deletion; never shown to organizations |
+| PCC Connect date of birth | Nobody | Age check; minimum age (G1) | Until deletion (cleared then) |
+| PCC Connect background-check answer | Nobody (matching only) | Opportunities that require a check (G3) | Until deletion (cleared then) |
+| Organization name, mission, city, logo, causes | PCC Connects who can see its opportunities; administrators | Showing the organization | Until deletion |
+| Organization contact person, email, phone, website, street address | Administrators during review; the matched PCC Connect only after a confirmed connection (address only if the box was ticked) | Contact after a connection | Until deletion |
+| Interests and connections | The two sides; administrators as counts and, in the connections export, PCC Connect name, organization and dates | Running the service; reports | Kept without personal details after a deletion |
 | Notices (in-app and email text) | The person they are for | Telling people what happened | 12 months |
 | Activity log | Administrators | Accountability | 3 years |
 | Sign-in attempt records (address or email, time) | Nobody on a screen | Limits in Table I-2 | 1 day |
@@ -4326,11 +4326,11 @@ Table C-1 says who sees what. This subsection says how the code makes it true. S
 | Backups | Administrators (download page) | Recovery | 14 newest and the first of each of the last 3 months |
 | Visitors’ IP addresses and requested addresses | The host’s own access log, not the application | The host’s operation | The host’s own period |
 
-The system does not use analytics, advertising, tracking pixels, social-media buttons, outside fonts or outside scripts, and it does not sell or share personal data. Two outside services receive personal data to do their job: the host (stores the database and files) and the email service (receives the recipient’s email address, first name and the notice text). Neither is told anything else. A newsletter or any other use of the volunteer export beyond running the service is not part of release 1, and sign-up does not ask for that consent **\[PROPOSED\]**; Nichole decides (Change Log).
+The system does not use analytics, advertising, tracking pixels, social-media buttons, outside fonts or outside scripts, and it does not sell or share personal data. Two outside services receive personal data to do their job: the host (stores the database and files) and the email service (receives the recipient’s email address, first name and the notice text). Neither is told anything else. A newsletter or any other use of the PCC Connect export beyond running the service is not part of release 1, and sign-up does not ask for that consent **\[PROPOSED\]**; Nichole decides (Change Log).
 
 ### I.4 Contact-free text
 
-BR-18 keeps strangers from trading contact details before both sides agree to connect. The checked fields are a volunteer’s credentials note and availability note, an opportunity’s title and description, and an organization’s mission. The sign-in email-change note and the deletion note that an administrator types are checked for email addresses and phone numbers only, because they are copied into the activity log (FR-31, FR-30).
+BR-18 keeps strangers from trading contact details before both sides agree to connect. The checked fields are a PCC Connect’s credentials note and availability note, an opportunity’s title and description, and an organization’s mission. The sign-in email-change note and the deletion note that an administrator types are checked for email addresses and phone numbers only, because they are copied into the activity log (FR-31, FR-30).
 
 **Table I-5. The checks.**
 
@@ -4410,7 +4410,7 @@ def find_contact(text, kinds=("email", "phone", "link")):
 | `Pitt County 27858` | Allowed |
 | `e.g. cooking, i.e. kitchen help, St. Louis Street` | Allowed |
 | `I can lift 50 pounds. Open 24/7, $25 fee.` | Allowed |
-| `Ask the volunteer coordinator after you connect` | Allowed |
+| `Ask the PCC Connect coordinator after you connect` | Allowed |
 
 ### I.5 Protecting the website itself
 
@@ -4422,7 +4422,7 @@ def find_contact(text, kinds=("email", "phone", "link")):
 - **Database.** Every query uses parameters. A sort order or filter named in an address is looked up in a fixed list; it is never pasted into SQL.
 - **Size.** A request over 3 MB is refused (413). A logo has its own limit of 1 MB.
 - **Email.** Names and titles written into a subject or address line have line breaks removed. The sender is the fixed `MAIL_FROM`. A link in an email always starts with `PUBLIC_BASE_URL`; no link comes from what a person typed.
-- **Links to an organization’s website.** Saved only if it starts with http:// or https://. Shown only to the connected volunteer, as a link that opens in a new tab with `rel="noopener noreferrer nofollow"`.
+- **Links to an organization’s website.** Saved only if it starts with http:// or https://. Shown only to the connected PCC Connect, as a link that opens in a new tab with `rel="noopener noreferrer nofollow"`.
 - **CSV.** A cell that starts with =, +, - or @ is made safe by a leading apostrophe (FR-21).
 
 **Logo files.** Release 1 accepts one kind of upload (FR-02, AC-01.7).
@@ -4476,7 +4476,7 @@ The privacy notice and terms of use are in Appendix D (a draft for PCC’s board
 - **Say what is shared, when.** Every form that asks for a phone number says “Shared only after you connect with an organization.” The pre-connection card of Table C-1 is the same everywhere (FR-08, FR-27).
 - **Terms accepted.** Sign-up needs a tick on the terms and privacy notice; the time is stored in `terms_accepted_at` (FR-01, FR-06).
 - **Check and correct.** A person can see and edit their own profile at any time (FR-06, FR-02). A wrong sign-in email is changed by an administrator after checking who is asking (FR-31).
-- **Leave.** A volunteer can delete their own account; an organization can ask for deletion; an administrator can delete on request. The personal details are erased in place within one transaction and the other side is told without names (FR-30, Table H-10).
+- **Leave.** A PCC Connect can delete their own account; an organization can ask for deletion; an administrator can delete on request. The personal details are erased in place within one transaction and the other side is told without names (FR-30, Table H-10).
 - **Reminders.** Each person can turn reminder emails off (FR-26). Required emails (confirmation, reset, decisions about the person’s own account) are still sent.
 - **Honest words.** No page says “verified”, “vetted” or “screened”. PCC does not run background checks (BR-15).
 - **Report counts, not people.** Reports for funders show counts and percentages with no personal details (FR-20).
@@ -4545,13 +4545,13 @@ A non-functional requirement says how well the system must work, not what it doe
 
 | ID | Quality | Requirement and how it is measured | Source | Checked by |
 | --- | --- | --- | --- | --- |
-| NFR-01 | Registration efficiency | A first-time volunteer completes all six registration steps and has a usable profile in 10 minutes or less (AC-06.8). Five people who have not seen the site each do it with a stopwatch; all five finish within 10 minutes | \[TEAM DOC\] Catalog | TC-NFR-01 |
+| NFR-01 | Registration efficiency | A first-time PCC Connect completes all six registration steps and has a usable profile in 10 minutes or less (AC-06.8). Five people who have not seen the site each do it with a stopwatch; all five finish within 10 minutes | \[TEAM DOC\] Catalog | TC-NFR-01 |
 | NFR-02 | Privacy and confidentiality | Only the fields in Table C-1 are shown. Contact details are released only to the two parties of a confirmed connection, and only while it stays confirmed. The date of birth and the background-check answer are never shown. Measured as zero leaks in the scans of every page, notice, email, export and report (Section I.3) | \[TEAM DOC\] Catalog; BR-08, BR-13, BR-14 | TC-SEC-08 to TC-SEC-11, TC-SEC-40 |
 | NFR-03 | Data security | Every page is served over HTTPS with a valid certificate (TLS 1.2 or later); passwords are hashed; access is controlled by role and by owner; the headers and limits of Section I are in force; and all of the TC-SEC tests pass. Protection while stored is described in I.5 | \[TEAM DOC\] Catalog | TC-SEC-01 to TC-SEC-46, TC-NFR-08 |
 | NFR-04 | Performance | Every operation a person starts finishes within 10 seconds under the conditions of Table J-2. The tighter targets of Table J-3 are the aim; missing a target but meeting the 10-second limit is recorded, and missing the limit is a defect that blocks release | \[TEAM DOC\] Catalog; AC-08.8 | TC-NFR-02 to TC-NFR-07 |
-| NFR-05 | Cost | Volunteers and organizations pay nothing for registration, matching or use of the site, and the site shows no price, fee or donation prompt. Stage 1 costs $0. PCC’s yearly running cost in Stage 2 is estimated at no more than $300 (Table L-2) | \[TEAM DOC\] Catalog; \[CLIENT\] Oct 12 budget | TC-NFR-09 |
-| NFR-06 | Age eligibility and safety | A person under 18 cannot finish volunteer registration, nothing is saved for them, and the date of birth is never shown to an organization or any other user (BR-03) | \[TEAM DOC\] Catalog | TC-SEC-39, TC-SEC-11 |
-| NFR-07 | Maintainable without IT staff | The everyday jobs (approve an organization, correct or remove content, change the weights, edit a pick-list, change the site details, invite or deactivate an administrator, download a backup, read the system status) are done on web pages. Rare jobs are the commands of Table L-3, each with a copy-and-paste example in the README, and there are at most 12. One command runs every automated test. A person who has not seen the code can set up a working copy from the README in 60 minutes. PCC receives the items of Table L-4, which include a User guide for volunteers and organizations and an Administrator’s guide **\[PROPOSED\]** | \[CLIENT\] no in-house IT; \[TEAM D13\] | TC-NFR-10, TC-NFR-11, TC-NFR-14, TC-NFR-15 |
+| NFR-05 | Cost | PCC Connects and organizations pay nothing for registration, matching or use of the site, and the site shows no price, fee or donation prompt. Stage 1 costs $0. PCC’s yearly running cost in Stage 2 is estimated at no more than $300 (Table L-2) | \[TEAM DOC\] Catalog; \[CLIENT\] Oct 12 budget | TC-NFR-09 |
+| NFR-06 | Age eligibility and safety | A person under 18 cannot finish PCC Connect registration, nothing is saved for them, and the date of birth is never shown to an organization or any other user (BR-03) | \[TEAM DOC\] Catalog | TC-SEC-39, TC-SEC-11 |
+| NFR-07 | Maintainable without IT staff | The everyday jobs (approve an organization, correct or remove content, change the weights, edit a pick-list, change the site details, invite or deactivate an administrator, download a backup, read the system status) are done on web pages. Rare jobs are the commands of Table L-3, each with a copy-and-paste example in the README, and there are at most 12. One command runs every automated test. A person who has not seen the code can set up a working copy from the README in 60 minutes. PCC receives the items of Table L-4, which include a User guide for PCC Connects and organizations and an Administrator’s guide **\[PROPOSED\]** | \[CLIENT\] no in-house IT; \[TEAM D13\] | TC-NFR-10, TC-NFR-11, TC-NFR-14, TC-NFR-15 |
 | NFR-08 | Backups, recovery and availability | A backup is made every night; the 14 newest and the first of each of the last 3 months are kept (FR-35). A backup restores into a fresh copy, with the same counts of rows, in 30 minutes or less, so at most one day of work can be lost. The site is reachable for at least 99% of each month outside announced work **\[PROPOSED\]**; announced work is done between 11 pm and 5 am Eastern | \[TEAM D13\] | TC-NFR-12, TC-OPS tests |
 | NFR-09 | Status at a glance | The administrator Home shows the last backup, the last runs of the scheduled jobs, failed emails, disk use, ZIP codes loaded and warnings, and flags a late job after 26 hours (reminders, backup), 3 hours (retry-emails) or 8 days (purge-old) (FR-34). The card is built within 2 seconds | \[TEAM D13\] | TC-OPS tests |
 | NFR-10 | Accessible and works on phones | WCAG 2.1 level AA; every rule UI-01 to UI-16 of Table F-3 holds; no sideways scrolling at 320 px; every action works with scripts off. Supported: the current and previous major versions of Chrome, Edge, Firefox and Safari on computers, Safari on iPhone (iOS 16 or later) and Chrome on Android (version 12 or later) **\[PROPOSED\]** | \[CLIENT\] Sep 19; \[COURSE\] | TC-UI-01 to TC-UI-16, TC-UI-18, TC-NFR-13 |
@@ -4566,7 +4566,7 @@ NFR-04 holds when all of these are true. They describe a busy day for a county-s
 
 | Condition | Value |
 | --- | --- |
-| Volunteer accounts | Up to 2,000 |
+| PCC Connect accounts | Up to 2,000 |
 | Organizations | Up to 150 |
 | Open (active) opportunities | Up to 500 |
 | Interest records and connections | Up to 10,000 |
@@ -4585,9 +4585,9 @@ Times are server time for one request, measured from the request to the end of t
 | Operation | Target | Limit |
 | --- | --- | --- |
 | Any ordinary page or form post (95% of requests) | 1.5 seconds | 10 seconds |
-| A volunteer’s ranked list with 500 open opportunities (AC-08.8) | 3 seconds | 10 seconds |
-| Matching one volunteer against every open opportunity (E.1) | 2 seconds | 10 seconds |
-| An organization’s list of eligible volunteers for one opportunity, with 2,000 volunteers | 3 seconds | 10 seconds |
+| A PCC Connect’s ranked list with 500 open opportunities (AC-08.8) | 3 seconds | 10 seconds |
+| Matching one PCC Connect against every open opportunity (E.1) | 2 seconds | 10 seconds |
+| An organization’s list of eligible PCC Connects for one opportunity, with 2,000 PCC Connects | 3 seconds | 10 seconds |
 | Expressing interest, accepting, or withdrawing (one transaction, with the connection and notices) | 2 seconds | 10 seconds |
 | Sign-in (includes the password check) | 1 second | 10 seconds |
 | Reports page | 5 seconds | 10 seconds |
@@ -4632,8 +4632,8 @@ Each test has a number such as TC-ACC-05. The letters name the area (Table K-1) 
 | Area | What it covers |
 | --- | --- |
 | TC-ACC | Accounts: sign-in, passwords, links, two-step sign-in, account settings, public pages, error pages |
-| TC-ORG | Organizations: registration, profile, opportunities, reviewing volunteers, copying, reminders to organizations |
-| TC-VOL | Volunteers: registration with the age check, profile, ranked opportunities, saving, responding |
+| TC-ORG | Organizations: registration, profile, opportunities, reviewing PCC Connects, copying, reminders to organizations |
+| TC-VOL | PCC Connects: registration with the age check, profile, ranked opportunities, saving, responding |
 | TC-MAT | The matching engine: must-pass checks, scores, order, labels, reasons, the golden world |
 | TC-CON | Mutual interest, connections, contact details, withdrawal |
 | TC-NOT | Notices, emails and reminders |
@@ -4656,10 +4656,10 @@ Each test has a number such as TC-ACC-05. The letters name the area (Table K-1) 
 
 | Name | What it is |
 | --- | --- |
-| VOL-A | Volunteer with a complete profile and a confirmed email; ZIP 00001; age 25; ready for Discover |
-| VOL-B | Volunteer with a complete profile, confirmed email, a different ZIP and different picks |
-| VOL-C | Volunteer whose email link has not been opened |
-| VOL-D | Volunteer with an older profile: no date of birth and no background-check answer |
+| VOL-A | PCC Connect with a complete profile and a confirmed email; ZIP 00001; age 25; ready for Discover |
+| VOL-B | PCC Connect with a complete profile, confirmed email, a different ZIP and different picks |
+| VOL-C | PCC Connect whose email link has not been opened |
+| VOL-D | PCC Connect with an older profile: no date of birth and no background-check answer |
 | ORG-A | Approved organization with one login; two-step off |
 | ORG-B | A second approved organization |
 | ORG-P | Organization waiting for approval |
@@ -4677,7 +4677,7 @@ Each test has a number such as TC-ACC-05. The letters name the area (Table K-1) 
 
 | ID | Requirement | Feature · type | Preconditions | Inputs and steps | Expected result | Actual | Result | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ACC-01 | AC-22.1 | Sign-in · normal | VOL-A, ORG-A, ADM-1 exist | Sign in as each with the right email and password; for ADM-1 also enter the current code | Volunteer reaches SC-V01, organization SC-O01, administrator SC-A01 | — | Not run | — |
+| TC-ACC-01 | AC-22.1 | Sign-in · normal | VOL-A, ORG-A, ADM-1 exist | Sign in as each with the right email and password; for ADM-1 also enter the current code | PCC Connect reaches SC-V01, organization SC-O01, administrator SC-A01 | — | Not run | — |
 | TC-ACC-02 | AC-22.2 | Sign-in · invalid | VOL-A exists | (a) VOL-A’s email with a wrong password; (b) an unknown email with any password; do each 10 times and time them | Both show “That email and password don’t match. Check them and try again.”; the median times differ by less than 100 ms | — | Not run | — |
 | TC-ACC-03 | AC-22.3 | Sign-in lockout · edge | VOL-A; the clock can be moved | Five wrong passwords within 15 minutes, then the right password; move the clock 16 minutes and sign in | The sixth try shows “Too many sign-in attempts. Please wait 15 minutes, or reset your password.” even with the right password; after 16 minutes the right password works | — | Not run | — |
 | TC-ACC-04 | AC-22.4 | Sign-in · permission | VOL-A deactivated by ADM-1 | Sign in with the right password | The same message as a wrong password; no session starts | — | Not run | — |
@@ -4733,56 +4733,56 @@ Each test has a number such as TC-ACC-05. The letters name the area (Table K-1) 
 | TC-ORG-23 | AC-03.10, AC-13.7 | Post opportunity · notice | VOL-A and VOL-B; OPP-6 fits VOL-A only | ORG-A publishes OPP-6, then edits it twice | VOL-A gets one in-app N4 and VOL-B none | — | Not run | — |
 | TC-ORG-24 | AC-04.1 | Manage opportunities · normal | OPP-1 active | Pause, resume, mark filled, reopen; then edit the end date | Each succeeds and shows on the Opportunities page | — | Not run | — |
 | TC-ORG-25 | AC-04.2 | Manage opportunities · invalid | OPP-5 filled, an expired opportunity | Try Pause on OPP-5; try Reopen on the expired one | Refused with “This opportunity is \<status>, so that action isn’t available.”; status unchanged | — | Not run | — |
-| TC-ORG-26 | AC-04.3, BR-09 | Manage opportunities · edge | OPP-1 to OPP-5 plus a deleted one | VOL-A opens Discover; ORG-A opens the volunteer review | Paused, filled, expired and deleted ones appear in neither | — | Not run | — |
+| TC-ORG-26 | AC-04.3, BR-09 | Manage opportunities · edge | OPP-1 to OPP-5 plus a deleted one | VOL-A opens Discover; ORG-A opens the PCC Connect review | Paused, filled, expired and deleted ones appear in neither | — | Not run | — |
 | TC-ORG-27 | AC-04.4 | Manage opportunities · notice | VOL-A with a pending interest in OPP-1 | ORG-A changes the start time twice in a row | VOL-A gets N5 once per change and nobody else gets it | — | Not run | — |
 | TC-ORG-28 | AC-04.6 | Manage opportunities · edge | OPP-1 | Press Delete, then Cancel | OPP-1 is unchanged | — | Not run | — |
 | TC-ORG-29 | AC-04.7 | Expiry · edge | OPP-1 with an end date of yesterday | (a) Ask for matching before the daily job; (b) run `send-reminders` after 8:00 am Eastern | (a) Not offered; (b) status *expired* | — | Not run | — |
 | TC-ORG-30 | AC-04.8 | Delete opportunity · persistence | OPP-1 with one interest | Delete OPP-1; open Reports | Gone from every list; report counts still include it | — | Not run | — |
 | TC-ORG-31 | AC-04.9 | Edit with a connection · edge | A confirmed connection on OPP-1 | Raise the minimum age to 30; add a required skill | The connection stays *confirmed* | — | Not run | — |
-| TC-ORG-32 | AC-05.1, AC-05.2 | Review volunteers · privacy | OPP-1; VOL-A eligible, VOL-B not | ORG-A opens the volunteer review for OPP-1 | Only VOL-A is listed; the card shows first name, city, picks, notes, score and label, and no last name, email, phone or ZIP code | — | Not run | — |
-| TC-ORG-33 | AC-05.3, BR-20 | Review volunteers · matching | Golden world, OL1 | Open the list for OP101 | The order of Table E-21 including the tie rule and the “Score unavailable” group last | — | Not run | — |
+| TC-ORG-32 | AC-05.1, AC-05.2 | Review PCC Connects · privacy | OPP-1; VOL-A eligible, VOL-B not | ORG-A opens the PCC Connect review for OPP-1 | Only VOL-A is listed; the card shows first name, city, picks, notes, score and label, and no last name, email, phone or ZIP code | — | Not run | — |
+| TC-ORG-33 | AC-05.3, BR-20 | Review PCC Connects · matching | Golden world, OL1 | Open the list for OP101 | The order of Table E-21 including the tie rule and the “Score unavailable” group last | — | Not run | — |
 | TC-ORG-34 | AC-05.4, AC-05.5 | Organization interest · normal | OPP-1; VOL-A eligible | ORG-A expresses interest in VOL-A twice; then VOL-B (who had already expressed interest) | One record for VOL-A, status *pending*; VOL-B becomes a connection | — | Not run | — |
-| TC-ORG-35 | AC-05.6 | Review volunteers · permission | OPP-3 (ORG-B), OPP-4 paused | ORG-A opens the review for OPP-3; for OPP-4 | 403 for OPP-3; OPP-4 shows the status instead of a list | — | Not run | — |
-| TC-ORG-36 | AC-05.7 | Decline a volunteer · normal | VOL-A listed for OPP-1 | ORG-A declines VOL-A | VOL-A leaves the list; no notice goes to VOL-A; VOL-A’s Connections page shows “Not selected this time” | — | Not run | — |
-| TC-ORG-37 | AC-05.8 | Review volunteers · edge | OPP with no eligible volunteers | Open the review | “No volunteers match yet. We will tell you when one does.” | — | Not run | — |
+| TC-ORG-35 | AC-05.6 | Review PCC Connects · permission | OPP-3 (ORG-B), OPP-4 paused | ORG-A opens the review for OPP-3; for OPP-4 | 403 for OPP-3; OPP-4 shows the status instead of a list | — | Not run | — |
+| TC-ORG-36 | AC-05.7 | Decline a PCC Connect · normal | VOL-A listed for OPP-1 | ORG-A declines VOL-A | VOL-A leaves the list; no notice goes to VOL-A; VOL-A’s Connections page shows “Not selected this time” | — | Not run | — |
+| TC-ORG-37 | AC-05.8 | Review PCC Connects · edge | OPP with no eligible PCC Connects | Open the review | “No PCC Connects match yet. We will tell you when one does.” | — | Not run | — |
 | TC-ORG-38 | AC-28.1, AC-28.2 | Copy as new · normal | OPP-1 expired | Press “Copy as new”, set new dates, publish | A pre-filled form with empty dates; a separate new opportunity; OPP-1 keeps its status and history | — | Not run | — |
 | TC-ORG-39 | AC-29.1, AC-29.2 | Ending-soon notice · edge | OPP-1 ends in 3 days | Run the daily job twice; extend the end date by 10 days; move the clock to the new third-to-last day; run again | One N9 the first day and none the second run; a new N9 on the new day | — | Not run | — |
-| TC-ORG-40 | AC-29.3, AC-29.4 | No-interest banner · edge | Three active opportunities posted 10, 9 and 10 days ago; OPP-4 paused | Open the organization Home; then a volunteer expresses interest in the first | Banner for the 10-day ones only and not for OPP-4; the first drops off after the interest | — | Not run | — |
+| TC-ORG-40 | AC-29.3, AC-29.4 | No-interest banner · edge | Three active opportunities posted 10, 9 and 10 days ago; OPP-4 paused | Open the organization Home; then a PCC Connect expresses interest in the first | Banner for the 10-day ones only and not for OPP-4; the first drops off after the interest | — | Not run | — |
 
-### K.5 Volunteers (TC-VOL)
+### K.5 PCC Connects (TC-VOL)
 
-**Table K-5. Volunteer tests.**
+**Table K-5. PCC Connect tests.**
 
 | ID | Requirement | Feature · type | Preconditions | Inputs and steps | Expected result | Actual | Result | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-VOL-01 | AC-06.1, BR-03 | Age check · invalid | A visitor | Sign up with a date of birth that makes the person 17 years 364 days old today | “VOLUNTR is open to people 18 and older right now. Please come back when you turn 18.”; no account, profile or date is stored | — | Not run | — |
+| TC-VOL-01 | AC-06.1, BR-03 | Age check · invalid | A visitor | Sign up with a date of birth that makes the person 17 years 364 days old today | “PCC Connect is open to people 18 and older right now. Please come back when you turn 18.”; no account, profile or date is stored | — | Not run | — |
 | TC-VOL-02 | AC-06.2 | Age check · edge | Clock fixed at November 9, 2026 | Dates of birth: 2008-11-09; 2008-11-10 | The first is accepted; the second is refused | — | Not run | — |
-| TC-VOL-03 | AC-06.3 | Volunteer sign-up · invalid | A visitor on step 1 | Leave out each required field in turn; use an invalid email | The step is blocked and a message sits next to the field | — | Not run | — |
-| TC-VOL-04 | AC-06.4 | Volunteer sign-up · invalid | VOL-A exists | Sign up with VOL-A’s email | The message of AC-01.3 | — | Not run | — |
-| TC-VOL-05 | AC-06.5 | Volunteer sign-up · invalid | A visitor | Submit step 1 without the terms tick | No account is created | — | Not run | — |
-| TC-VOL-06 | AC-06.6 | Volunteer sign-up · invalid | A visitor | ZIP code 00099 | “We couldn’t find that ZIP code. Check it or call PCC.” | — | Not run | — |
-| TC-VOL-07 | AC-06.7 | Volunteer sign-up · persistence | Step 1 done | Close the browser after step 3; sign in and return | The saved steps are kept and the wizard resumes at the next step | — | Not run | — |
+| TC-VOL-03 | AC-06.3 | PCC Connect sign-up · invalid | A visitor on step 1 | Leave out each required field in turn; use an invalid email | The step is blocked and a message sits next to the field | — | Not run | — |
+| TC-VOL-04 | AC-06.4 | PCC Connect sign-up · invalid | VOL-A exists | Sign up with VOL-A’s email | The message of AC-01.3 | — | Not run | — |
+| TC-VOL-05 | AC-06.5 | PCC Connect sign-up · invalid | A visitor | Submit step 1 without the terms tick | No account is created | — | Not run | — |
+| TC-VOL-06 | AC-06.6 | PCC Connect sign-up · invalid | A visitor | ZIP code 00099 | “We couldn’t find that ZIP code. Check it or call PCC.” | — | Not run | — |
+| TC-VOL-07 | AC-06.7 | PCC Connect sign-up · persistence | Step 1 done | Close the browser after step 3; sign in and return | The saved steps are kept and the wizard resumes at the next step | — | Not run | — |
 | TC-VOL-08 | AC-06.9 | Background-check answer · normal | Sign-up step 6 | Submit once ticked and once unticked | Stored as yes and no; not shown on any page | — | Not run | — |
-| TC-VOL-09 | AC-06.10 | Volunteer sign-up · failure | The database write is made to fail | Finish step 6 | No success screen | — | Not run | — |
-| TC-VOL-10 | UC-VOL-01 | Volunteer sign-up · normal | A visitor; fixture ZIPs and OPP-1 | Complete all six steps with valid data, open the email link, sign in | “Check your email”, then “Email confirmed”, then Home (SC-V01) with first suggestions that include OPP-1 | — | Not run | — |
-| TC-VOL-11 | AC-07.1 | Volunteer profile · permission | VOL-A and VOL-B | VOL-A tries VOL-B’s profile address | 403; only the own profile opens | — | Not run | — |
-| TC-VOL-12 | AC-07.2 | Volunteer profile · normal and invalid | VOL-A signed in | Add a skill and save; clear the ZIP code and save | The skill is used by the next ranking; the invalid change saves nothing | — | Not run | — |
-| TC-VOL-13 | AC-07.3 | Volunteer profile · invalid | VOL-A signed in | Change the date of birth to one under 18 | Refused; the old date stays | — | Not run | — |
-| TC-VOL-14 | AC-07.4, AC-07.5 | Volunteer deletion · normal and invalid | VOL-A signed in | Delete with a wrong password; press Cancel; delete with the right password | Wrong refused; cancel changes nothing; right scrubs the account and signs the person out | — | Not run | — |
+| TC-VOL-09 | AC-06.10 | PCC Connect sign-up · failure | The database write is made to fail | Finish step 6 | No success screen | — | Not run | — |
+| TC-VOL-10 | UC-VOL-01 | PCC Connect sign-up · normal | A visitor; fixture ZIPs and OPP-1 | Complete all six steps with valid data, open the email link, sign in | “Check your email”, then “Email confirmed”, then Home (SC-V01) with first suggestions that include OPP-1 | — | Not run | — |
+| TC-VOL-11 | AC-07.1 | PCC Connect profile · permission | VOL-A and VOL-B | VOL-A tries VOL-B’s profile address | 403; only the own profile opens | — | Not run | — |
+| TC-VOL-12 | AC-07.2 | PCC Connect profile · normal and invalid | VOL-A signed in | Add a skill and save; clear the ZIP code and save | The skill is used by the next ranking; the invalid change saves nothing | — | Not run | — |
+| TC-VOL-13 | AC-07.3 | PCC Connect profile · invalid | VOL-A signed in | Change the date of birth to one under 18 | Refused; the old date stays | — | Not run | — |
+| TC-VOL-14 | AC-07.4, AC-07.5 | PCC Connect deletion · normal and invalid | VOL-A signed in | Delete with a wrong password; press Cancel; delete with the right password | Wrong refused; cancel changes nothing; right scrubs the account and signs the person out | — | Not run | — |
 | TC-VOL-15 | AC-07.6 | Date of birth · privacy | VOL-A | ORG-A and ADM-1 open every page that can mention VOL-A | The date of birth appears on none | — | Not run | — |
 | TC-VOL-16 | AC-08.1, AC-08.2 | Discover · normal | VOL-A, several opportunities | Open Discover | Only eligible opportunities, ranked by BR-20; scores show one decimal such as 94.5 | — | Not run | — |
 | TC-VOL-17 | AC-08.3 | Express interest · normal | VOL-A on a card for OPP-1 | Press “I’m interested” | One *pending* response; the card goes; “Thanks. We’ll tell the organization.” | — | Not run | — |
 | TC-VOL-18 | AC-08.4 | Decline · normal | VOL-A on a card for OPP-3 | Press “Not for me” | “Okay, we won’t show this one again.”; OPP-3 never returns to VOL-A | — | Not run | — |
 | TC-VOL-19 | AC-08.5 | Respond · invalid | OPP-1 becomes paused after the page loads | Press “I’m interested” on the old page | Refused with the message that the opportunity is no longer available; nothing recorded | — | Not run | — |
 | TC-VOL-20 | AC-08.6 | Respond · edge | VOL-A | Send the same response twice | One record | — | Not run | — |
-| TC-VOL-21 | AC-08.7 | Discover · edge | A volunteer who fits nothing | Open Discover | “No opportunities fit right now. We will tell you when one does.” | — | Not run | — |
+| TC-VOL-21 | AC-08.7 | Discover · edge | A PCC Connect who fits nothing | Open Discover | “No opportunities fit right now. We will tell you when one does.” | — | Not run | — |
 | TC-VOL-22 | AC-08.9 | Respond · permission | VOL-A and VOL-B; a signed-out browser | Post VOL-B’s response id as VOL-A; open Discover signed out | The first is refused (403); the second goes to sign-in | — | Not run | — |
 | TC-VOL-23 | AC-08.10, AC-11.2 | Undecidable pair · edge | VOL-D (no date of birth) | Open Discover | No card for opportunities that need the missing answer; “Finish your profile to see more opportunities.” appears once, with a link | — | Not run | — |
 | TC-VOL-24 | AC-09.1, AC-09.2, AC-09.3 | Save for later · normal | VOL-A, OPP-1 | Save twice, then remove | Listed once with no error on the repeat; then gone; no interest, connection or notice was created | — | Not run | — |
 | TC-VOL-25 | AC-09.4 | Save for later · edge | OPP-1 saved, then paused | Open Saved | OPP-1 is listed with its status instead of a score | — | Not run | — |
 | TC-VOL-26 | AC-09.5 | Save for later · failure | The write is made to fail | Press Save | No confirmation; the list is unchanged | — | Not run | — |
 | TC-VOL-27 | AC-10.1, AC-10.2, AC-10.3 | Form inputs · invalid | VOL-A and ORG-A | Post a pick-list id that does not exist or is turned off; leave out a required field; leave out an optional one | The tampered value is refused and nothing is saved; the required gap blocks; the optional gap does not | — | Not run | — |
-| TC-VOL-28 | AC-10.4, AC-10.5 | Time bands · edge | A volunteer free only Saturday afternoon | Opportunities starting 11:59 am, 12:00 pm, 4:59 pm and 5:00 pm | Only the 12:00 and 4:59 starts fit the afternoon band; a change to the profile is used at the next request | — | Not run | — |
+| TC-VOL-28 | AC-10.4, AC-10.5 | Time bands · edge | A PCC Connect free only Saturday afternoon | Opportunities starting 11:59 am, 12:00 pm, 4:59 pm and 5:00 pm | Only the 12:00 and 4:59 starts fit the afternoon band; a change to the profile is used at the next request | — | Not run | — |
 | TC-VOL-29 | AC-10.6, AC-32.3 | Pick-lists · persistence | A skill used by VOL-A’s profile | ADM-1 turns the skill off | It disappears from forms, matching ignores it, the profile row is not deleted | — | Not run | — |
 
 ### K.6 The matching engine (TC-MAT)
@@ -4804,18 +4804,18 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-MAT-09 | G6, S6 | Distance and distance fit · matching | E.8, Table E-11 | S6-1 to S6-7; the same ZIP twice | The distance fit of Table E-5; the same ZIP is 0.0 miles; rounding is half up to one decimal | — | Not run | — |
 | TC-MAT-10 | AC-11.3, BR-20 | Exact arithmetic · matching | E.8, Table E-6 | AR-1 to AR-12; Maya and Priya on OP101 | All listed scores; AR-3 is 84.9, AR-5 is 69.9, Maya and Priya 81.3 (a float rounding would give 84.8, 69.8 and 81.2) | — | Not run | — |
 | TC-MAT-11 | AC-27.3, BR-20 | Fit labels · edge | E.8 | AR-2, AR-3, AR-4, AR-5, AR-7, AR-8 | 85.0 is Excellent, 84.9 Good, 70.0 Good, 69.9 Possible | — | Not run | — |
-| TC-MAT-12 | AC-08.1, BR-20 | Volunteer ranked list · matching | E.8 case J1 | Rank Jordan’s opportunities | The list of Table E-17: order, scores to one decimal, labels | — | Not run | — |
-| TC-MAT-13 | BR-20, AC-05.3 | Tie rules · edge | E.8 | OP102, OP109, OP108 (Table E-17); Maya and Priya, Sam and Ben, Dee and Lou (Table E-21) | Ties go to the earlier posting date then the lower id (opportunities), the earlier sign-up then the lower id (volunteers); unscored pairs follow scored ones in the same order | — | Not run | — |
+| TC-MAT-12 | AC-08.1, BR-20 | PCC Connect ranked list · matching | E.8 case J1 | Rank Jordan’s opportunities | The list of Table E-17: order, scores to one decimal, labels | — | Not run | — |
+| TC-MAT-13 | BR-20, AC-05.3 | Tie rules · edge | E.8 | OP102, OP109, OP108 (Table E-17); Maya and Priya, Sam and Ben, Dee and Lou (Table E-21) | Ties go to the earlier posting date then the lower id (opportunities), the earlier sign-up then the lower id (PCC Connects); unscored pairs follow scored ones in the same order | — | Not run | — |
 | TC-MAT-14 | AC-27.1, AC-27.5 | Reasons · matching | E.8 case J1 | Build the sentences for each card | Table E-18 exactly: one to three sentences, strongest first, each true for the pair, none naming another person’s protected data | — | Not run | — |
-| TC-MAT-15 | AC-27.4, AC-27.6 | Hidden list · matching | E.8 case J1 | Open Jordan’s hidden list; then use a volunteer with none hidden | Table E-19 with its footer text; only G1 to G4 and G6 failures; no footer when none are hidden | — | Not run | — |
+| TC-MAT-15 | AC-27.4, AC-27.6 | Hidden list · matching | E.8 case J1 | Open Jordan’s hidden list; then use a PCC Connect with none hidden | Table E-19 with its footer text; only G1 to G4 and G6 failures; no footer when none are hidden | — | Not run | — |
 | TC-MAT-16 | AC-11.5, AC-17.4 | Weights · matching | E.8 cases J2 and J3 | Rank Jordan with weights 40/20/10/10/10/10, then with weights totalling 95 | J2 as in Table E-20; J3 keeps every eligible pair but labels each “Score unavailable” | — | Not run | — |
-| TC-MAT-17 | FR-05, AC-05.1 | Organization side · matching | E.8 case OL1 | List volunteers for OP101 | Table E-21 in order; the volunteers of Table E-22 are absent and no reason is shown to the organization | — | Not run | — |
+| TC-MAT-17 | FR-05, AC-05.1 | Organization side · matching | E.8 case OL1 | List PCC Connects for OP101 | Table E-21 in order; the PCC Connects of Table E-22 are absent and no reason is shown to the organization | — | Not run | — |
 | TC-MAT-18 | G5, FR-12 | Pairs with a record · matching | E.8 case OL2 | Check each pair of Table E-23 on its own | The “new” half of G5 is not applied; the other checks are | — | Not run | — |
 | TC-MAT-19 | AC-11.4 | Same input, same output · edge | E.8 | Run J1 and OL1 1,000 times, and with the input lists in shuffled order | Identical output every time | — | Not run | — |
 | TC-MAT-20 | AC-11.6 | Stored score · persistence | VOL-A, OPP-1 | Express interest; then change a weight | The interest row holds the score at the moment of the response as whole tenths; ranking uses the new weight | — | Not run | — |
 | TC-MAT-21 | AC-27.2 | Breakdown bars · matching | E.8 case J1 | Read each card’s six bars and weights | The bars multiplied by their weights give the score shown, within the one-decimal rounding | — | Not run | — |
 | TC-MAT-22 | E.9, AC-11.8 | Engine isolation · edge | The source code | Search `matching.py` for imports of the database, the web framework, the clock, a random generator or the network; search all code for `round(` in the score path and for float arithmetic on scores | None found; only the standard-library modules named in E.9 | — | Not run | — |
-| TC-MAT-23 | E.9 | Random comparison · matching | The reference file and the engine | Compare 500 random volunteer and opportunity pairs (seed 4173) | The engine and the reference give identical results for every pair | — | Not run | — |
+| TC-MAT-23 | E.9 | Random comparison · matching | The reference file and the engine | Compare 500 random PCC Connect and opportunity pairs (seed 4173) | The engine and the reference give identical results for every pair | — | Not run | — |
 | TC-MAT-24 | E.9, AC-08.1 | Screen check · matching | A temporary database loaded with E.8 | Open Discover as Jordan and the OP101 review as the organization | The screens show the same lists, scores and sentences as the pure function does | — | Not run | — |
 
 ### K.7 Interest and connection (TC-CON)
@@ -4825,7 +4825,7 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | ID | Requirement | Feature · type | Preconditions | Inputs and steps | Expected result | Actual | Result | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-CON-01 | AC-12.1, AC-12.2, BR-07 | Mutual interest · normal | VOL-A eligible for OPP-1 (2 spots) | VOL-A expresses interest; ORG-A then expresses interest in VOL-A | After the first: *pending*, no connection. After the second: exactly one connection, both told (N3) | — | Not run | — |
-| TC-CON-02 | AC-12.2 | Mutual interest · normal | VOL-B eligible for OPP-1 | The organization first, then the volunteer | Exactly one connection, created by the second action | — | Not run | — |
+| TC-CON-02 | AC-12.2 | Mutual interest · normal | VOL-B eligible for OPP-1 | The organization first, then the PCC Connect | Exactly one connection, created by the second action | — | Not run | — |
 | TC-CON-03 | AC-12.3 | Mutual interest · edge | A connection exists | Repeat both actions | No second record and no second connection | — | Not run | — |
 | TC-CON-04 | AC-12.4 | Mutual interest · invalid | A pending interest on OPP-1 | Before the second action, (a) pause OPP-1; (b) make VOL-A fail a gate; (c) fill the last spot; then act | No connection in any case; a plain message; nothing released | — | Not run | — |
 | TC-CON-05 | AC-12.5 | Last spot · edge | OPP-3 (1 spot) with pending interests from VOL-A and VOL-B | Two accept actions sent at the same instant | One connection; the other is refused with the “no spot left” message; spots left is 0 | — | Not run | — |
@@ -4836,10 +4836,10 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-CON-10 | AC-14.2, AC-14.6 | Contact release · normal | A connection; OPP-1 with the address box ticked, OPP-2 without | Both open the connection page | Each sees exactly the fields of Table C-1 for “after a connection”; the street address only on OPP-1 | — | Not run | — |
 | TC-CON-11 | AC-14.3 | Contact release · permission | A connection between VOL-A and ORG-A | VOL-B and ORG-B open its page | 403 for both | — | Not run | — |
 | TC-CON-12 | AC-14.4, AC-24.4 | Contact release · persistence | A connection | End it by withdrawal, then by removal, then by deletion in three cases | The details disappear for both sides each time | — | Not run | — |
-| TC-CON-13 | AC-14.5 | Deleted other side · edge | A connection whose volunteer is deleted | The organization opens its Connections page | “Former volunteer” and no details | — | Not run | — |
-| TC-CON-14 | AC-14.7 | Organization Connections · normal | ORG-A with two connections | Open SC-O06 | Both listed with the volunteer’s details | — | Not run | — |
-| TC-CON-15 | AC-24.1 | Withdraw · normal | A pending interest | The volunteer withdraws | Interest *withdrawn*; no connection exists | — | Not run | — |
-| TC-CON-16 | AC-24.2, AC-24.3 | Withdraw from a connection · normal | A confirmed connection on OPP-1 | The volunteer withdraws | Connection *ended*, interest *withdrawn*, spots left goes up by one, the organization gets N6 (in-app and email) | — | Not run | — |
+| TC-CON-13 | AC-14.5 | Deleted other side · edge | A connection whose PCC Connect is deleted | The organization opens its Connections page | “Former PCC Connect” and no details | — | Not run | — |
+| TC-CON-14 | AC-14.7 | Organization Connections · normal | ORG-A with two connections | Open SC-O06 | Both listed with the PCC Connect’s details | — | Not run | — |
+| TC-CON-15 | AC-24.1 | Withdraw · normal | A pending interest | The PCC Connect withdraws | Interest *withdrawn*; no connection exists | — | Not run | — |
+| TC-CON-16 | AC-24.2, AC-24.3 | Withdraw from a connection · normal | A confirmed connection on OPP-1 | The PCC Connect withdraws | Connection *ended*, interest *withdrawn*, spots left goes up by one, the organization gets N6 (in-app and email) | — | Not run | — |
 | TC-CON-17 | AC-24.5, AC-24.6 | Withdraw · edge | A withdrawn pair | Open Discover; run send-reminders the day before an occurrence | The opportunity never shows again and cannot be re-selected; no reminder is made | — | Not run | — |
 | TC-CON-18 | AC-24.7, AC-24.8, AC-24.9 | Withdraw · permission and failure | A connection | Cancel at the confirm page; VOL-B posts the withdrawal; make the write fail | Nothing changes in any case; VOL-B gets 403; no notice is sent | — | Not run | — |
 
@@ -4855,16 +4855,16 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-NOT-04 | AC-13.4, BR-14 | Email content · privacy | Every notice type created | Read every email subject and body | Only first names, organization name, title, date, time and a sign-in link; the wording of Appendix C | — | Not run | — |
 | TC-NOT-05 | AC-13.5 | Retry · failure | Three failed emails with 0, 2 and 3 attempts | Run retry-emails with the service up, then down | Those with fewer than 3 attempts are retried and marked *sent*; the one with 3 stays *failed*; attempts go up on a failure | — | Not run | — |
 | TC-NOT-06 | AC-13.6 | Unconfirmed email · edge | VOL-C | Make a notice for VOL-C | In-app notice present; email status *skipped* | — | Not run | — |
-| TC-NOT-07 | AC-13.8 | N5 recipients · edge | OPP-1 with a withdrawn, a declined and an uninvolved volunteer, and one with a pending interest | Change the start time | N5 reaches only the volunteer with a pending interest or a connection | — | Not run | — |
+| TC-NOT-07 | AC-13.8 | N5 recipients · edge | OPP-1 with a withdrawn, a declined and an uninvolved PCC Connect, and one with a pending interest | Change the start time | N5 reaches only the PCC Connect with a pending interest or a connection | — | Not run | — |
 | TC-NOT-08 | AC-13.9 | Connection notices · normal | A mutual interest | The second party acts | Both get N3; neither gets N1 or N2 | — | Not run | — |
 | TC-NOT-09 | AC-15.1, BR-11 | Reminders · normal | A connection with an occurrence tomorrow; clock 8:00 am Eastern today | Run send-reminders | Each party gets one in-app notice and one email | — | Not run | — |
 | TC-NOT-10 | AC-15.2, AC-37.3 | Reminders · edge | The same | Run the command twice | Nothing new the second time | — | Not run | — |
-| TC-NOT-11 | AC-15.3 | Reminders · edge | Connections on a paused, a deleted and a removed opportunity, an ended connection and a withdrawn volunteer | Run the command | No reminder for any of them | — | Not run | — |
+| TC-NOT-11 | AC-15.3 | Reminders · edge | Connections on a paused, a deleted and a removed opportunity, an ended connection and a withdrawn PCC Connect | Run the command | No reminder for any of them | — | Not run | — |
 | TC-NOT-12 | AC-15.4 | Reminders · edge | A reminder not yet made; the opportunity is moved by one day | Run the command on the new day before | The reminder uses the new date | — | Not run | — |
 | TC-NOT-13 | AC-15.5, AC-26.1 | Reminder switch · normal | VOL-A with “Email me reminders” off | Run the command; run for an N9 | N7 and N9 appear in-app only, with no email | — | Not run | — |
 | TC-NOT-14 | AC-15.6 | Reminder email failure · failure | The email service down | Run the command | In-app notices exist; emails *failed* and retried later; a job\_runs row records the run | — | Not run | — |
 | TC-NOT-15 | AC-15.7 | Weekly repeat · edge | A weekly opportunity with a connection | Run the command on two successive eves | One reminder per occurrence | — | Not run | — |
-| TC-NOT-16 | AC-25.1, AC-25.2, AC-25.3, AC-25.4 | Notifications page · normal | VOL-A with 3 unread notices | Open the page; open one notice; press “Mark all as read”; then use a volunteer with none | Newest on top and unread count 3; count 2 after opening; 0 after “Mark all”; “You have no notifications.” | — | Not run | — |
+| TC-NOT-16 | AC-25.1, AC-25.2, AC-25.3, AC-25.4 | Notifications page · normal | VOL-A with 3 unread notices | Open the page; open one notice; press “Mark all as read”; then use a PCC Connect with none | Newest on top and unread count 3; count 2 after opening; 0 after “Mark all”; “You have no notifications.” | — | Not run | — |
 | TC-NOT-17 | AC-25.5 | Notifications page · permission | A notice of VOL-A | VOL-B opens its address | 403 | — | Not run | — |
 | TC-NOT-18 | BR-11, UC-SYS-01 | Reminder timing · edge | Clock 7:59 am, then 8:00 am, then the host was down until 11 am | Run the command at each time | Nothing before 8:00 am; reminders at 8:00 am; the 11 am run sends the day’s reminders once | — | Not run | — |
 
@@ -4886,7 +4886,7 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-ADM-10 | AC-17.2, AC-17.3, BR-19 | Weights · invalid | Weights saved | Try: a total of 99; -1; 101; an empty box; 12.5 | Each refused as a whole; for 99 the message is “The six weights must add up to 100. They add up to 99.”; the stored weights are unchanged | — | Not run | — |
 | TC-ADM-11 | AC-17.4 | Weights · edge | Weights saved | Save 0/30/20/20/15/15 | Accepted; the first factor adds nothing to any score | — | Not run | — |
 | TC-ADM-12 | AC-17.8 | Weights screen · normal | ADM-1 | Open SC-A07 | No preview and no version list; the running total shows | — | Not run | — |
-| TC-ADM-13 | AC-18.1 | Moderation · normal | Fixtures | Search by an organization name, a volunteer name and an opportunity title | The matching items are found | — | Not run | — |
+| TC-ADM-13 | AC-18.1 | Moderation · normal | Fixtures | Search by an organization name, a PCC Connect name and an opportunity title | The matching items are found | — | Not run | — |
 | TC-ADM-14 | AC-18.2 | Moderation · invalid | An item | *Remove*, *Restore* and *Correct* each with no reason | Each refused | — | Not run | — |
 | TC-ADM-15 | AC-18.3, AC-18.4 | Remove · normal | OPP-1 with an interest | Remove with a reason | OPP-1 is absent from every list and result; the owner sees it marked removed with the reason and gets N10 (in-app and email) | — | Not run | — |
 | TC-ADM-16 | AC-18.5 | Restore · normal | OPP-1 removed | Restore with a reason | OPP-1 is back in matching | — | Not run | — |
@@ -4898,10 +4898,10 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-ADM-22 | AC-19.4, AC-19.5 | Attention list · normal | No unanswered opportunity; then the setting changed to 5 days | Open SC-A04; change the setting; reload | “Every active opportunity has had interest.”; then the list and the organization banner both follow the setting | — | Not run | — |
 | TC-ADM-23 | AC-20.1 | Reports · normal | A data set with known counts | Open SC-A05 for a period | Each report shows exactly the measures of FR-20, equal to hand counts | — | Not run | — |
 | TC-ADM-24 | AC-20.2, AC-20.3 | Reports · invalid | The same | A period with no records; start after end; end in the future; a six-year period | “No records in this period.”; the others are refused with a message | — | Not run | — |
-| TC-ADM-25 | AC-20.4, AC-20.6 | Reports · edge | More connections than spots after edits; a deleted opportunity and a scrubbed volunteer | Open the fill report and totals | The fill percentage never exceeds 100%; deleted and scrubbed records stay in the counts | — | Not run | — |
+| TC-ADM-25 | AC-20.4, AC-20.6 | Reports · edge | More connections than spots after edits; a deleted opportunity and a scrubbed PCC Connect | Open the fill report and totals | The fill percentage never exceeds 100%; deleted and scrubbed records stay in the counts | — | Not run | — |
 | TC-ADM-26 | AC-20.5 | Reports · failure | The calculation is made to fail | Open SC-A05 | An error and no numbers | — | Not run | — |
 | TC-ADM-27 | AC-21.1, AC-21.2 | Export · privacy | Fixtures | Download both CSV files | Exactly the listed columns; no date of birth, age, background-check answer, street address or password hash anywhere | — | Not run | — |
-| TC-ADM-28 | AC-21.3 | Export · edge | A volunteer whose city is `=HYPERLINK("x")` | Download | The cell reads `'=HYPERLINK("x")` | — | Not run | — |
+| TC-ADM-28 | AC-21.3 | Export · edge | A PCC Connect whose city is `=HYPERLINK("x")` | Download | The cell reads `'=HYPERLINK("x")` | — | Not run | — |
 | TC-ADM-29 | AC-21.4, AC-21.5 | Export · normal | A filter with no match; then with matches | Press *Review export*; *Download CSV* | “No records match.” and no file; then one log entry with the filters and the row count | — | Not run | — |
 | TC-ADM-30 | AC-21.6, AC-21.7, AC-21.8 | Export · invalid and failure | ADM-1; VOL-A | Request a column such as `birth_date` by editing the address; make the build fail; VOL-A requests the file | Refused; a failure message and no partial file; 403 | — | Not run | — |
 | TC-ADM-31 | AC-31.1 | Users · normal | Fixtures | Search by name and by email; filter by role and status | The right users, with no date of birth | — | Not run | — |
@@ -4910,7 +4910,7 @@ The case ids (G-1 to G-20, W-1 to W-3, S4-1 to S4-8, S6-1 to S6-7, AR-1 to AR-12
 | TC-ADM-34 | AC-31.4, AC-31.5, AC-31.6 | Change sign-in email · normal and invalid | ORG-A | Request without a note; with a note and a new address; check that the old email still signs in; open the link in the new inbox | Refused without a note; before confirmation the old email works; after it the new one works, sessions end, the old address is told, the log shows the change without either address | — | Not run | — |
 | TC-ADM-35 | AC-31.7 | One administrator · edge | One active administrator, then two | Open Home each time | The warning “Only one administrator is active. Add another so you are never locked out.” shows only with one | — | Not run | — |
 | TC-ADM-36 | AC-31.8, AC-31.9 | User detail · privacy and log | Every action in SC-A09 done once | Read each page; read the log | No password, two-step secret, date of birth or background-check answer; one log entry per action with ids and roles, and the required note | — | Not run | — |
-| TC-ADM-37 | AC-30.6, AC-30.7 | Permanent deletion · invalid | ADM-1; a volunteer | Delete with no note; without the tick; ADM-1 deletes self; try to delete ADM-2 | Each refused with its message; an administrator account cannot be deleted | — | Not run | — |
+| TC-ADM-37 | AC-30.6, AC-30.7 | Permanent deletion · invalid | ADM-1; a PCC Connect | Delete with no note; without the tick; ADM-1 deletes self; try to delete ADM-2 | Each refused with its message; an administrator account cannot be deleted | — | Not run | — |
 | TC-ADM-38 | AC-32.1, AC-32.2 | Pick-lists · normal and invalid | ADM-1 | Add a skill; add the same name again | The new item is in the forms at once; the duplicate is refused | — | Not run | — |
 | TC-ADM-39 | AC-32.4, AC-32.5 | Pick-lists · edge | A list with one active item | Turn the last active item off; edit an item | The last active item cannot be turned off; every change makes a log entry | — | Not run | — |
 | TC-ADM-40 | AC-33.1, AC-33.2, AC-33.3 | Activity log · privacy | One of each action of Table H-9 done | Read SC-A12; look for any edit or delete control; scan every entry | Each action has an entry; no way to edit or delete; no entry holds an email address, date of birth or password | — | Not run | — |
@@ -4937,9 +4937,9 @@ These tests prove Section I. The numbers are the ones in Table I-8. A *scan* tes
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-SEC-01 | NFR-03, I.1 | Signed-in pages · permission | A signed-out browser | Request every signed-in address in the route list | Each goes to sign-in and shows no personal data | — | Not run | — |
 | TC-SEC-02 | NFR-03, I.1 | Role limits · permission | VOL-A signed in | Open every organization and administrator address | 403 on each; nothing changes | — | Not run | — |
-| TC-SEC-03 | NFR-03, I.1 | Role limits · permission | ORG-A signed in | Open every volunteer and administrator address | 403 on each; nothing changes | — | Not run | — |
+| TC-SEC-03 | NFR-03, I.1 | Role limits · permission | ORG-A signed in | Open every PCC Connect and administrator address | 403 on each; nothing changes | — | Not run | — |
 | TC-SEC-04 | BR-02, I.1 | Unapproved organizations · permission | ORG-P, ORG-R and a deactivated organization | Post to the publish address of each by a direct request | Refused; no opportunity is created | — | Not run | — |
-| TC-SEC-05 | AC-04.5, AC-02.1 | Own rows · permission | OPP-3 (ORG-B) | ORG-A views, edits, pauses, deletes, copies and opens the volunteer review of OPP-3 | 403 each time; OPP-3 unchanged | — | Not run | — |
+| TC-SEC-05 | AC-04.5, AC-02.1 | Own rows · permission | OPP-3 (ORG-B) | ORG-A views, edits, pauses, deletes, copies and opens the PCC Connect review of OPP-3 | 403 each time; OPP-3 unchanged | — | Not run | — |
 | TC-SEC-06 | AC-07.1, AC-08.9, AC-25.5 | Own rows · permission | VOL-A and VOL-B with interests, saved items and notices | VOL-A requests VOL-B’s profile, saved list, responses, notices and connection pages | 403 each time | — | Not run | — |
 | TC-SEC-07 | I.1 | Guessing ids · privacy | Fixtures with own, other, hidden and deleted items | As VOL-A request ids 1 to 50 of opportunity, interest, connection and notice pages | Own items open; other people’s give 403; hidden, deleted and missing give 404; no data of anyone else | — | Not run | — |
 | TC-SEC-08 | NFR-02, BR-13, AC-14.1 | Contact details before a connection · privacy (scan) | Pending interests, no connection | Crawl every page, data file and email both sides can reach, including page source | No last name, email, phone or street address of the other side appears | — | Not run | — |
@@ -4951,7 +4951,7 @@ These tests prove Section I. The numbers are the ones in Table I-8. A *scan* tes
 | TC-SEC-14 | AC-22.2, AC-22.8, I.2 | Account enumeration · privacy | VOL-A | Compare sign-in and reset replies for a known and an unknown email: status, body, headers | Same except for fields that differ by design | — | Not run | — |
 | TC-SEC-15 | AC-22.3 | Sign-in limit per email · edge | VOL-A and VOL-B | Five wrong tries on VOL-A, then the sixth; one wrong try on VOL-B | VOL-A locked for 15 minutes; VOL-B unaffected | — | Not run | — |
 | TC-SEC-16 | I.2 | Sign-in limit per address · edge | One IP address | 40 wrong tries across 40 different emails, then the 41st | The 41st is locked; a different address is not | — | Not run | — |
-| TC-SEC-17 | AC-01.9, AC-06.11 | Sign-up limit · edge | One IP address | 10 valid sign-ups (volunteer and organization mixed) in an hour, then the 11th; then after 61 minutes | The 11th shows “Too many sign-ups from this connection. Please try again later.”; the next hour works | — | Not run | — |
+| TC-SEC-17 | AC-01.9, AC-06.11 | Sign-up limit · edge | One IP address | 10 valid sign-ups (PCC Connect and organization mixed) in an hour, then the 11th; then after 61 minutes | The 11th shows “Too many sign-ups from this connection. Please try again later.”; the next hour works | — | Not run | — |
 | TC-SEC-18 | AC-22.5, I.2 | Session cookie · invalid | VOL-A signed in | Change one character of the cookie; use a cookie 12 hours 1 minute old; use a cookie from before a password change | Each is rejected and the person is sent to sign-in | — | Not run | — |
 | TC-SEC-19 | I.5 | Cookie flags · edge | `APP_ENV=production` over HTTPS | Sign in; read all `Set-Cookie` headers | `pcc_session` HttpOnly, Secure, SameSite=Lax; `pcc_text` Secure, SameSite=Lax; no other cookie | — | Not run | — |
 | TC-SEC-20 | AC-22.7, FR-23, FR-31 | Session version · permission | VOL-A with 2 sessions | Change the password; reset it; deactivate; reset two-step; change the sign-in email (each on a fresh pair of sessions) | The other session(s) stop working each time | — | Not run | — |
@@ -4959,7 +4959,7 @@ These tests prove Section I. The numbers are the ones in Table I-8. A *scan* tes
 | TC-SEC-22 | AC-22.10, AC-31.3, AC-31.4 | Link lifetimes · edge | Confirmation, invitation and email-change links | Open each just inside and just outside its time (3 days, 1 hour, 3 days); use each twice; request a second email change | In time and once works; outside, second use and the replaced link fail | — | Not run | — |
 | TC-SEC-23 | AC-22.9 | Open redirect · invalid | A sign-in page | `next` set to `//example.com`, `https://example.com`, `/\example.com`, `javascript:alert(1)`, `%2f%2fexample.com`, then `/org/opportunities` | The first five are ignored and Home opens; the last works | — | Not run | — |
 | TC-SEC-24 | AC-23.1, NFR-03 | Administrator second step · permission | ADM-N past the password step | Request ten administrator addresses by hand; replay the cookie from before the code; post a wrong code | Only the set-up page opens; nothing else until the first good code | — | Not run | — |
-| TC-SEC-25 | AC-23.5 | Volunteer and two-step · permission | VOL-A signed in | Open `/account/mfa` and `/account/mfa/setup` | 404 “not found” | — | Not run | — |
+| TC-SEC-25 | AC-23.5 | PCC Connect and two-step · permission | VOL-A signed in | Open `/account/mfa` and `/account/mfa/setup` | 404 “not found” | — | Not run | — |
 | TC-SEC-26 | AC-23.8, AC-30.7, AC-31.2 | Administrator on self · permission | ADM-1 | Deactivate, reset two-step, change the email of and delete self; delete ADM-2 | Each refused with “You can’t do that to your own account.” or the administrator rule; no change | — | Not run | — |
 | TC-SEC-27 | BR-18, AC-02.3, AC-03.5 | Contact-free text · invalid | The five fields (credentials note, availability note, title, description, mission) | Enter every “Refused” row of Table I-6 in each field | Each refused with the message naming the kinds found; the form is kept | — | Not run | — |
 | TC-SEC-28 | BR-18 | Contact-free text · normal | The same fields | Enter every “Allowed” row of Table I-6 in each field | All accepted and shown back unchanged | — | Not run | — |
@@ -4972,14 +4972,14 @@ These tests prove Section I. The numbers are the ones in Table I-8. A *scan* tes
 | TC-SEC-35 | AC-33.3, AC-30.8, I.6 | Activity log · privacy (scan) | One of each action of Table H-9 done | Scan every entry’s target and detail; call `audit()` with an email-looking detail in test and production modes | No name, email, phone, date of birth, password or token; test mode raises an error; production stores the replacement text | — | Not run | — |
 | TC-SEC-36 | AC-35.2, AC-35.4, AC-35.6 | Backup download · permission | ADM-1; a backup file | Wrong password; six wrong checks in 15 minutes; the right password; VOL-A requests; request the file address with no session | Wrong gives no file and no log entry; the limit holds; the right one downloads and logs; the others get 403 or sign-in | — | Not run | — |
 | TC-SEC-37 | NFR-03, I.5 | Production start · failure | `APP_ENV=production` | Start with: no `SECRET_KEY`; the shipped default; 20 characters; `PUBLIC_BASE_URL` starting `http://`; then a good setting | The first four refuse to start with a clear message; the good one starts | — | Not run | — |
-| TC-SEC-38 | NFR-12, AC-30.1 | Deletion · privacy | A volunteer and an organization with full data | Delete both; run the scrub checker over the columns of Table H-10; search a dump of the database for the old names, emails, phone numbers, ZIP codes and dates of birth | No hit; the rows that must remain are present | — | Not run | — |
-| TC-SEC-39 | NFR-06, AC-06.1 | Under 18 · invalid | A visitor | Sign up as 17 years 11 months; post the form by hand with the age changed to 18 after the check; try a date in the future | Refused each time; no row in `users` or `volunteer_profiles`; the date is in no log | — | Not run | — |
+| TC-SEC-38 | NFR-12, AC-30.1 | Deletion · privacy | A PCC Connect and an organization with full data | Delete both; run the scrub checker over the columns of Table H-10; search a dump of the database for the old names, emails, phone numbers, ZIP codes and dates of birth | No hit; the rows that must remain are present | — | Not run | — |
+| TC-SEC-39 | NFR-06, AC-06.1 | Under 18 · invalid | A visitor | Sign up as 17 years 11 months; post the form by hand with the age changed to 18 after the check; try a date in the future | Refused each time; no row in `users` or `PCC Connect_profiles`; the date is in no log | — | Not run | — |
 | TC-SEC-40 | AC-11.8, R2, R3 | Views and releases · privacy (scan) | The database and source code | List the columns of the three views; search the code for reads of the views and for `SELECT` of email, phone or last name of another person | No forbidden columns; only `match_data.py` and the review-list loader read the views; only `contact_for` reads another person’s contact details | — | Not run | — |
 | TC-SEC-41 | I.5 | Unsafe code patterns · invalid (scan) | The source code | Search for SQL built by string joining or formatting, safe-marking or `Markup` on typed text, `innerHTML`, `eval`, `exec` and `debug=True` | None found | — | Not run | — |
 | TC-SEC-42 | I.5 | Libraries · edge | `requirements.txt` | Check that versions are pinned; run `pip-audit`; check the README and Change Log for each added library | Pinned; no known serious flaw (or each one is written down with a plan); `segno` is explained | — | Not run | — |
 | TC-SEC-43 | I.2 | Forwarded address · edge | A test proxy | With `TRUST_PROXY=0` send changing `X-Forwarded-For` values and 6 wrong sign-ins; then with `TRUST_PROXY=1` | At 0 the header is ignored and the limit still holds; at 1 the first forwarded address is the one counted | — | Not run | — |
 | TC-SEC-44 | I.5 | Website link · invalid | ORG-A | Save the website as `javascript:alert(1)`, `data:text/html,x`, `ftp://x` and `https://example.org` | The first three refused; the last saved and shown only after a connection, as a link with `rel="noopener noreferrer nofollow"` | — | Not run | — |
-| TC-SEC-45 | I.5 | Email header injection · invalid | A volunteer first name and an organization name with a line break and `Bcc: x@y.z` | Cause emails that carry the names | The headers hold no added line; the subject is one line | — | Not run | — |
+| TC-SEC-45 | I.5 | Email header injection · invalid | A PCC Connect first name and an organization name with a line break and `Bcc: x@y.z` | Cause emails that carry the names | The headers hold no added line; the subject is one line | — | Not run | — |
 | TC-SEC-46 | AC-21.2, AC-21.3, AC-21.6 | CSV safety · invalid | Fixture cells starting with `=`, `+`, `-`, `@`, a tab and a carriage return | Download both exports; ask for another column by editing the address | Dangerous cells are made safe with a leading apostrophe; the extra column is refused | — | Not run | — |
 
 ### K.11 Performance, cost, maintenance and devices (TC-NFR)
@@ -4992,19 +4992,19 @@ These tests prove Section J. The timing tests run `scripts/timing.py` on a datab
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TC-NFR-01 | NFR-01, AC-06.8 | Registration trial · usability (manual) | A running copy; five people who have not seen the site; a stopwatch | Each person opens the landing page and finishes the six sign-up steps and the email confirmation, then reaches Discover | All five reach a usable profile in 10 minutes or less; the slowest time and any step where someone stopped are written down | — | Not run | — |
 | TC-NFR-02 | NFR-04, Table J-3 | Ordinary pages · performance | Full demo data | Request each page of the three roles and post each form 20 times | The 95th percentile is 1.5 seconds or less and no request takes more than 10 seconds | — | Not run | — |
-| TC-NFR-03 | NFR-04, E.1 | Matching one volunteer · performance | Full demo data (500 open opportunities) | Match one volunteer against every open opportunity 20 times | Median 2 seconds or less; none above 10 seconds | — | Not run | — |
-| TC-NFR-04 | NFR-04, FR-12 | Review list · performance | One opportunity and 2,000 volunteers | Open the volunteer review (SC-O03) 20 times | Median 3 seconds or less; none above 10 seconds; the order is the same each time | — | Not run | — |
+| TC-NFR-03 | NFR-04, E.1 | Matching one PCC Connect · performance | Full demo data (500 open opportunities) | Match one PCC Connect against every open opportunity 20 times | Median 2 seconds or less; none above 10 seconds | — | Not run | — |
+| TC-NFR-04 | NFR-04, FR-12 | Review list · performance | One opportunity and 2,000 PCC Connects | Open the PCC Connect review (SC-O03) 20 times | Median 3 seconds or less; none above 10 seconds; the order is the same each time | — | Not run | — |
 | TC-NFR-05 | NFR-04, AC-08.8 | Ranked list · performance | VOL-A and 500 active opportunities | Open Discover and the page for the first and the last card 20 times | Median 3 seconds or less; none above 10 seconds | — | Not run | — |
-| TC-NFR-06 | NFR-04, G.5 | Twenty people at once · performance | Full demo data; a script that signs in 20 test users (15 volunteers, 4 organizations, 1 administrator) | For 5 minutes each user repeats a mix of pages, a post, an interest and an accept; two organizations accept for the last spot at the same moment | No request takes more than 10 seconds; no error page; no “database is locked” text; exactly one of the two accepts wins (AC-12.5) | — | Not run | — |
+| TC-NFR-06 | NFR-04, G.5 | Twenty people at once · performance | Full demo data; a script that signs in 20 test users (15 PCC Connects, 4 organizations, 1 administrator) | For 5 minutes each user repeats a mix of pages, a post, an interest and an accept; two organizations accept for the last spot at the same moment | No request takes more than 10 seconds; no error page; no “database is locked” text; exactly one of the two accepts wins (AC-12.5) | — | Not run | — |
 | TC-NFR-07 | NFR-04, Table J-3 | Interest, reports, export, backup, status · performance | Full demo data | Time express interest, accept, withdraw, sign-in, the Reports page, both CSV exports (2,000 rows), the start of a backup download and the status card, 20 times each | Each is within its target of Table J-3 and always within 10 seconds | — | Not run | — |
 | TC-NFR-08 | NFR-03, I.5 | HTTPS · security (manual) | The Stage 1 and the Stage 2 host | Open the site with `http://`; read the certificate; check the TLS version with an outside checker | The plain address goes to `https://`; the certificate is valid for the site name; TLS 1.2 or later only | — | Not run | — |
 | TC-NFR-09 | NFR-05, Table L-2 | Cost · usability (manual) | The finished build and Table L-2 | Read every page for a price, fee or donation prompt; add up the yearly cost of Table L-2 from the host and email invoices (or quotes) | No price, fee or donation prompt on any page; Stage 1 costs $0; the Stage 2 yearly estimate is $300 or less | — | Not run | — |
 | TC-NFR-10 | NFR-07 | Everyday jobs on web pages · usability (manual) | A PCC staff member or a classmate who has not seen the code; ADM-1 | Using only the website, they approve ORG-P, remove and restore an opportunity, change the weights, add a pick-list item, change the PCC phone number, invite an administrator, download a backup and read the status card | All eight jobs are done with no command, no file edit and no help beyond the page text; time and any question asked are written down | — | Not run | — |
 | TC-NFR-11 | NFR-07, Table L-3 | Commands from the README · usability (manual) | A computer with Python and the zip of the project; a person who has not seen the code | Following only the README, set up a working copy, then run every command of Table L-3 using its example | The working copy runs in 60 minutes or less; every example works as written; the README lists no more than 12 commands | — | Not run | — |
 | TC-NFR-12 | NFR-08, AC-35.3 | Restore from a backup · persistence (manual) | A backup file made by the `backup` command from the full demo data | On a clean computer run `flask restore-backup` with the file, start the site and sign in; compare the row count of every table with the count taken just before the backup | Done in 30 minutes or less; every table has the same count; VOL-A signs in and sees the same profile and logo | — | Not run | — |
-| TC-NFR-13 | NFR-10 | Browsers and phones · usability (manual) | The browsers and phones of NFR-10 | On each, do five journeys: volunteer sign-up, Discover and express interest, organization sign-up and posting, accepting a volunteer, administrator approval | Each journey finishes on each browser and phone with no layout break and no sideways scrolling, and also with the network slowed to about 1.6 megabits a second down, 0.75 megabits up and a 150 millisecond delay (the browser’s developer tools can set this), with the content of every page in view within 5 seconds and every form usable; any difference is written down | — | Not run | — |
+| TC-NFR-13 | NFR-10 | Browsers and phones · usability (manual) | The browsers and phones of NFR-10 | On each, do five journeys: PCC Connect sign-up, Discover and express interest, organization sign-up and posting, accepting a PCC Connect, administrator approval | Each journey finishes on each browser and phone with no layout break and no sideways scrolling, and also with the network slowed to about 1.6 megabits a second down, 0.75 megabits up and a 150 millisecond delay (the browser’s developer tools can set this), with the content of every page in view within 5 seconds and every form usable; any difference is written down | — | Not run | — |
 | TC-NFR-14 | NFR-07, K.2 | One-command tests · normal | A fresh copy of the finished project | Run `python -m pytest` | All automated tests pass, including the 96 tests that slice 1 has; the count passed is written down; none is skipped without a reason | — | Not run | — |
-| TC-NFR-15 | NFR-07, Table L-4 | Hand-off package · usability (manual) | The finished project and every item of Table L-4; a first-time volunteer, a first-time organization representative and a PCC staff member who have not seen the site | Open each item of Table L-4. Give the User guide to the volunteer and to the representative and ask each to sign up using only the guide; the volunteer then expresses interest in one opportunity. Give the staff member the Administrator’s guide and ask for one of the eight everyday jobs | Every item of Table L-4 exists and opens, and the account list holds no passwords; the volunteer and the representative finish sign-up from the User guide alone, and the volunteer expresses interest, with no spoken help; the staff member finds the steps of the job in the Administrator’s guide; every question asked is written down | — | Not run | — |
+| TC-NFR-15 | NFR-07, Table L-4 | Hand-off package · usability (manual) | The finished project and every item of Table L-4; a first-time PCC Connect, a first-time organization representative and a PCC staff member who have not seen the site | Open each item of Table L-4. Give the User guide to the PCC Connect and to the representative and ask each to sign up using only the guide; the PCC Connect then expresses interest in one opportunity. Give the staff member the Administrator’s guide and ask for one of the eight everyday jobs | Every item of Table L-4 exists and opens, and the account list holds no passwords; the PCC Connect and the representative finish sign-up from the User guide alone, and the PCC Connect expresses interest, with no spoken help; the staff member finds the steps of the job in the Administrator’s guide; every question asked is written down | — | Not run | — |
 
 ### K.12 Deleting, keeping and saved data (TC-DATA)
 
@@ -5014,20 +5014,20 @@ These tests prove Table H-10 (deletion), Table H-11 (retention), the migrations 
 
 | ID | Requirement | Feature · type | Preconditions | Inputs and steps | Expected result | Actual | Result | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-DATA-01 | AC-30.1, AC-30.2 | Volunteer deletes the account · persistence | VOL-A with a saved item, a pending interest and a confirmed connection; the Reports page total noted | VOL-A deletes the account with the right password and confirms | The scrub check finds no erased field (Table H-10); the interest and connection rows remain; the Reports totals are unchanged | — | Not run | — |
+| TC-DATA-01 | AC-30.1, AC-30.2 | PCC Connect deletes the account · persistence | VOL-A with a saved item, a pending interest and a confirmed connection; the Reports page total noted | VOL-A deletes the account with the right password and confirms | The scrub check finds no erased field (Table H-10); the interest and connection rows remain; the Reports totals are unchanged | — | Not run | — |
 | TC-DATA-02 | AC-30.3 | After deletion · permission | TC-DATA-01 done | Sign in with the old email and password; then register again with the same email | Sign-in is refused with the standard message; registration works and makes a new account with no old history | — | Not run | — |
-| TC-DATA-03 | AC-30.4, FR-30 | The other side is told without names · privacy | TC-DATA-01 done; ORG-A had the pending interest and ORG-B the connection | Read the Review volunteers list, the Connections page and the notices of both organizations | “Former volunteer” with no details; the pending interest shows as withdrawn; the connection shows as ended; N6 is in each notice list with no name | — | Not run | — |
-| TC-DATA-04 | AC-30.9, Table H-10 | Administrator completes an organization’s deletion · persistence | ORG-A with OPP-1 and OPP-2, a pending interest, a confirmed connection and a logo; a deletion request | ADM-1 completes the deletion with a note | One transaction: the organization is “Former organization” with the fields of Table H-10 emptied; the logo file is gone from disk; all its opportunities are hidden and keep their counts; connections end; N5 goes to each volunteer involved; the log holds ids, roles and the note only | — | Not run | — |
+| TC-DATA-03 | AC-30.4, FR-30 | The other side is told without names · privacy | TC-DATA-01 done; ORG-A had the pending interest and ORG-B the connection | Read the Review PCC Connects list, the Connections page and the notices of both organizations | “Former PCC Connect” with no details; the pending interest shows as withdrawn; the connection shows as ended; N6 is in each notice list with no name | — | Not run | — |
+| TC-DATA-04 | AC-30.9, Table H-10 | Administrator completes an organization’s deletion · persistence | ORG-A with OPP-1 and OPP-2, a pending interest, a confirmed connection and a logo; a deletion request | ADM-1 completes the deletion with a note | One transaction: the organization is “Former organization” with the fields of Table H-10 emptied; the logo file is gone from disk; all its opportunities are hidden and keep their counts; connections end; N5 goes to each PCC Connect involved; the log holds ids, roles and the note only | — | Not run | — |
 | TC-DATA-05 | Table D-4, FR-04 | One opportunity deleted · persistence | OPP-1 with a saved row and a confirmed connection | ORG-A deletes OPP-1 | Only OPP-1 is marked deleted; its connection ends; the saved rows are removed; N5 is sent; OPP-2 is unchanged | — | Not run | — |
 | TC-DATA-06 | G.5, AC-12.6 | All or nothing · failure | A test hook that makes the last step of a deletion fail | Delete VOL-A with the hook on | Nothing changed in any table; no email or notice was sent; the person sees the standard failure message | — | Not run | — |
 | TC-DATA-07 | AC-38.1 | Old notices · edge | One notice 366 days old and one 364 days old | Run `flask purge-old` | The 366-day notice is gone and the 364-day notice stays | — | Not run | — |
 | TC-DATA-08 | AC-38.2 | Old log entries · edge | One log entry 3 years and 1 day old and one 3 years less 1 day old | Run `flask purge-old` | The older entry is gone and the newer stays | — | Not run | — |
-| TC-DATA-09 | AC-37.1, FR-38 | Other old records, and what is never removed · edge | Attempt rows from 25 hours and 23 hours ago; an invitation that expired 25 hours ago and one that expired 23 hours ago; a deleted volunteer, a deleted opportunity, an interest and a connection | Run `flask purge-old` twice; count rows before and after | The old attempt row and the invitation expired for more than a day are removed and the others stay; the counts of people, opportunities, interests and connections are the same; the second run changes nothing | — | Not run | — |
-| TC-DATA-10 | AC-38.3 | Inactive volunteers · edge | One volunteer last signed in 25 months ago and one 23 months ago | Open Users with the inactive filter | Only the 25-month volunteer is listed; nothing is deleted or deactivated by itself | — | Not run | — |
+| TC-DATA-09 | AC-37.1, FR-38 | Other old records, and what is never removed · edge | Attempt rows from 25 hours and 23 hours ago; an invitation that expired 25 hours ago and one that expired 23 hours ago; a deleted PCC Connect, a deleted opportunity, an interest and a connection | Run `flask purge-old` twice; count rows before and after | The old attempt row and the invitation expired for more than a day are removed and the others stay; the counts of people, opportunities, interests and connections are the same; the second run changes nothing | — | Not run | — |
+| TC-DATA-10 | AC-38.3 | Inactive PCC Connects · edge | One PCC Connect last signed in 25 months ago and one 23 months ago | Open Users with the inactive filter | Only the 25-month PCC Connect is listed; nothing is deleted or deactivated by itself | — | Not run | — |
 | TC-DATA-11 | AC-38.4, NFR-12 | The privacy notice matches the periods · normal | Appendix D and Table H-11 | Compare every period in the privacy page (12 months, 3 years, 1 day, 14 backups, 3 months) with Table H-11 and the settings | Each period named in the page is the one the code uses, and none the code uses is missing | — | Not run | — |
 | TC-DATA-12 | H.8, Table H-6 | Migrations on a new database · normal | An empty folder | Run `flask init-db`; read `PRAGMA user_version`; run `flask init-db` again | Version 3 after the first run; the second run changes nothing; every table of Section H exists; `PRAGMA foreign_key_check` and `PRAGMA integrity_check` report nothing wrong | — | Not run | — |
 | TC-DATA-13 | H.8 | Migrations on a slice-1 database · persistence | A database made by slice 1 (version 1) with accounts, a logo and 20 audit rows | Run `flask init-db` | The database moves to version 3; every old row, password, logo name and audit row is unchanged; the new columns hold their defaults | — | Not run | — |
-| TC-DATA-14 | Table H-5, H.7 | Rules the database holds · invalid | A test database | Insert by hand: a second interest for the same volunteer and opportunity; a second connection for one interest; a minimum age of 17; a score of 1001; a second pending email for one address; a second pending or approved organization with the same name key and ZIP; a repeated `submit_key` | The database refuses each one | — | Not run | — |
+| TC-DATA-14 | Table H-5, H.7 | Rules the database holds · invalid | A test database | Insert by hand: a second interest for the same PCC Connect and opportunity; a second connection for one interest; a minimum age of 17; a score of 1001; a second pending email for one address; a second pending or approved organization with the same name key and ZIP; a repeated `submit_key` | The database refuses each one | — | Not run | — |
 | TC-DATA-15 | Table H-5 rules 1 to 3, 6, 7 | Rules the code holds · invalid | The Matching weights page, a pick-list, an opportunity form | Save weights that add up to 99; turn off the last item of a list; accept past the last spot; save a ZIP that is not loaded; add a 21st skill | Each is refused with its message and nothing is saved | — | Not run | — |
 | TC-DATA-16 | NFR-08, G.5 | Data stays after a restart · persistence | A running site with VOL-A, OPP-1, an interest, a logo and settings changed | Stop the process and start it again; sign in as each role | Every value is still there; the settings keep their changes; the logo shows | — | Not run | — |
 | TC-DATA-17 | G.5 | Times · edge | An opportunity at 9:00 am Eastern on a date before and one after the November clock change | Read the stored values and the pages | The start is stored as Eastern local text with no offset and shows as 9:00 am on both dates; timestamps are stored in UTC | — | Not run | — |
@@ -5083,12 +5083,12 @@ These tests prove Table F-3. TC-UI-01 to TC-UI-16 are the rules UI-01 to UI-16 i
 | TC-UI-10 | UI-10 | No surprises · usability | Every screen | Look for pop-up boxes, automatic refresh and moving content; turn on “reduce motion”; let a session pass 12 hours | None found; animation stops with “reduce motion”; the session ends only after 12 hours and sign-in returns to the page | — | Not run | — |
 | TC-UI-11 | UI-11 | Forms on phones · usability (manual) | A phone | Open the forms that ask for email, ZIP, phone, date of birth and password; paste into each field | The right keyboard and autofill hint appear; text is at least 18 px and the page does not zoom; pasting works | — | Not run | — |
 | TC-UI-12 | UI-12 | Phone layout · usability (manual) | A phone, portrait and landscape | Open every screen; tap the Call PCC number; scroll to the bottom | No sideways scrolling at 320 px; the number dials; the tab bar never covers a button | — | Not run | — |
-| TC-UI-13 | UI-13 | Screen readers · usability (manual) | VoiceOver or NVDA | Sign up, use Discover and review volunteers | Messages are announced; the logo is read as “{organization name} logo”; initials are skipped; the counter reads “Opportunity 1 of 6”; the text-size buttons say what they do and which is current | — | Not run | — |
+| TC-UI-13 | UI-13 | Screen readers · usability (manual) | VoiceOver or NVDA | Sign up, use Discover and review PCC Connects | Messages are announced; the logo is read as “{organization name} logo”; initials are skipped; the counter reads “Opportunity 1 of 6”; the text-size buttons say what they do and which is current | — | Not run | — |
 | TC-UI-14 | UI-14, FR-39 | A way without the screen · usability | Every page | Look for the Call PCC bar; read the sign-up help text | The bar and the current number are on every page; the text offers help at the PCC phone number; no page offers a separate phone sign-up | — | Not run | — |
 | TC-UI-15 | UI-15 | Scripts turned off · failure | The browser with scripts off | Do the five journeys of TC-UI-18 | Every form submits and every page can be read | — | Not run | — |
 | TC-UI-16 | UI-16 | Accessibility scan · usability (scan) | Every screen at 320 px and 1280 px | Run an automated accessibility scan | No serious or critical problem on any screen | — | Not run | — |
 | TC-UI-17 | NFR-11, BR-17 | Wording · usability (scan) | Every template, notice, email, help text and error message; Appendix C | Scan for each word in the “never use” column; read for wording or pictures that suggest dating or social media; check the straight and curly quote rule | No forbidden word; no such wording or effect; names appear as stored | — | Not run | — |
-| TC-UI-18 | NFR-10, UI-02, UI-13 | The five journeys · usability (manual) | A keyboard and a screen reader; fixtures of Table K-2 | Volunteer sign-up; Discover and express interest; organization sign-up and posting; reviewing and accepting a volunteer; administrator approval | Each journey is finished with the keyboard alone and with the screen reader; any step that fails is written down with the screen | — | Not run | — |
+| TC-UI-18 | NFR-10, UI-02, UI-13 | The five journeys · usability (manual) | A keyboard and a screen reader; fixtures of Table K-2 | PCC Connect sign-up; Discover and express interest; organization sign-up and posting; reviewing and accepting a PCC Connect; administrator approval | Each journey is finished with the keyboard alone and with the screen reader; any step that fails is written down with the screen | — | Not run | — |
 
 ### K.15 Coverage and sign-off
 
@@ -5127,9 +5127,9 @@ When the coverage check of K.15 was first run on the tables above (with the auth
 | TC-ACC-25 | BR-01 | Required fields · invalid | Every form that has required fields (both sign-ups, both profile edits, the opportunity form); ADM-1 | Submit each form with each required field empty, one at a time; then look in the pick-list and site-details pages for any way to change which fields are required | Each empty field is refused with its message next to the field (UI-06) and nothing is saved; no page lets an administrator change which fields are required | — | Not run | — |
 | TC-ORG-41 | AC-28.3 | Copy another organization’s opportunity · permission | OPP-3 (ORG-B); ORG-A signed in | ORG-A asks for “Copy as new” of OPP-3 by typing its address | 403 “You don’t have access to that page.”; no new opportunity exists; OPP-3 is unchanged | — | Not run | — |
 | TC-ORG-42 | BR-12, FR-01 | One login per organization · normal | ORG-A; ADM-1 | Look through every organization screen for a way to add, invite or share a login; sign up again with ORG-A’s name and ZIP and a new email; ADM-1 changes ORG-A’s sign-in email (UC-ADM-10) | No such control exists; the second sign-up is refused as a duplicate; after the change only the new email signs in and the organization still has exactly one login | — | Not run | — |
-| TC-ORG-43 | BR-15, FR-08 | PCC does not screen anyone · usability | The Terms page; an organization card in Discover; step 5 of volunteer sign-up | Read the Terms page, the organization card and the background-check question | The Terms say each organization screens and supervises its own volunteers and PCC does not; the card says “Approved by PCC — a basic approval, not an endorsement”; the question asks only whether the volunteer is willing; no page says that PCC runs or checks a background check; the Terms also say the site is only for volunteer opportunities and not for selling, advertising, donations or paid recruiting | — | Not run | — |
+| TC-ORG-43 | BR-15, FR-08 | PCC does not screen anyone · usability | The Terms page; an organization card in Discover; step 5 of PCC Connect sign-up | Read the Terms page, the organization card and the background-check question | The Terms say each organization screens and supervises its own PCC Connects and PCC does not; the card says “Approved by PCC — a basic approval, not an endorsement”; the question asks only whether the PCC Connect is willing; no page says that PCC runs or checks a background check; the Terms also say the site is only for PCC Connect opportunities and not for selling, advertising, donations or paid recruiting | — | Not run | — |
 | TC-VOL-30 | BR-10, FR-09 | Saved is not interest · privacy | VOL-A and OPP-1 (ORG-A) | VOL-A saves OPP-1, then removes it; ORG-A opens its notices, SC-O03 and Connections; ADM-1 reads the Reports page before and after | No interest, no connection and no notice is made; ORG-A is not told; the report totals do not change | — | Not run | — |
-| TC-MAT-25 | BR-04, BR-05, BR-06, FR-11 | Matching rules in plain words · matching | The golden world (E.8) | (a) Find a pair whose gate cannot be decided; (b) find an eligible opportunity without a calculable score; (c) take a required skill the volunteer has not ticked, and a nice-to-have one the volunteer has not ticked | (a) The pair is hidden and the volunteer is asked to finish the profile; (b) it is listed as “Score unavailable” after the ranked ones, not dropped; (c) the missing required skill excludes the pair and the missing nice-to-have only lowers the score | — | Not run | — |
+| TC-MAT-25 | BR-04, BR-05, BR-06, FR-11 | Matching rules in plain words · matching | The golden world (E.8) | (a) Find a pair whose gate cannot be decided; (b) find an eligible opportunity without a calculable score; (c) take a required skill the PCC Connect has not ticked, and a nice-to-have one the PCC Connect has not ticked | (a) The pair is hidden and the PCC Connect is asked to finish the profile; (b) it is listed as “Score unavailable” after the ranked ones, not dropped; (c) the missing required skill excludes the pair and the missing nice-to-have only lowers the score | — | Not run | — |
 | TC-ADM-43 | AC-20.7, FR-20 | Reports are for administrators only · permission | VOL-A and ORG-A | Each asks for the Reports page and its data by address | 403 each time; no figures are shown | — | Not run | — |
 
 ## L. Deployment and Maintenance
@@ -5152,7 +5152,7 @@ This section says how the finished site gets onto the internet, what it costs, a
 | 8 | 2 | Technical helper with the team | Put the site on the paid plan with PCC’s domain. Set the domain’s email records (SPF and DKIM) as Brevo tells you. Set `MAIL_MODE=api`, `BREVO_API_KEY`, `PUBLIC_BASE_URL`, `SCHEDULED_JOBS_ENABLED=1`. Add the scheduled tasks of L.3 | A test email reaches an outside inbox; the status card shows the runs |
 | 9 | 2 | Technical helper | Remove the demo data (start from an empty database), load the real ZIP-code file, create two PCC administrators and set up their two-step sign-in | No demo person is in the Users list |
 | 10 | 2 | Everyone named | Do the go-live checklist (L.2), then the restore test (L.4) | Every line ticked |
-| 11 | 2 | Site Manager | Invite the first partner organizations, approve them, and only then invite volunteers (AS-5) | At least a few live opportunities exist before volunteers sign up |
+| 11 | 2 | Site Manager | Invite the first partner organizations, approve them, and only then invite PCC Connects (AS-5) | At least a few live opportunities exist before PCC Connects sign up |
 
 **Table L-2. Estimated yearly running cost in Stage 2 · \[ASSUMPTION\], prices to be confirmed when the accounts are made.**
 
@@ -5170,7 +5170,7 @@ The Feasibility work earlier in the course gave a larger yearly figure (about $4
 
 ### L.2 Go-live checklist
 
-Nobody invites a volunteer until every line is ticked. The person who ticks a line writes the date and their name beside it in `docs/GO_LIVE.md`.
+Nobody invites a PCC Connect until every line is ticked. The person who ticks a line writes the date and their name beside it in `docs/GO_LIVE.md`.
 
 1. All automated tests pass on the live host’s code (`python -m pytest`), and the TC-NFR timing script (`scripts/timing.py`) has been run on the live host.
 2. `APP_ENV=production`. The site refuses to start with a missing, default or short `SECRET_KEY` and with a `PUBLIC_BASE_URL` that does not begin with `https://` (TC-SEC-37).
@@ -5239,7 +5239,7 @@ The technical helper does these in about one hour a month \[PROPOSED\]. The Site
 | Source code and `requirements.txt` | Technical helper | The repository, handed over to a PCC account (or a zip of it), with the tests |
 | `README.md` | Technical helper | Setting up a working copy in 60 minutes (NFR-07); one example for each command of Table L-3; the settings of Table G-4 |
 | Administrator’s guide | Site Manager and administrators | The eight everyday jobs of NFR-07 with a screen picture for each, and what to do when something looks wrong (Section I.9) |
-| User guide | Volunteers and organizations (PCC gives it out) | Two printable pages in plain words, one for volunteers and one for organizations, with a picture of each screen used: signing up, finding or posting an opportunity, expressing interest or accepting, and what happens after a connection. The client asked for a user manual and an administrator manual (September 19, section 5) |
+| User guide | PCC Connects and organizations (PCC gives it out) | Two printable pages in plain words, one for PCC Connects and one for organizations, with a picture of each screen used: signing up, finding or posting an opportunity, expressing interest or accepting, and what happens after a connection. The client asked for a user manual and an administrator manual (September 19, section 5) |
 | Technical helper’s guide | Technical helper | L.2 to L.5, moving to another host, and the list of what is stored where |
 | This specification | Everyone | What the site does and why (the version kept with the code) |
 | Test record | Site Manager, Dr. Drake | Section K with Actual, Result and Evidence filled in, and the files under `docs/evidence/` |
@@ -5248,7 +5248,7 @@ The technical helper does these in about one hour a month \[PROPOSED\]. The Site
 | Training | Site Manager and two administrators | One session of about 90 minutes using the training scenario of Appendix E |
 | Support promise | Nichole | The team answers bug reports for 30 days after go-live \[PROPOSED\]; after that PCC’s technical helper cares for the site |
 
-**Who does what after hand-off.** The *Site Manager* (PCC) approves organizations, answers volunteers and organizations, and watches the status card. *Administrators* (PCC) do the everyday jobs on the web pages. The *technical helper* does L.3 to L.5 and talks to the host and email service. The *PCC board* owns the accounts and the policies (Terms, Privacy, retention). The team is not responsible for the site after the support promise ends.
+**Who does what after hand-off.** The *Site Manager* (PCC) approves organizations, answers PCC Connects and organizations, and watches the status card. *Administrators* (PCC) do the everyday jobs on the web pages. The *technical helper* does L.3 to L.5 and talks to the host and email service. The *PCC board* owns the accounts and the policies (Terms, Privacy, retention). The team is not responsible for the site after the support promise ends.
 
 ### L.7 Moving to another host
 
@@ -5267,17 +5267,17 @@ This section lists what release 1 does not do, so that nobody expects it, and wh
 | 1 | One login for each organization. A second person at the organization shares the login or asks PCC to change the sign-in email | The client’s documents do not settle this and the team chose the simplest safe rule (BR-12). Several logins is the first future item | \[TEAM D2\] |
 | 2 | No messages between people. After a connection each side sees the other’s contact details and uses its own phone or email | Messaging was dropped to keep contact details protected and the build small | \[TEAM DOC\] DFD scope; \[CLIENT\] |
 | 3 | No tracking of service hours, and no certificates | Out of scope in the client’s requirements (3G) | \[CLIENT\] |
-| 4 | An organization cannot end a connection in release 1. A volunteer can withdraw; either side can call PCC | Avoids a one-sided way to drop volunteers without a rule for it | \[PROPOSED\] |
+| 4 | An organization cannot end a connection in release 1. A PCC Connect can withdraw; either side can call PCC | Avoids a one-sided way to drop PCC Connects without a rule for it | \[PROPOSED\] |
 | 5 | The site is a website, not an app. It works on phones in the browser; there are no push alerts and no calendar files | Course and cost scope | \[COURSE\] |
 | 6 | English only; no phone sign-up. PCC can sit with a person and fill the form in with them | No client request for other languages (AS-4); a phone sign-up needs a person to take calls | \[ASSUMPTION\] |
 | 7 | Distance is the straight-line distance between the centers of two ZIP codes, not driving time | Free data, no map service and no street addresses before a connection | \[PROPOSED\] |
 | 8 | Matching rules and fit formulas are the team’s proposal. PCC changes only the six weights on a web page | The client confirmed the six factors and adjustable weights, not the formulas | \[CLIENT\] and \[PROPOSED\] (Section E) |
-| 9 | PCC does not check anyone. A volunteer’s background-check answer is a statement of willingness only, and organizations screen their own volunteers | The client’s rule (BR-15) | \[CLIENT\] |
-| 10 | The database is one SQLite file on one server. It is sized for the conditions of Table J-2 (2,000 volunteers, 150 organizations, 500 open opportunities, 20 people at once). Beyond that it may slow down | Cheap, simple, and enough for a county pilot | \[TEAM D9\] |
+| 9 | PCC does not check anyone. A PCC Connect’s background-check answer is a statement of willingness only, and organizations screen their own PCC Connects | The client’s rule (BR-15) | \[CLIENT\] |
+| 10 | The database is one SQLite file on one server. It is sized for the conditions of Table J-2 (2,000 PCC Connects, 150 organizations, 500 open opportunities, 20 people at once). Beyond that it may slow down | Cheap, simple, and enough for a county pilot | \[TEAM D9\] |
 | 11 | The stored database and the backups are protected by the host’s account and file permissions, not by encryption of the database file | The reading of NFR-03 that fits the budget; Dr. Drake and Nichole should confirm it | \[PROPOSED\] |
 | 12 | Signing out removes the cookie in that browser only; a copied cookie works until it expires (12 hours) or the account’s version is raised | Accepted because the cookie cannot be read by scripts and travels only over HTTPS (I.2) | \[PROPOSED\] |
 | 13 | Emails are plain text and there is no email in the person’s own language or style. They never contain contact details | Keeps the privacy rule simple (BR-14) | \[PROPOSED\] |
-| 14 | Downloads of volunteer data (CSV) are for PCC’s program reports. Using them to send newsletters is not part of release 1 and needs Nichole’s decision and an opt-in | Volunteers agreed to be matched, not to be mailed | \[PROPOSED\] |
+| 14 | Downloads of PCC Connect data (CSV) are for PCC’s program reports. Using them to send newsletters is not part of release 1 and needs Nichole’s decision and an opt-in | PCC Connects agreed to be matched, not to be mailed | \[PROPOSED\] |
 | 15 | Backups on the host’s disk are lost if the account is lost, unless a copy was downloaded (L.4) | No paid off-site storage | \[PROPOSED\] |
 | 16 | On the free host (Stage 1) the scheduled commands are run by hand and email is not delivered | The free plan has no scheduler we rely on and limits outside web access (B.5) | \[TEAM D9\] |
 | 17 | Accessibility is built to WCAG 2.1 AA and tested by the team with a screen reader and tools. No outside accessibility audit is part of release 1 | Cost | \[PROPOSED\] |
@@ -5293,20 +5293,20 @@ The items are in the order the team would suggest, with the first two most likel
 | F-1 | Several logins for one organization (representatives with roles) | A members table, invitations from the organization, rules on who can accept | BR-12, FR-01, FR-02, FR-31, Sections H and I |
 | F-2 | Messages between connected people | A messages table, notices that carry no text, reporting and moderation | BR-13, BR-14, FR-14, Section I |
 | F-3 | Configure matching fields and eligibility rules on screen (UC-ADM-02, UC-ADM-03) | A rules table and a rules editor; a new golden test set | Sections D and E, Table H-1 |
-| F-4 | Service-hour logging and a volunteer record or certificate | Hours table, organization sign-off | FR-14, Section H |
-| F-5 | An organization can end a connection or remove a volunteer | A rule, a reason list and a notice | Table D-5, FR-24 |
+| F-4 | Service-hour logging and a PCC Connect record or certificate | Hours table, organization sign-off | FR-14, Section H |
+| F-5 | An organization can end a connection or remove a PCC Connect | A rule, a reason list and a notice | Table D-5, FR-24 |
 | F-6 | Opt-in email lists for newsletters and a sending service | Consent column, unsubscribe link, a bulk-email service | FR-21, Appendix D |
 | F-7 | Calendar invitations for commitments | An iCalendar file with each reminder | FR-15 |
 | F-8 | Other languages and a phone or text sign-up | Translation of Appendix C and the screens; staff time | AS-4, UI-14 |
 | F-9 | A larger database and host | Move from SQLite to a server database when Table J-2 is outgrown | Sections G and H |
-| F-10 | Two-step sign-in for volunteers, if PCC wants it | Optional switch and recovery rules | FR-23 |
+| F-10 | Two-step sign-in for PCC Connects, if PCC wants it | Optional switch and recovery rules | FR-23 |
 | F-11 | Encryption of the stored database | Choice of tool and key keeping | NFR-03, Section I |
 | F-12 | Background-check vendor integration | Out of scope by the client’s decision; listed so it is not forgotten | BR-15 |
 | F-13 | A report queue and a newsletter button for administrators | Dropped from release 1 by the team | FR-20, FR-21 |
 
 ### M.3 Signs that it is time to grow
 
-The Site Manager should tell the technical helper when any of these happens: more than 1,500 volunteer accounts; more than 100 open opportunities at once; the status card or a person reports a page that takes more than 5 seconds; more than 200 emails a day; or the free email plan’s limit is reached. The technical helper then runs `scripts/timing.py` and compares it with Table J-3 before deciding whether to upgrade the plan, tune the code or start item F-9.
+The Site Manager should tell the technical helper when any of these happens: more than 1,500 PCC Connect accounts; more than 100 open opportunities at once; the status card or a person reports a page that takes more than 5 seconds; more than 200 emails a day; or the free email plan’s limit is reached. The technical helper then runs `scripts/timing.py` and compares it with Table J-3 before deciding whether to upgrade the plan, tune the code or start item F-9.
 
 ## N. Traceability
 
@@ -5329,29 +5329,29 @@ Traceability shows that nothing the client asked for was lost on the way to a te
 | FR-02 | Organization profile management | UC-ORG-02 | 2.0 | D2 | organization\_profiles, profile\_terms, users | SC-O05, S02, A09 | TC-ORG-09 to 14, TC-SEC-05, TC-SEC-27 |
 | FR-03 | Create an opportunity | UC-ORG-03 | 3.0 (F09, F39) | D3 | opportunities, opportunity\_terms | SC-O04 | TC-ORG-15 to 23, TC-SEC-27 |
 | FR-04 | Manage opportunities | UC-ORG-04, UC-SYS-01 | 3.0 (F09, F39, F40) | D3, D4 | opportunities, interests, connections | SC-O02, O04 | TC-DATA-05, TC-OPS-04, TC-ORG-24 to 31, TC-SEC-05 |
-| FR-05 | Organization reviews eligible volunteers and expresses interest | UC-ORG-05, UC-CON-01 | 4.1–4.5, 5.1 | D1, D3, D4 | v\_match\_volunteers, v\_volunteer\_cards, interests | SC-O03 | TC-MAT-13, TC-MAT-17, TC-ORG-32 to 37 |
-| FR-06 | Volunteer registration with an age check | UC-VOL-01 | 1.0 (F01, F33) | D1, D6, D8 | users, volunteer\_profiles, profile\_terms | SC-P08, P10 | TC-NFR-01, TC-SEC-17, TC-SEC-39, TC-VOL-01 to 09 |
-| FR-07 | Volunteer profile management | UC-VOL-02 | 1.0 | D1 | volunteer\_profiles, profile\_terms, users | SC-V06, V07, S02 | TC-SEC-06, TC-SEC-11, TC-VOL-11 to 15 |
-| FR-08 | Ranked opportunities, interest and decline | UC-VOL-03, UC-VOL-04, UC-MAT-01, UC-MAT-02, UC-ADM-15 | 4.1–4.5, 5.1 | D1, D3, D4, D5, D6 | v\_match\_volunteers, v\_match\_opportunities, interests | SC-V01, V02 | TC-MAT-12, TC-MAT-24, TC-NFR-05, TC-ORG-43, TC-SEC-06, TC-VOL-16 to 23 |
+| FR-05 | Organization reviews eligible PCC Connects and expresses interest | UC-ORG-05, UC-CON-01 | 4.1–4.5, 5.1 | D1, D3, D4 | v\_match\_PCC Connects, v\_PCC Connect\_cards, interests | SC-O03 | TC-MAT-13, TC-MAT-17, TC-ORG-32 to 37 |
+| FR-06 | PCC Connect registration with an age check | UC-VOL-01 | 1.0 (F01, F33) | D1, D6, D8 | users, PCC Connect\_profiles, profile\_terms | SC-P08, P10 | TC-NFR-01, TC-SEC-17, TC-SEC-39, TC-VOL-01 to 09 |
+| FR-07 | PCC Connect profile management | UC-VOL-02 | 1.0 | D1 | PCC Connect\_profiles, profile\_terms, users | SC-V06, V07, S02 | TC-SEC-06, TC-SEC-11, TC-VOL-11 to 15 |
+| FR-08 | Ranked opportunities, interest and decline | UC-VOL-03, UC-VOL-04, UC-MAT-01, UC-MAT-02, UC-ADM-15 | 4.1–4.5, 5.1 | D1, D3, D4, D5, D6 | v\_match\_PCC Connects, v\_match\_opportunities, interests | SC-V01, V02 | TC-MAT-12, TC-MAT-24, TC-NFR-05, TC-ORG-43, TC-SEC-06, TC-VOL-16 to 23 |
 | FR-09 | Save opportunities for later | UC-VOL-05, UC-ADM-14 | 5.4 (F56, F16) | D4 | saved\_opportunities | SC-V02, V03 | TC-VOL-24 to 26, TC-VOL-30 |
-| FR-10 | Matching inputs | UC-MAT-01, UC-ORG-03, UC-VOL-01, UC-VOL-02 | 1.0, 3.0, 4.2 | D1, D3, D6 | volunteer\_profiles, opportunities, terms, profile\_terms, opportunity\_terms | SC-P08, V07, O04 | TC-VOL-27 to 29 |
-| FR-11 | Eligibility and scoring | UC-MAT-01, UC-MAT-02 | 4.1–4.5 | D1, D3, D5, D6 | v\_match\_volunteers, v\_match\_opportunities, matching\_rules, zip\_centroids | SC-V02, O03, A07 | TC-MAT-01 to 05, TC-MAT-07, TC-MAT-10, TC-MAT-16, TC-MAT-19, TC-MAT-20, TC-MAT-22, TC-MAT-25, TC-SEC-40, TC-VOL-23 |
+| FR-10 | Matching inputs | UC-MAT-01, UC-ORG-03, UC-VOL-01, UC-VOL-02 | 1.0, 3.0, 4.2 | D1, D3, D6 | PCC Connect\_profiles, opportunities, terms, profile\_terms, opportunity\_terms | SC-P08, V07, O04 | TC-VOL-27 to 29 |
+| FR-11 | Eligibility and scoring | UC-MAT-01, UC-MAT-02 | 4.1–4.5 | D1, D3, D5, D6 | v\_match\_PCC Connects, v\_match\_opportunities, matching\_rules, zip\_centroids | SC-V02, O03, A07 | TC-MAT-01 to 05, TC-MAT-07, TC-MAT-10, TC-MAT-16, TC-MAT-19, TC-MAT-20, TC-MAT-22, TC-MAT-25, TC-SEC-40, TC-VOL-23 |
 | FR-12 | Mutual interest creates a connection | UC-VOL-04, UC-VOL-06, UC-CON-01, UC-CON-02, UC-ORG-05 | 5.1, 5.2 | D4 | interests, connections | SC-V02, O03 | TC-CON-01 to 08, TC-DATA-06, TC-MAT-18, TC-NFR-04 |
 | FR-13 | Notifications | UC-CON-03, UC-CON-05, UC-VOL-07, UC-CON-01, UC-CON-06, UC-CON-07, UC-ADM-01, UC-ADM-05 | 5.5, 5.6 | D7 | notifications | SC-S01 | TC-NOT-01 to 08, TC-ORG-23, TC-SEC-10 |
-| FR-14 | Contact details after a connection | UC-VOL-06, UC-CON-04 | 5.3 (F57–F60) | D1, D2, D4 | connections, interests, users, volunteer\_profiles, organization\_profiles | SC-V04, V05, O06 | TC-CON-09 to 14, TC-SEC-08, TC-SEC-09 |
+| FR-14 | Contact details after a connection | UC-VOL-06, UC-CON-04 | 5.3 (F57–F60) | D1, D2, D4 | connections, interests, users, PCC Connect\_profiles, organization\_profiles | SC-V04, V05, O06 | TC-CON-09 to 14, TC-SEC-08, TC-SEC-09 |
 | FR-15 | Commitment reminders | UC-CON-06, UC-SYS-01 | 5.6 | D3, D4, D7 | opportunities, connections, notifications, job\_runs | SC-S01 | TC-NOT-09 to 15, TC-OPS-03 |
 | FR-16 | Approve organizations | UC-ADM-01 | 6.0 (F23, F63, F64) | D2, D7, D8 | organization\_profiles, notifications, audit\_log | SC-A02, A03 | TC-ADM-01 to 08, TC-ORG-13 |
 | FR-17 | Scoring weights | UC-ADM-04 | 6.0 (F24, F67, F68) | D5 | matching\_rules, audit\_log | SC-A07 | TC-ADM-06, TC-ADM-09 to 12, TC-MAT-16 |
-| FR-18 | Moderation | UC-ADM-05 | 6.0 (F23, F61–F66) | D2, D3, D8 | volunteer\_profiles, organization\_profiles, opportunities, moderation\_actions, notifications | SC-A10 | TC-ADM-13 to 19 |
+| FR-18 | Moderation | UC-ADM-05 | 6.0 (F23, F61–F66) | D2, D3, D8 | PCC Connect\_profiles, organization\_profiles, opportunities, moderation\_actions, notifications | SC-A10 | TC-ADM-13 to 19 |
 | FR-19 | Find opportunities nobody has answered | UC-ADM-06 | 6.0 (F26, F27, F66, F71) | D3, D4 | opportunities, interests | SC-A04 | TC-ADM-06, TC-ADM-21, TC-ADM-22 |
 | FR-20 | Reports | UC-ADM-07 | 6.0 (F26, F28, F62, F64, F66, F71) | D1 to D4 | organization\_profiles, users, opportunities, interests, connections | SC-A05 | TC-ADM-23 to 26, TC-ADM-43 |
-| FR-21 | CSV export | UC-ADM-08 | 6.0 (F26, F28, F62, F71) | D1, D4, D8 | users, volunteer\_profiles, profile\_terms, interests, connections, audit\_log | SC-A06 | TC-ADM-27 to 30, TC-SEC-46 |
+| FR-21 | CSV export | UC-ADM-08 | 6.0 (F26, F28, F62, F71) | D1, D4, D8 | users, PCC Connect\_profiles, profile\_terms, interests, connections, audit\_log | SC-A06 | TC-ADM-27 to 30, TC-SEC-46 |
 | FR-22 | Sign in, sign out, confirm email, reset and change password | UC-ORG-01, UC-ACC-01, UC-ACC-02, UC-VOL-01 | 1.0, 2.0, 6.0 (F02, F04, F06, F08, F21, F22, F76–F81) | D8 | users, attempts, audit\_log | SC-P04, P06, P07, P10, P11, S02 | TC-ACC-01 to 13, TC-SEC-14, TC-SEC-15, TC-SEC-18, TC-SEC-20 to 23 |
 | FR-23 | Two-step sign-in | UC-ACC-03 | 6.0, 2.0 | D8 | users, backup\_codes | SC-P05, S03, S02 | TC-ACC-14 to 19, TC-OPS-21, TC-SEC-20, TC-SEC-24 to 26 |
 | FR-24 | Withdraw from an opportunity | UC-VOL-07 | 5.1, 5.5 | D4, D7 | interests, connections, notifications | SC-V04, V05 | TC-CON-12, TC-CON-15 to 18 |
 | FR-25 | Notifications page | UC-ACC-05, UC-CON-05 | 5.5 | D7 | notifications | SC-S01 | TC-NOT-16, TC-NOT-17, TC-SEC-06 |
 | FR-26 | Account settings | UC-ACC-04, UC-CON-06 | 1.0, 2.0, 6.0 | D8 | users | SC-S02 | TC-ACC-20, TC-NOT-13 |
-| FR-27 | Explain suggestions and exclusions | UC-VOL-08, UC-VOL-09, UC-VOL-03 | 4.4, 4.5 | D5, D6 | v\_match\_volunteers, v\_match\_opportunities, matching\_rules | SC-V02, V08 | TC-MAT-11, TC-MAT-14, TC-MAT-15, TC-MAT-21 |
+| FR-27 | Explain suggestions and exclusions | UC-VOL-08, UC-VOL-09, UC-VOL-03 | 4.4, 4.5 | D5, D6 | v\_match\_PCC Connects, v\_match\_opportunities, matching\_rules | SC-V02, V08 | TC-MAT-11, TC-MAT-14, TC-MAT-15, TC-MAT-21 |
 | FR-28 | Copy an opportunity as new | UC-ORG-06 | 3.0 | D3 | opportunities, opportunity\_terms | SC-O02, O04 | TC-ORG-38, TC-ORG-41 |
 | FR-29 | Ending and no-interest reminders for organizations | UC-ORG-04, UC-CON-07, UC-SYS-01 | 5.6 | D3, D4, D7 | opportunities, interests, notifications | SC-O01, O02 | TC-ORG-39, TC-ORG-40, TC-OPS-03 |
 | FR-30 | Deactivate and delete accounts (scrub in place) | UC-ORG-02, UC-VOL-02, UC-ADM-09, UC-ADM-11 | 1.0, 2.0, 6.0 | D1, D2, D4, D8 | users and all profile tables | SC-S02, A09 | TC-ADM-32, TC-ADM-37, TC-DATA-01 to 04, TC-SEC-26, TC-SEC-35, TC-SEC-38 |
@@ -5392,10 +5392,10 @@ Traceability shows that nothing the client asked for was lost on the way to a te
 | --- | --- | --- | --- |
 | BR-01 | Required fields must be completed before a profile or an opportunity is submitted | FR-01, FR-03, FR-06, FR-32 | TC-ACC-25, TC-ORG-01 to 08, TC-VOL-01 to 09 |
 | BR-02 | Only PCC-approved organizations may publish active opportunities | FR-03, FR-04, FR-16 | TC-SEC-04, TC-ADM-01 to 08, TC-ORG-13 |
-| BR-03 | Volunteers must be at least 18 years old to register | FR-06, FR-10, FR-30 | TC-SEC-39, TC-VOL-01 to 09 |
+| BR-03 | PCC Connects must be at least 18 years old to register | FR-06, FR-10, FR-30 | TC-SEC-39, TC-VOL-01 to 09 |
 | BR-04 | Eligibility rules are pass/fail gates applied before scoring | FR-10, FR-11, FR-27 | TC-MAT-01 to 05, TC-MAT-25 |
-| BR-05 | Only eligible opportunities are presented in volunteer rankings | FR-05, FR-08, FR-11 | TC-MAT-12, TC-MAT-13, TC-MAT-24, TC-MAT-25 |
-| BR-06 | A required credential or skill must be currently held by the volunteer | FR-03, FR-10, FR-11 | TC-MAT-01 to 05, TC-MAT-25 |
+| BR-05 | Only eligible opportunities are presented in PCC Connect rankings | FR-05, FR-08, FR-11 | TC-MAT-12, TC-MAT-13, TC-MAT-24, TC-MAT-25 |
+| BR-06 | A required credential or skill must be currently held by the PCC Connect | FR-03, FR-10, FR-11 | TC-MAT-01 to 05, TC-MAT-25 |
 | BR-07 | A connection is confirmed only when both have expressed interest | FR-12 | TC-CON-01 to 08, TC-MAT-18 |
 | BR-08 | Contact details only for the two parties of a confirmed connection | FR-14, FR-24 | TC-CON-09 to 14, TC-SEC-08, TC-SEC-09 |
 | BR-09 | Paused, filled, expired, deleted and removed opportunities are excluded from matching | FR-04, FR-10, FR-18 | TC-ORG-24 to 31, TC-OPS-04, TC-DATA-05 |
@@ -5438,14 +5438,14 @@ Traceability shows that nothing the client asked for was lost on the way to a te
 | --- | --- | --- | --- | --- |
 | `pcc_phone` | The number in the Call PCC bar and in error messages | (252) 555-0100, a made-up number that is replaced at go-live (L.2) | A US phone number, 10 digits | FR-36, FR-39 |
 | `pcc_email` | PCC’s contact email, shown on the Terms and Privacy pages | contact@example.org, replaced at go-live | One email address | FR-36 |
-| `product_name` | The name of the site in page titles, emails and the header | VOLUNTR | 1 to 40 characters | FR-36, UI-08 |
+| `product_name` | The name of the site in page titles, emails and the header | PCC Connect | 1 to 40 characters | FR-36, UI-08 |
 | `reminder_hour` | Hour (Eastern, 0 to 23) from which `send-reminders` acts | 8 | 0 to 23 | FR-15 |
 | `reminder_lead_hours` | How long before an occurrence the reminder goes out | 24 | 1 to 72 | FR-15 |
 | `ending_soon_days` | How many days before the end date the organization is reminded (N9) | 3 | 1 to 14 | FR-29 |
 | `no_interest_days` | Days after publishing with no interest before the organization sees the notice | 10 | 3 to 60 | FR-29 |
 | `fit_excellent_min_tenths` | Lowest score (in tenths) for “Excellent fit” | 850 | 501 to 1000, above the next one | Table E-7, BR-20 |
 | `fit_good_min_tenths` | Lowest score (in tenths) for “Good fit” | 700 | 0 to 999 | Table E-7, BR-20 |
-| `inactive_months` | Months without a sign-in before a volunteer is listed as inactive | 24 | 6 to 60 | FR-38, AC-38.3 |
+| `inactive_months` | Months without a sign-in before a PCC Connect is listed as inactive | 24 | 6 to 60 | FR-38, AC-38.3 |
 
 **Table AA-2. Values fixed in code.** Changing one is a code change with a test, not a setting.
 
@@ -5501,13 +5501,13 @@ The lists below are put into the `terms` table by `flask init-db`. Running it ag
 
 | Say | Never use (found by the scan) | Check by reading |
 | --- | --- | --- |
-| opportunity | gig, job, listing | The noun “need” for a posting (as in “volunteer needs”); a heading or button that sounds like shopping or hiring |
-| Express interest, “I’m interested” | Ask for volunteers, swipe, swiping, heart, crush | A button or label such as “Like”; any button that sounds like approval of a person |
+| opportunity | gig, job, listing | The noun “need” for a posting (as in “PCC Connect needs”); a heading or button that sounds like shopping or hiring |
+| Express interest, “I’m interested” | Ask for PCC Connects, swipe, swiping, heart, crush | A button or label such as “Like”; any button that sounds like approval of a person |
 | connect, connection | message, messages, messaging, chat, dating, friend, friends, follower, followers, feed | Any wording that suggests a social network |
 | Approved by PCC — a basic approval, not an endorsement | verified, certified, vetted, endorsed by PCC | Any claim that PCC has checked a person |
-| Not selected this time | denied, ghosted | “Rejected” shown to a volunteer about their response (the administrator’s button “Reject” for an organization is allowed); anything that blames or ranks a person |
+| Not selected this time | denied, ghosted | “Rejected” shown to a PCC Connect about their response (the administrator’s button “Reject” for an organization is allowed); anything that blames or ranks a person |
 | organization | company, employer, boss |  |
-| volunteer | worker, candidate, applicant |  |
+| PCC Connect | worker, candidate, applicant |  |
 | Excellent fit, Good fit, Possible fit | perfect match, soulmate, compatibility | Pictures, colours or effects that suggest dating (BR-17) |
 
 The one-card-at-a-time Discover view is only a layout. Words such as “match score” and “matching” describe the calculation and are allowed.
@@ -5532,12 +5532,12 @@ The one-card-at-a-time Discover view is only a layout. Words such as “match sc
 
 | No. | In-app title → line | Email subject → body |
 | --- | --- | --- |
-| N1 | “A volunteer is interested” → “{first name} is interested in {opportunity title}.” | “{first name} is interested in {opportunity title}” → “Hello {organization name}. {first name} expressed interest in {opportunity title}. Sign in to review volunteers: {link}” |
+| N1 | “A PCC Connect is interested” → “{first name} is interested in {opportunity title}.” | “{first name} is interested in {opportunity title}” → “Hello {organization name}. {first name} expressed interest in {opportunity title}. Sign in to review PCC Connects: {link}” |
 | N2 | “{organization name} is interested in you” → “{organization name} invited you to {opportunity title}.” | “{organization name} is interested in you” → “Hello {first name}. {organization name} expressed interest in you for {opportunity title}. Sign in to respond: {link}” |
 | N3 | “You are connected” → “You and {the other party’s first name or organization name} are connected for {opportunity title}.” | “You are connected: {opportunity title}” → “Hello {first name}. You and {the other party} are connected for {opportunity title}. Sign in to see contact details and the next steps: {link}” |
 | N4 | “A new opportunity fits you” → “{opportunity title} from {organization name} meets your requirements.” | No email |
 | N5 | “An opportunity changed” → “{opportunity title}: {what changed, such as ‘the time is now 9:00 am’ or ‘it was paused’}.” | “Change to {opportunity title}” → “Hello {first name}. {opportunity title} from {organization name} changed: {what changed}. Sign in to see the details: {link}” |
-| N6 | “A volunteer withdrew” → “{first name, or Former volunteer} is no longer connected to {opportunity title}.” | “A volunteer withdrew from {opportunity title}” → “Hello {organization name}. {first name or Former volunteer} withdrew from {opportunity title}. Sign in: {link}” |
+| N6 | “A PCC Connect withdrew” → “{first name, or Former PCC Connect} is no longer connected to {opportunity title}.” | “A PCC Connect withdrew from {opportunity title}” → “Hello {organization name}. {first name or Former PCC Connect} withdrew from {opportunity title}. Sign in: {link}” |
 | N7 | “Reminder” → “{opportunity title} starts {tomorrow} at {time}.” | “Reminder: {opportunity title} on {date}” → “Hello {first name}. This is a reminder that {opportunity title} is on {date} at {time}. {link}” |
 | N8 | “Your organization was {approved, not approved, or sent a question}” → one line with PCC’s note (no contact details) | “Your organization on {product name}” → “Hello {contact first name}. PCC {approved your organization / needs more information / could not approve your organization}. {note}. Sign in: {link}” |
 | N9 | “Opportunity ending soon” → “{opportunity title} ends on {end date}.” | “{opportunity title} ends on {end date}” → “Hello {organization name}. {opportunity title} ends on {end date}. Sign in to extend it or mark it filled: {link}” |
@@ -5551,7 +5551,7 @@ The one-card-at-a-time Discover view is only a layout. Words such as “match sc
 
 | Reader | Text |
 | --- | --- |
-| Volunteer | “1. Contact {contact person} with the details above to agree on a time. 2. Ask about anything you need to bring, any training, and any screening the organization requires. PCC does not run background checks or screen anyone. 3. If your plans change, tell the organization and withdraw here.” |
+| PCC Connect | “1. Contact {contact person} with the details above to agree on a time. 2. Ask about anything you need to bring, any training, and any screening the organization requires. PCC does not run background checks or screen anyone. 3. If your plans change, tell the organization and withdraw here.” |
 | Organization | “1. Contact {first name} with the details above to agree on a time and place. 2. Do your own screening, training and supervision. PCC does not run background checks or screen anyone. 3. If the opportunity changes or is filled, update it so people are told.” |
 
 ### Appendix D. Terms of use and privacy notice (draft)
@@ -5560,12 +5560,12 @@ The one-card-at-a-time Discover view is only a layout. Words such as “match sc
 
 #### AD.1 Terms of use (SC-P02)
 
-1. **What this site is.** {product name} is a free service of Pitt County Cares (PCC). It helps volunteers find volunteer opportunities and helps nonprofit organizations find volunteers. It does not hire, place or employ anyone.
-2. **Who can use it.** Volunteers must be 18 or older. Organizations must be nonprofit organizations or groups that PCC accepts, and a person who signs up for an organization must be allowed to act for it.
-3. **PCC does not screen anyone.** PCC approves an organization only so it can post here. This is a basic approval, not an endorsement. PCC does not check, vet, train or supervise any volunteer or organization, and does not run background checks. Each organization is responsible for screening, training and supervising its own volunteers, including any background check, which it runs itself after a connection.
+1. **What this site is.** {product name} is a free service of Pitt County Cares (PCC). It helps PCC Connects find PCC Connect opportunities and helps nonprofit organizations find PCC Connects. It does not hire, place or employ anyone.
+2. **Who can use it.** PCC Connects must be 18 or older. Organizations must be nonprofit organizations or groups that PCC accepts, and a person who signs up for an organization must be allowed to act for it.
+3. **PCC does not screen anyone.** PCC approves an organization only so it can post here. This is a basic approval, not an endorsement. PCC does not check, vet, train or supervise any PCC Connect or organization, and does not run background checks. Each organization is responsible for screening, training and supervising its own PCC Connects, including any background check, which it runs itself after a connection.
 4. **Your own judgment.** Decide for yourself whether an opportunity or a person is right for you. Tell PCC if something seems unsafe.
-5. **Contact details.** Last names, emails, phone numbers and street addresses are not shown until a volunteer and an organization both express interest and a connection is made. Do not put contact details in your profile, mission or opportunity text. Do not use another person’s contact details for anything except the opportunity you connected about.
-6. **Be truthful and respectful.** Give true information. Use this site only to offer or find volunteer opportunities. Do not use it to sell, advertise, ask for donations or recruit for paid work. Do not post anything unlawful, misleading, discriminatory or harmful. PCC may remove content or deactivate an account that breaks these terms, and will say why.
+5. **Contact details.** Last names, emails, phone numbers and street addresses are not shown until a PCC Connect and an organization both express interest and a connection is made. Do not put contact details in your profile, mission or opportunity text. Do not use another person’s contact details for anything except the opportunity you connected about.
+6. **Be truthful and respectful.** Give true information. Use this site only to offer or find PCC Connect opportunities. Do not use it to sell, advertise, ask for donations or recruit for paid work. Do not post anything unlawful, misleading, discriminatory or harmful. PCC may remove content or deactivate an account that breaks these terms, and will say why.
 7. **Your account.** Keep your password private. You can change your details, turn off reminder emails, or delete your account at any time in Account settings. An organization asks PCC to delete its account.
 8. **No guarantees.** The site is offered as it is. PCC cannot promise that it is always available, that you will find or fill an opportunity, or that matches suit you. \[A lawyer should review this item.\]
 9. **Changes.** PCC may change these terms. The date of the newest version is shown at the top of this page.
@@ -5573,12 +5573,12 @@ The one-card-at-a-time Discover view is only a layout. Words such as “match sc
 
 #### AD.2 Privacy notice (SC-P03)
 
-1. **What we collect.** *Volunteers:* name, email, phone (optional), city and ZIP code, date of birth (used once to check that you are 18 or older), your skills, causes, availability and travel distance, two short notes, and whether you are willing to complete a background check if a role requires one. *Organizations:* organization name, mission, city and ZIP code, contact person, email, phone, website, logo, and the opportunities you post. *Everyone:* a password (stored only as a one-way scramble), the times you sign in, and the actions the site records in its activity log.
-2. **Who sees what, and when.** Before a connection, an organization sees a volunteer’s first name, city, skills, causes, availability and notes, and a volunteer sees an organization’s name, mission and opportunity details. Contact details are shown only to the two sides of a confirmed connection, and only while it stays confirmed. Your date of birth and your background-check answer are never shown to anyone. PCC administrators can see what is needed to run the site; the activity log holds codes, never names or contact details. Emails and notices from the site never contain contact details.
+1. **What we collect.** *PCC Connects:* name, email, phone (optional), city and ZIP code, date of birth (used once to check that you are 18 or older), your skills, causes, availability and travel distance, two short notes, and whether you are willing to complete a background check if a role requires one. *Organizations:* organization name, mission, city and ZIP code, contact person, email, phone, website, logo, and the opportunities you post. *Everyone:* a password (stored only as a one-way scramble), the times you sign in, and the actions the site records in its activity log.
+2. **Who sees what, and when.** Before a connection, an organization sees a PCC Connect’s first name, city, skills, causes, availability and notes, and a PCC Connect sees an organization’s name, mission and opportunity details. Contact details are shown only to the two sides of a confirmed connection, and only while it stays confirmed. Your date of birth and your background-check answer are never shown to anyone. PCC administrators can see what is needed to run the site; the activity log holds codes, never names or contact details. Emails and notices from the site never contain contact details.
 3. **How we use it.** To make an account, suggest opportunities, tell you about interests, connections and reminders, keep the site safe, and give PCC counts for its reports. We do not sell or share your information, and we use no advertising, tracking or analytics.
 4. **Cookies.** Two small files, both needed for the site to work: `pcc_session` keeps you signed in for up to 12 hours, and `pcc_text` remembers the text size you chose. No consent banner is needed because there are no other cookies.
 5. **Services we use.** A web host stores the site’s database and files. An email service sends the emails you ask for. Each receives only what it needs.
-6. **How long we keep it.** Notices: 12 months. Activity log: 3 years. Sign-in attempt records: 1 day. Expired administrator invitations: removed after 1 day. Backups: the 14 newest and the first of each of the last 3 months; PCC deletes any downloaded copy after 3 months. Run records of the site’s scheduled jobs hold no personal information and are kept. Logos: while the organization keeps them. Accounts, interests, connections and opportunities stay until you delete your account; a volunteer who has not signed in for 24 months is listed for PCC to review, and nothing is deleted automatically.
+6. **How long we keep it.** Notices: 12 months. Activity log: 3 years. Sign-in attempt records: 1 day. Expired administrator invitations: removed after 1 day. Backups: the 14 newest and the first of each of the last 3 months; PCC deletes any downloaded copy after 3 months. Run records of the site’s scheduled jobs hold no personal information and are kept. Logos: while the organization keeps them. Accounts, interests, connections and opportunities stay until you delete your account; a PCC Connect who has not signed in for 24 months is listed for PCC to review, and nothing is deleted automatically.
 7. **Your choices.** Change your details at any time. Turn reminder emails off in Account settings. Delete your account: your name, email, phone, ZIP code, date of birth and notes are erased, and what remains is only anonymous counts and history without your details. Organizations ask PCC to do the same. To change your sign-in email, call PCC.
 8. **Keeping it safe.** The site uses HTTPS, protects passwords, limits sign-in tries, lets each person see only their own information, and offers two-step sign-in to organizations and requires it for administrators. No system is perfectly safe. Tell PCC at once if you think something is wrong.
 9. **Children.** The site is for people 18 or older. Anyone younger cannot finish sign-up and nothing about them is saved.
@@ -5595,17 +5595,17 @@ The one-card-at-a-time Discover view is only a layout. Words such as “match sc
 | Item | `--size small` | `--size full` |
 | --- | --- | --- |
 | Administrators | 3 (ADM-1, ADM-2, ADM-N) | 3 |
-| Volunteers | 4 fixtures (VOL-A to VOL-D) | 2,000, about 1,800 with a confirmed email |
+| PCC Connects | 4 fixtures (VOL-A to VOL-D) | 2,000, about 1,800 with a confirmed email |
 | Organizations | ORG-A, ORG-B, ORG-P, ORG-R | 150: 130 approved, 12 waiting, 8 rejected |
 | Opportunities | OPP-1 to OPP-5 | 800 in all, of which 500 are active |
 | Interests and connections | A few, for the tests | About 10,000 in all |
 | Notices | A few | About 50,000 |
 | ZIP codes | The six fixture ZIP codes | About 40 invented points around latitude 35.6 and longitude −77.4 |
 
-**AE.3 The golden matching world.** Section E.8 lists a made-up world of five organizations, volunteers Jordan, Maya, Luis, Priya and others, with every expected score, order, label and sentence. Two files that the team made carry it in code, so Codex can check its own engine:
+**AE.3 The golden matching world.** Section E.8 lists a made-up world of five organizations, PCC Connects Jordan, Maya, Luis, Priya and others, with every expected score, order, label and sentence. Two files that the team made carry it in code, so Codex can check its own engine:
 
 - `matching_ref.py` is a small reference implementation of Section E written for clarity, with exact arithmetic.
-- `golden_world.py` builds the world of E.8, runs the reference and checks the results with 57 assertions: the distances, the arithmetic cases AR-1 to AR-12, the time cases S4-1 to S4-8, and the orders, hidden items and sentences of the named volunteers and organizations. It ends with “ALL ASSERTIONS PASSED”.
+- `golden_world.py` builds the world of E.8, runs the reference and checks the results with 57 assertions: the distances, the arithmetic cases AR-1 to AR-12, the time cases S4-1 to S4-8, and the orders, hidden items and sentences of the named PCC Connects and organizations. It ends with “ALL ASSERTIONS PASSED”.
 
 The files are stored in the project as `claude/PCC_matching_reference.py` and `claude/PCC_golden_world.py`, and are copied into the repository as `tests/golden/matching_ref.py` and `tests/golden/golden_world.py`. The Codex engine (`app/matching.py`) must give the same results as the reference on the golden world and on 500 random pairs made with seed 4173 (E.9, TC-MAT-23). The files are test material, not part of the site.
 
@@ -5615,8 +5615,8 @@ The files are stored in the project as `claude/PCC_matching_reference.py` and `c
 2. *Approve an organization (15).* Open the approval queue; read ORG-P’s details; ask for more information, then approve it. See what ORG-P receives.
 3. *Follow one connection (20).* As VOL-A express interest in an opportunity; as ORG-A accept; see the contact details appear; see the notices both sides receive.
 4. *Fix a problem (15).* Remove an opportunity with a reason; restore it; correct a profile that has a phone number in its text.
-5. *People and passwords (10).* Deactivate and reactivate a test volunteer; invite an administrator; reset a two-step sign-in.
-6. *Reports and backup (10).* Run the monthly report; export the volunteer list; download a backup.
+5. *People and passwords (10).* Deactivate and reactivate a test PCC Connect; invite an administrator; reset a two-step sign-in.
+6. *Reports and backup (10).* Run the monthly report; export the PCC Connect list; download a backup.
 7. *Questions (10).* Go through the Administrator’s guide and what to do when something looks wrong (I.9).
 
 **AE.5 Where evidence is kept.** `docs/evidence/<test id>/` holds a screenshot, log or timing list for each test that was run. The test’s Evidence column names the folder or the automated test.
@@ -5633,10 +5633,10 @@ The team answered thirteen questions while preparing this specification. They ar
 | D2 | One login for each organization; an administrator changes the sign-in email after checking who is asking | The client’s documents do not say; simplest safe rule | BR-12, FR-01, FR-31, UC-ADM-10, M-2 F-1 | Pending (Nichole) |
 | D3 | Administrators edit only the six scoring weights, on one screen, with a log. Editing fields and eligibility rules is future work | The client asked for adjustable weights; free rule editing needs a design the team has not made | FR-17, UC-ADM-02 and UC-ADM-03 (Future), M-2 F-3 | Pending (Nichole) |
 | D4 | Six scoring formulas; weights 30/20/15/15/10/10 totalling 100; one decimal, round half up; fixed tie rules; “Score unavailable” listed after ranked results | A score must be explainable and repeatable | Section E, BR-19, BR-20 | Pending (Nichole confirms formulas) |
-| D5 | Built-in must-pass checks (age, required credentials and skills, background-check willingness, availability, open, new). An answer that cannot be checked hides the pair and prompts the volunteer to finish the profile | One rule for unknown answers | E.2, BR-04 | Pending |
+| D5 | Built-in must-pass checks (age, required credentials and skills, background-check willingness, availability, open, new). An answer that cannot be checked hides the pair and prompts the PCC Connect to finish the profile | One rule for unknown answers | E.2, BR-04 | Pending |
 | D6 | Availability overlap with seasons; work mode on-site, hybrid or remote; straight-line distance between ZIP-code centers; a fifth exclusion for “too far” | Free data; no street addresses before a connection | E.2, E.3, M-1 item 7 | Pending (Nichole) |
 | D7 | Who sees what before and after a connection (Table C-1); date of birth kept only for the age check; free text that others see refuses emails, phone numbers and links | Contact protection | BR-13, BR-18, I.3, I.4 | Pending |
-| D8 | No volunteer-hours tracking in release 1 | Out of scope by the client’s requirement 3G | M-1 item 3, M-2 F-4 | Client (requirement text) |
+| D8 | No PCC Connect-hours tracking in release 1 | Out of scope by the client’s requirement 3G | M-1 item 3, M-2 F-4 | Client (requirement text) |
 | D9 | Flask and SQLite. Build and demo cost $0. At go-live PCC owns a paid PythonAnywhere plan (about $10 a month). Daily backups | The team cannot pay before the app runs; the client’s budget is under $300 a year | Sections G, L, B.5, NFR-05 | Pending; React and Supabase deviation to Dr. Drake |
 | D10 | Nine notification events N1 to N9 (N10 is the owner notice of D11), in-app first and email second; reminders at 8:00 am Eastern the day before; a Withdraw function; Brevo email at go-live | Matches the client’s request for email on sign-ups, acceptances and changes | FR-13, FR-15, FR-24, Appendix C | Pending |
 | D11 | One administrator level with strict limits and a reason for every moderation action; recovery steps; deleting an account scrubs it in place; retention periods are proposals for PCC’s board; fixed CSV fields | Accountability without an IT department | FR-18, FR-30, FR-31, FR-38, Table H-10, H-11 | Pending (PCC board for periods) |
@@ -5654,7 +5654,7 @@ This log lists what this specification changed, added or renamed compared with t
 | Document | What must change | Where in this specification |
 | --- | --- | --- |
 | Requirements Catalog | Add FR-22 to FR-39 and NFR-07 to NFR-12 and BR-12 to BR-20. Reword FR-01 to FR-21 as shown in Section C (each says “Changed by”). Use the NFR numbers 01 to 06 as in the Catalog | Sections C, J |
-| Use Cases | Add the 20 new use cases (ORG-06, VOL-07 to VOL-09, CON-07, ACC-01 to ACC-05, ADM-09 to ADM-17 and SYS-01). Rename ORG-03 to “Post Volunteer Opportunity”, ORG-04 to “Manage Opportunity Postings”, CON-04 to “View Contact Details”, ADM-04 to “Adjust Scoring Weights” and ADM-06 to “Identify Unfilled or Low-Interest Opportunities”. Mark ADM-02 and ADM-03 Future | Section D, use-case index (D.2) |
+| Use Cases | Add the 20 new use cases (ORG-06, VOL-07 to VOL-09, CON-07, ACC-01 to ACC-05, ADM-09 to ADM-17 and SYS-01). Rename ORG-03 to “Post PCC Connect Opportunity”, ORG-04 to “Manage Opportunity Postings”, CON-04 to “View Contact Details”, ADM-04 to “Adjust Scoring Weights” and ADM-06 to “Identify Unfilled or Low-Interest Opportunities”. Mark ADM-02 and ADM-03 Future | Section D, use-case index (D.2) |
 | Sprint 2 deck and other slides | The deck says 34 use cases; the Catalog has 27 and this specification has 47 (45 in release 1) | D.2 |
 | Logical and physical DFD | Add store D9 Backup files; add the sign-in security events logged by processes 1.0 and 2.0; add flows for sub-processes 5.1 to 5.6; the job and backup flows of process 5.6 and 6.0 | G.1, H.11, Table H-13 item 17 and 18 |
 | Logical and physical ERD, data dictionary, mapping workbook | The 18 differences of Table H-13 (for example withdrawn interests, `match_score_tenths`, `work_mode`, four new tables and one new view). Notification events E1 to E9 become N1 to N9 | Section H |
@@ -5667,14 +5667,14 @@ This log lists what this specification changed, added or renamed compared with t
 
 - Notification events E1 to E9 in the question-and-answer notes are N1 to N9 here (N10 is new) because the DFD workbook uses E1 to E7 for eligibility rules.
 - Eligibility checks are numbered G1 to G6 here. G5 holds the old E6 and E7 (open and new); G6 is the old E5 (place) with the added “too far” exclusion.
-- Screen and use-case names use *opportunity*, *express interest* and *connect* (BR-17). “Postings” survives only in the Catalog name “Manage Volunteer Postings”, which is mapped in D.2.
+- Screen and use-case names use *opportunity*, *express interest* and *connect* (BR-17). “Postings” survives only in the Catalog name “Manage PCC Connect Postings”, which is mapped in D.2.
 
 ### Additions that go beyond the source documents
 
 These exist only in this specification and need an upstream home or a decision to remove them.
 
 1. The library `segno` (QR code for two-step set-up, drawn on the server). It is the only library added to slice 1 (G.1, I.2).
-2. The database objects `invitations`, `job_runs`, `site_settings`, `moderation_actions`, the view `v_volunteer_cards`, and the columns `info_received_at`, `name_key` and `submit_key` (H.3).
+2. The database objects `invitations`, `job_runs`, `site_settings`, `moderation_actions`, the view `v_PCC Connect_cards`, and the columns `info_received_at`, `name_key` and `submit_key` (H.3).
 3. The commands `set-setting` and `restore-backup`, and the option `--size` of `seed-demo` (L.3).
 4. The settings and fixed values of Appendix A.
 5. The rule that an unconfirmed email cannot express interest or accept (FR-12), and that `expires_on` is required for a weekly opportunity.
@@ -5717,7 +5717,7 @@ The Result column uses three words. **Done** means the check came out right the 
 | 7 | The tests include exceptions and security cases, not only normal cases | The script reads the type written in the Feature cell of each test: 174 tests are of exceptions to the normal rules (invalid, edge, failure or permission), 78 are security, permission or privacy tests (46 of them in TC-SEC), and 54 test the normal case only. The groups overlap | Done |
 | 8 | Every requirement is named by at least one test | The script checks 276 of 276 acceptance criteria, 39 of 39 functional requirements, 12 of 12 non-functional requirements, 20 of 20 business rules and 16 of 16 interface rules. The first run found seven gaps; Table K-16 closes them | Done after fixes |
 | 9 | Requirements and use cases are linked the same way in every place | The script compares four places: the Traces line of each requirement (Section C), the Requirements line of each use case (Section D), the use-case index (D.2) and Table N-1. They disagreed at first and were corrected in 14 Traces lines, 12 use-case lines, 18 index rows and 14 rows of Table N-1. They now agree; only the two future use cases, UC-ADM-02 and UC-ADM-03, appear in the index alone | Done after fixes |
-| 10 | Traces lines and Table N-1 agree on processes, stores, tables and screens | The script compares the 39 Traces lines with the 39 rows of Table N-1. It found four differences (FR-05, FR-08, FR-30, FR-31), which were corrected. The table invitations and the view v\_volunteer\_cards were named on no Traces line and were added (FR-31, FR-05) | Done after fixes |
+| 10 | Traces lines and Table N-1 agree on processes, stores, tables and screens | The script compares the 39 Traces lines with the 39 rows of Table N-1. It found four differences (FR-05, FR-08, FR-30, FR-31), which were corrected. The table invitations and the view v\_PCC Connect\_cards were named on no Traces line and were added (FR-31, FR-05) | Done after fixes |
 | 11 | No link in the chain is empty | The script checks the 39 rows of Table N-1: no cell is empty | Done |
 | 12 | Everything that is built is traced | The script checks that all 23 tables and views, all 45 screens, the data stores D1 to D9 and the processes 1.0, 2.0, 3.0, 4.1 to 4.5, 5.1 to 5.6 and 6.0 appear in Table N-1 | Done |
 | 13 | Data flows are traced by number | The script finds 35 of the 81 data flows of the DFD (F01 to F81) cited by number on Traces lines. The chain asked for by Dr. Drake runs through processes and data stores, and all of them are covered, but 46 flows are not cited | Open |
@@ -5748,7 +5748,7 @@ Table CR-1 has one line for each source. The tables after it give the detail for
 | Source | Agrees | Differs | What the specification did |
 | --- | --- | --- | --- |
 | Nichole, Customer Requirements (September 19) | Every line of her Sections 3A to 3F and the measures of her Section 4 are met (Table CR-2) | No line conflicts. Two are met only in part: no test times a posting, and misuse for sales or recruitment is stopped by the terms and by moderation, not by a check | Her words come first in the order of authority (Section A). Every rule carries a source label, and the points she has not decided are in Table CL-2 |
-| Nichole, Sprint 2 answers (October 12) | The three user types; what each may see, add, edit and delete; what each side sees before and after a connection; 18 and over; two-step sign-in required for administrators, optional for organizations and not required for volunteers; a budget under $300 a year; her top three features; phones and accessibility; email notices when someone signs up, is accepted or an opportunity changes | Hours: she asked for simple hours tracking, optional confirmation of hours by organizations, hours in reports and a report for grants, and release 1 has none (D8). Administrators: she wrote that they view everything, and they never see a date of birth or a background-check answer | Kept both team decisions, stated the first conflict in B.2 and the second in Table C-1, and asked her in Table CL-2 |
+| Nichole, Sprint 2 answers (October 12) | The three user types; what each may see, add, edit and delete; what each side sees before and after a connection; 18 and over; two-step sign-in required for administrators, optional for organizations and not required for PCC Connects; a budget under $300 a year; her top three features; phones and accessibility; email notices when someone signs up, is accepted or an opportunity changes | Hours: she asked for simple hours tracking, optional confirmation of hours by organizations, hours in reports and a report for grants, and release 1 has none (D8). Administrators: she wrote that they view everything, and they never see a date of birth or a background-check answer | Kept both team decisions, stated the first conflict in B.2 and the second in Table C-1, and asked her in Table CL-2 |
 | Dr. Drake: October 26 feedback, Sprint 4 deliverables, November 7 announcement | One source of truth in the order he gave; nothing downstream without an upstream home; testable cases, exceptions, security requirements and defined expected results; all earlier documents used; a decision log and a change log | The stack is Flask and SQLite, not the React and Supabase of the course description. The Sprint 4 list names an AI decision log, and this document has a Decision Log and a Change Log | Asked him in Table CL-2 (stack, reading of NFR-03, use-case counts, bug-fix window). This is one member’s draft: the team still compares drafts and compiles the master (Next steps) |
 | Requirements Catalog (November 7) | FR-01 to FR-21, NFR-01 to NFR-06 and BR-01 to BR-11 keep their numbers; FR-09 is unchanged | 20 of the 21 requirements carry a Changed by line. Added: FR-22 to FR-39, NFR-07 to NFR-12 and BR-12 to BR-20 | Table CL-1 says what the Catalog must gain |
 | Use Cases (November 7) | The 27 Catalog use cases keep their IDs, priorities and flow numbers | 20 new use cases; five renamed (ORG-03, ORG-04, CON-04, ADM-04, ADM-06); UC-ADM-02 and UC-ADM-03 move to Future. The Sprint 2 deck says 34 use cases, the Catalog 27, this document 47 | Table CL-1; the counts are asked of Dr. Drake in Table CL-2 |
@@ -5766,8 +5766,8 @@ Each line is one requirement from her document, in her order. Her Section 3 list
 | No. | Her words | Where met | Result |
 | --- | --- | --- | --- |
 | 1 | 3A · *Create an organization profile: mission, cause areas, location, contact person, logo, website* | FR-01, FR-02; SC-P09, SC-O05 | Met |
-| 2 | 3A · *Post a volunteer need with a structured form rather than free text: role type, skills or credentials, time commitment, dates, days and times, location and whether remote is possible, number of volunteers, minimum age, background check* | FR-03, FR-10; SC-O04; Appendix B | Met |
-| 3 | 3A · *Review volunteers whose profiles match the posted need, and express interest in the ones that fit* | FR-05; SC-O03 | Met |
+| 2 | 3A · *Post a PCC Connect need with a structured form rather than free text: role type, skills or credentials, time commitment, dates, days and times, location and whether remote is possible, number of PCC Connects, minimum age, background check* | FR-03, FR-10; SC-O04; Appendix B | Met |
+| 3 | 3A · *Review PCC Connects whose profiles match the posted need, and express interest in the ones that fit* | FR-05; SC-O03 | Met |
 | 4 | 3A · *Manage postings: edit, pause, mark as filled, and set an expiration date so stale listings drop off* | FR-03, FR-04, FR-29; SC-O02 | Met |
 | 5 | 3B · *A profile with four dimensions: what they like to do, are willing to do, can do (skills, expertise, certifications, languages, physical capability) and when they are available (days, times, season, one-time or ongoing, in person or remote, travel radius)* | FR-06, FR-07, FR-10; SC-P08, SC-V07; Appendix B | Met |
 | 6 | 3B · *A personalized, ranked set of opportunities, one at a time as cards, answered with I’m interested or Not for me* | FR-08; SC-V02 | Met |
@@ -5777,32 +5777,32 @@ Each line is one requirement from her document, in her order. Her Section 3 list
 | 10 | 3C · *Filter out ineligible pairings outright (age, required credential, required background check, availability conflict)* | FR-11; E.2 (G1 to G6) | Met, with additions: G5 (open, and not yet answered) and G6 (place, including too far) go beyond her four (D5, D6) |
 | 11 | 3D · *A connection only on mutual interest; no contact information visible to either party before that point* | FR-12, FR-14; BR-07, BR-08, BR-13; Table C-1 | Met |
 | 12 | 3D · *On connection, both parties are notified by email and in the app and can message each other or see released contact details* | FR-13 (N3), FR-14 | Met with her second choice: contact details are released and there is no messaging (D1) |
-| 13 | 3D · *Notifications for new matching opportunities, new interested volunteers and upcoming commitments* | FR-13 (N4, N1, N7), FR-15, FR-25 | Met |
+| 13 | 3D · *Notifications for new matching opportunities, new interested PCC Connects and upcoming commitments* | FR-13 (N4, N1, N7), FR-15, FR-25 | Met |
 | 14 | 3E · *Approve and verify organizations before their postings go live; moderate profiles and content* | FR-16, FR-18; BR-02; SC-A02, SC-A03, SC-A10 | Met. The approval is a basic one and PCC vets no one (BR-15) |
 | 15 | 3E · *View needs that receive no interest, so PCC can step in and recruit directly* | FR-19; SC-A04 | Met |
-| 16 | 3E · *Report on organizations, volunteers, needs posted, connections made and roles filled* | FR-20; SC-A05 | Met |
+| 16 | 3E · *Report on organizations, PCC Connects, needs posted, connections made and roles filled* | FR-20; SC-A05 | Met |
 | 17 | 3F · *Mobile-first and fully usable on a phone; accessible (WCAG 2.1 AA) and readable for older users* | NFR-10; F.4; UI-01 to UI-16 | Met |
-| 18 | 3F and 4 · *A volunteer completes a usable profile in under ten minutes (roughly ten minutes or less in her Section 4) and immediately sees relevant, ranked opportunities* | NFR-01; AC-06.8; FR-08 | Met in the text (10 minutes or less). The stopwatch trial TC-NFR-01 has not been run |
+| 18 | 3F and 4 · *A PCC Connect completes a usable profile in under ten minutes (roughly ten minutes or less in her Section 4) and immediately sees relevant, ranked opportunities* | NFR-01; AC-06.8; FR-08 | Met in the text (10 minutes or less). The stopwatch trial TC-NFR-01 has not been run |
 | 19 | 3F · *Professional tone, never social or romantic; express interest, connect and opportunity used consistently* | NFR-11; BR-17; Appendix C; TC-UI-17 | Met |
-| 20 | 3F · *Privacy by default; clear terms of use; a statement that PCC does not screen or vet volunteers or organizations* | NFR-02; BR-13, BR-15; Section I; Appendix D | Met. The Terms and Privacy pages are drafts |
-| 21 | 3G · *Volunteer hour logging and service-hour verification letters (future phase, out of scope for Fall 2026)* | B.2; D8; M.2 | Left for later, as she wrote. Her October 12 answers ask for simple hours tracking (Table CR-3) |
+| 20 | 3F · *Privacy by default; clear terms of use; a statement that PCC does not screen or vet PCC Connects or organizations* | NFR-02; BR-13, BR-15; Section I; Appendix D | Met. The Terms and Privacy pages are drafts |
+| 21 | 3G · *PCC Connect hour logging and service-hour verification letters (future phase, out of scope for Fall 2026)* | B.2; D8; M.2 | Left for later, as she wrote. Her October 12 answers ask for simple hours tracking (Table CR-3) |
 | 22 | 3G · *Feedback and ratings, no-show tracking, background-check vendor integration, calendar sync, native apps, organization analytics, group sign-ups, event check-in, donation features (future phase)* | B.2; M.2 | Left for later, as she wrote |
-| 23 | 4 · *An approved organization can post a need and receive at least one qualified, interested volunteer without PCC staff stepping in* | A.6; FR-03, FR-05, FR-12 | Met by design. It can be shown only with real use, once volunteers exist (AS-5) |
+| 23 | 4 · *An approved organization can post a need and receive at least one qualified, interested PCC Connect without PCC staff stepping in* | A.6; FR-03, FR-05, FR-12 | Met by design. It can be shown only with real use, once PCC Connects exist (AS-5) |
 | 24 | 4 · *Matches are genuinely relevant; irrelevant matches are the fastest way to lose both sides* | Section E; FR-11; BR-04 | Met by design |
 | 25 | 4 · *Mutual interest reliably produces a connection: both parties notified, able to communicate, and the connection recorded* | FR-12, FR-13, FR-14 | Met |
 | 26 | 4 · *Every connection and placement is logged and reportable without manual tallying* | FR-12, FR-20 | Met |
-| 27 | 4 · *It works on a phone with no training for a first-time volunteer* | NFR-10; TC-NFR-15 | Met by design. The test has not been run |
+| 27 | 4 · *It works on a phone with no training for a first-time PCC Connect* | NFR-10; TC-NFR-15 | Met by design. The test has not been run |
 | 28 | 4 · *No new privacy or liability exposure: contact information protected until mutual interest, minors handled, terms state PCC’s role* | NFR-02, NFR-06; BR-03, BR-13, BR-15 | Met |
 | 29 | 4 · *Organizations keep listings current: the system must prompt, expire and remind* | FR-04, FR-29 | Met |
-| 30 | 5 and 6 · *Prefer open-source, free-tier or donated services; the yearly cost after December matters more than the cost to build; free to volunteers and to partner organizations* | NFR-05; D9; Table L-2 | Met. The prices of Table L-2 are assumptions |
+| 30 | 5 and 6 · *Prefer open-source, free-tier or donated services; the yearly cost after December matters more than the cost to build; free to PCC Connects and to partner organizations* | NFR-05; D9; Table L-2 | Met. The prices of Table L-2 are assumptions |
 | 31 | 5 · *The MVP of Question 3 is the target; future-phase items are deferred; avoid scope creep toward hour tracking, event management or donations* | B.2; Section M | Met |
 | 32 | 5 · *No in-house IT: a simple, documented stack; a user manual and an administrator manual; accounts, hosting, domain and source code handed to PCC* | NFR-07; AS-2, AS-6; L.6, Table L-4 | Met |
-| 33 | 5 · *Two-sided launch: seed a first cohort of partner organizations and live needs before opening volunteer registration broadly* | AS-5; L.1 step 11 | Met as a launch step. It depends on PCC doing it |
+| 33 | 5 · *Two-sided launch: seed a first cohort of partner organizations and live needs before opening PCC Connect registration broadly* | AS-5; L.1 step 11 | Met as a launch step. It depends on PCC doing it |
 | 34 | 5 · *Sensible data handling, retention limits and a privacy policy; registration restricted to 18 and over; terms say organizations do their own screening and supervision* | FR-38; Table H-11; BR-03, BR-15; Appendix D | Met. The retention periods are proposals for the PCC board |
-| 35 | 5 · *Prevent misuse of the platform for solicitation, sales or recruitment unrelated to volunteering* | Appendix D (AD.1 item 6); FR-18 | Partly met. The terms forbid it and an administrator can remove content; only contact details in text are checked automatically (BR-18) |
+| 35 | 5 · *Prevent misuse of the platform for solicitation, sales or recruitment unrelated to PCC Connecting* | Appendix D (AD.1 item 6); FR-18 | Partly met. The terms forbid it and an administrator can remove content; only contact details in text are checked automatically (BR-18) |
 | 36 | 5 · *If posting a need takes more than a few minutes, organizations will go back to calling PCC* | SC-O01 and SC-O04 show About 3 minutes | Partly met. No test times a posting |
 | 37 | 5 · *Work well on older phones and modest connections; meet accessibility standards; keep a non-digital path* | NFR-04, NFR-10; Table J-2; the Call PCC bar (AC-39.1) | Met |
-| 38 | 5 and 6 · *Reachable from PCC’s website and promotable through its email and social channels without duplicate data entry; export volunteer and connection data for newsletters and reporting* | AS-5; FR-21 | Met. Whether exports may be used for newsletters is asked of Nichole (Table CL-2) |
+| 38 | 5 and 6 · *Reachable from PCC’s website and promotable through its email and social channels without duplicate data entry; export PCC Connect and connection data for newsletters and reporting* | AS-5; FR-21 | Met. Whether exports may be used for newsletters is asked of Nichole (Table CL-2) |
 | 39 | 6 · *Not a donor database, accounting system or event-management system* | A.7 item 6; B.2 | Met |
 
 ### Nichole’s answers of October 12
@@ -5815,24 +5815,24 @@ Her Sprint 2 answers reply to the team’s questions on technology, cost, users,
 | --- | --- | --- | --- |
 | 1 | Technology · *Very comfortable with technology; a partner IT company can support if needed; the board assigns someone to manage the application; a short handoff session and written instructions would be great* | A.4; AS-6; NFR-07; L.6 and Table L-4 (guides, a session of about 90 minutes, 30 days of bug fixes) | Met |
 | 2 | Cost · *Under $300 a year if possible; free or non-profit discounts strongly preferred* | NFR-05; B.3; Table L-2 ($135 to $145 a year) | Met. The prices are assumptions |
-| 3 | Benefits · *Hours saved on manual matching and follow-up; faster matches; one central record of volunteers, partners and activities; easier reporting of volunteer numbers and hours for grants and funders* | A.2, A.6; FR-20; FR-21 | Partly met: volunteer numbers yes, hours no (D8) |
+| 3 | Benefits · *Hours saved on manual matching and follow-up; faster matches; one central record of PCC Connects, partners and activities; easier reporting of PCC Connect numbers and hours for grants and funders* | A.2, A.6; FR-20; FR-21 | Partly met: PCC Connect numbers yes, hours no (D8) |
 | 4 | Other interested parties · *Donors and grant funders, the Chamber team* | A.4; FR-20 (counts only, no personal details) | Met |
 | 5 | Users · *The three user types are correct* | A.4; Section I.1 | Met |
-| 6 | Volunteers · *View open opportunities and their own history; add and edit their own profile, interests and availability; sign up for or withdraw from opportunities; delete their own account* | FR-07, FR-08, FR-09, FR-14, FR-24, FR-30 | Met |
-| 7 | Organizations · *View their own opportunities and limited profiles of interested volunteers; add and edit their organization profile and opportunities; accept or decline volunteers; close or remove their own opportunities* | FR-02, FR-03, FR-04, FR-05, FR-12 | Met |
-| 8 | Organizations · *Optionally confirm volunteer hours* | B.2; D8; M.2 | Differs. Release 1 has no hours; asked in Table CL-2 |
+| 6 | PCC Connects · *View open opportunities and their own history; add and edit their own profile, interests and availability; sign up for or withdraw from opportunities; delete their own account* | FR-07, FR-08, FR-09, FR-14, FR-24, FR-30 | Met |
+| 7 | Organizations · *View their own opportunities and limited profiles of interested PCC Connects; add and edit their organization profile and opportunities; accept or decline PCC Connects; close or remove their own opportunities* | FR-02, FR-03, FR-04, FR-05, FR-12 | Met |
+| 8 | Organizations · *Optionally confirm PCC Connect hours* | B.2; D8; M.2 | Differs. Release 1 has no hours; asked in Table CL-2 |
 | 9 | Administrators · *View everything* | A.4; the note under Table C-1; Section I.1 | Differs in part. Administrators see account details and all content, but never a password, a two-step secret, a date of birth or a background-check answer; asked in Table CL-2 |
 | 10 | Administrators · *Approve new partner organizations before they can post; edit or remove any listing or user when needed; manage categories and settings* | FR-16, FR-17, FR-18, FR-30, FR-31, FR-32, FR-36 | Met |
-| 11 | Administrators · *Run reports (volunteers, matches, hours)* | FR-20; SC-A05 | Partly met: reports on organizations, volunteers, opportunities, connections and filled roles; no hours (D8) |
-| 12 | Privacy · *Before they connect, volunteers see the organization name, mission, opportunity details, general location and time commitment* | Table C-1 | Met |
-| 13 | Privacy · *Before they connect, organizations see the volunteer’s first name, skills and interests, availability and general area; no contact information* | Table C-1 | Met. The match score, fit label and city are shown too; the ZIP code is not |
+| 11 | Administrators · *Run reports (PCC Connects, matches, hours)* | FR-20; SC-A05 | Partly met: reports on organizations, PCC Connects, opportunities, connections and filled roles; no hours (D8) |
+| 12 | Privacy · *Before they connect, PCC Connects see the organization name, mission, opportunity details, general location and time commitment* | Table C-1 | Met |
+| 13 | Privacy · *Before they connect, organizations see the PCC Connect’s first name, skills and interests, availability and general area; no contact information* | Table C-1 | Met. The match score, fit label and city are shown too; the ZIP code is not |
 | 14 | Privacy · *After they agree, both sides see full name, email and phone number; a full street address only if the opportunity requires it* | FR-14; Table C-1; AC-03.6 | Met. The organization ticks Share address after connecting |
 | 15 | Age · *18 and over is an official requirement* | BR-03; FR-06; NFR-06 | Met |
-| 16 | Security · *Two-step sign-in required for administrators, optional for organizations, not required for volunteers* | FR-23; SC-P05, SC-S03 | Met |
-| 17 | Top three features · *Volunteer sign-up and profiles; organizations posting opportunities; matching and connecting, with email notifications to both sides* | FR-06, FR-07, FR-03, FR-08, FR-12, FR-13 | Met |
+| 16 | Security · *Two-step sign-in required for administrators, optional for organizations, not required for PCC Connects* | FR-23; SC-P05, SC-S03 | Met |
+| 17 | Top three features · *PCC Connect sign-up and profiles; organizations posting opportunities; matching and connecting, with email notifications to both sides* | FR-06, FR-07, FR-03, FR-08, FR-12, FR-13 | Met |
 | 18 | Must include · *Works well on phones; readable fonts and screen readers* | NFR-10; F.4; UI-01 to UI-16 | Met |
 | 19 | Must include · *Email notifications when someone signs up, is accepted, or an opportunity changes* | FR-13 (N1 to N3, N5) | Met |
-| 20 | Must include · *A simple way to track volunteer hours and export a report for grants* | FR-20 and FR-21 give counts and exports without hours; hours wait (B.2, D8) | Differs. Asked in Table CL-2 |
+| 20 | Must include · *A simple way to track PCC Connect hours and export a report for grants* | FR-20 and FR-21 give counts and exports without hours; hours wait (B.2, D8) | Differs. Asked in Table CL-2 |
 
 ### Dr. Drake’s instructions
 
@@ -5863,7 +5863,7 @@ The final review corrected the points below in this document. The Change Log (Ta
 | --- | --- | --- | --- |
 | 1 | Five table references were corrected (Table D-2 three times, Table E-3 twice) | They pointed at the wrong table | Throughout the document |
 | 2 | Requirement-to-use-case links were made the same in four places: 14 Traces lines, 12 use-case lines, 18 rows of the use-case index and 14 rows of Table N-1 | The four places disagreed | Sections C, D and N |
-| 3 | Traces lines and Table N-1 were made to agree for FR-05, FR-08, FR-30 and FR-31; the table invitations and the view v\_volunteer\_cards were added to the Traces lines | A table and a view were named on no Traces line | Section C and Table N-1 |
+| 3 | Traces lines and Table N-1 were made to agree for FR-05, FR-08, FR-30 and FR-31; the table invitations and the view v\_PCC Connect\_cards were added to the Traces lines | A table and a view were named on no Traces line | Section C and Table N-1 |
 | 4 | The text of N.1 and K.16 was made exact: Tables N-2 and N-3 list the main tests and are not rebuilt in full by the script, and the first coverage run used the authoring script | The text said more than was true | N.1 and K.16 |
 | 5 | Three citations of FR-28 became FR-18 (Table I-1, I.4, Table I-8), and the requirements listed for BR-18 became FR-01, FR-02, FR-03, FR-06 and FR-18 | FR-28 is Copy an opportunity as new; Moderation is FR-18; the mission at registration (FR-01) and the administrator’s correction (FR-18) must also keep BR-18 | Sections C, I and N |
 | 6 | Table CL-2 now asks Nichole about hours tracking and about the administrators’ view | Her October 12 answers differ from D8 and from Section I.1 | Table CL-2 |
@@ -5908,4 +5908,4 @@ These follow Dr. Drake’s process of November 7.
 5. Put the slice-1 code in the shared GitHub repository, with access for every member, as the first commit.
 6. Ask Codex to plan the build from the master specification (the build order is in G.9), then follow the plan. Writing `scripts/check_coverage.py` and `app/matching.py` is part of it.
 7. Run the tests of Section K as each part is built, and fill in the Actual, Result and Evidence cells only from what was run (AE.5 says where the evidence is kept).
-8. Finish the go-live list of L.2 before any volunteer is invited.
+8. Finish the go-live list of L.2 before any PCC Connect is invited.
