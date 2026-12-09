@@ -1,4 +1,4 @@
-"""Pitt County Cares Volunteer Connect: application factory."""
+"""PCC Connect application factory."""
 import os
 from datetime import timedelta
 
@@ -14,7 +14,7 @@ def create_app(test_config=None):
 
     app.config.update(
         APP_ENV=env,
-        APP_NAME="Volunteer Connect",
+        APP_NAME="PCC Connect",
         ORG_NAME="Pitt County Cares",
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
         DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "pcc.sqlite3")),
