@@ -1,4 +1,4 @@
-# VOLUNTR administrator guide
+# PCC Connect administrator guide
 
 For PCC staff using the local working copy. The interface may differ after PCC configures its production site. Do not use demo accounts or fictional demo records for real service.
 
