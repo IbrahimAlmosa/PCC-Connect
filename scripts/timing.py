@@ -2,7 +2,7 @@
 
 This does not create the Table J-2 data set or prove NFR-04. It is a
 repeatable smoke measurement; use a separate approved load test for release
-evidence. Example: python scripts/timing.py https://PCC Connect.example.org
+evidence. Example: python scripts/timing.py https://pcc-connect.example.org
 """
 from __future__ import annotations
 
