@@ -1,4 +1,4 @@
-# VOLUNTR build plan
+# PCC Connect build plan
 
 This plan follows Section G.9 of `SPECIFICATION.md`. Preserve the slice-1 Flask application factory, blueprints, templates, static assets, SQLite access and append-only migration history. At the end of every step, run the full test suite (including the 96 slice-1 tests) and do not begin the next step until it passes. Also run the step-specific test IDs below. Record only tests actually run; do not mark manual or unrun tests as passed.
 
