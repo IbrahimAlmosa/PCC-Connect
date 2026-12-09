@@ -1,4 +1,4 @@
-"""Pitt County Cares Volunteer Connect: application factory."""
+"""Pitt County Cares PCC Connect Connect: application factory."""
 import os
 from datetime import timedelta
 
@@ -14,7 +14,7 @@ def create_app(test_config=None):
 
     app.config.update(
         APP_ENV=env,
-        APP_NAME="Volunteer Connect",
+        APP_NAME="PCC Connect Connect",
         ORG_NAME="Pitt County Cares",
         SECRET_KEY=os.environ.get("SECRET_KEY", ""),
         DATABASE=os.environ.get("DATABASE_PATH", os.path.join(app.instance_path, "pcc.sqlite3")),
@@ -58,7 +58,7 @@ def create_app(test_config=None):
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
 
-    from . import hooks, auth, profiles, admin, main, cli, opportunities, volunteer, connections, notify, accounts, moderation, reports, exports
+    from . import hooks, auth, profiles, admin, main, cli, opportunities, PCC Connect, connections, notify, accounts, moderation, reports, exports
 
     hooks.init_app(app)
     cli.init_app(app)
@@ -66,7 +66,7 @@ def create_app(test_config=None):
     app.register_blueprint(auth.bp)
     app.register_blueprint(profiles.bp)
     app.register_blueprint(opportunities.bp)
-    app.register_blueprint(volunteer.bp)
+    app.register_blueprint(PCC Connect.bp)
     app.register_blueprint(connections.bp)
     app.register_blueprint(notify.bp)
     app.register_blueprint(admin.bp)
